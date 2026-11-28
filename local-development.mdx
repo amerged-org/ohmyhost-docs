@@ -1,0 +1,49 @@
+---
+title: "Local development"
+description: "Develop locally with pnpm dev, tests, and scripts directly against your hosted Dev or Prod database, storage, mail, AI, browser PDF, container jobs, and Native Auth."
+---
+
+Use your real hosted ohmyho.st Dev (or Prod) resources from local `pnpm dev`, Vitest, or Node scripts without running local Postgres, R2, or Resend emulators.
+
+## 1. Add credentials to `.env.local`
+
+Keep `.env.local` out of Git. Add an Owner API token (`projects:write`, or the narrower Owner-only `runtime:use` permission) and your project ULID:
+
+```bash
+OHMYHOST_API_TOKEN=your_owner_api_token
+OHMYHOST_PROJECT_ID=01M86PRYGH1168CQPQ2ZV519YZ
+
+# Optional overrides:
+# OHMYHOST_ENVIRONMENT=dev         # dev | prod (default: dev when present, else prod)
+# OHMYHOST_AI_JURISDICTION=any     # any | eu (default: any; active EU-locked deployments stay eu)
+```
+
+Your application's own environment secrets (for example `STRIPE_SECRET_KEY` or `BETTER_AUTH_SECRET`) remain local in `.env.local` during local development and remain write-only in the platform Secret Manager when deployed.
+
+## 2. Resolve bindings with `resolveOhMyHostEnv`
+
+Install `@amerged/ohmyhost-runtime` and call `resolveOhMyHostEnv(workerEnv)` in your server code:
+
+```ts
+import { resolveOhMyHostEnv } from "@amerged/ohmyhost-runtime";
+import { createPrivateDatabaseClient } from "@amerged/ohmyhost-runtime/database";
+
+export async function getServices(workerEnv?: Record<string, unknown>) {
+  const env = await resolveOhMyHostEnv(workerEnv);
+  const db = createPrivateDatabaseClient(env.OHMYHOST_DATABASE);
+  return { env, db };
+}
+```
+
+- **In Cloudflare Workers (hosted Dev / Prod):** `resolveOhMyHostEnv(workerEnv)` returns `workerEnv` untouched with zero network overhead.
+- **Locally:** It returns the exact same `env` shape (`OHMYHOST_DATABASE`, `OHMYHOST_STORAGE_*`, `OHMYHOST_MAIL_*`, `OHMYHOST_AI_*`, `OHMYHOST_BROWSER_*`, `OHMYHOST_JOBS_*`, `OHMYHOST_AUTH`) backed by the Owner-authenticated Cloud Runtime Bridge on `https://app.ohmyho.st`.
+- **Database sessions & RLS:** `query` and `transaction` run over HTTPS; held connections (`withConnection` / `withRls`) exchange your bearer token for a single-use 30-second HMAC WebSocket ticket so your API token never appears in a WebSocket URL.
+- **Pre-deploy AI & Browser PDF:** Work immediately on Paid workspaces with credits even before enabling `ai` or `browser` in `ohmyhost.yaml`. Local AI defaults to `any` unless you set `OHMYHOST_AI_JURISDICTION=eu` or the active deployment is locked to `eu`.
+
+## 3. Local edge parity, crons, and webhooks
+
+The CLI provides three local parity commands that reuse your `ohmyhost.yaml` and `.env.local`:
+
+- **`ohmyhost dev edge`** (`ohmyhost dev --edge [--port 8787] [--entry PATH] [--environment dev|prod]`): runs your local Worker bundle on `127.0.0.1` with the Cloud Runtime Bridge bindings and enforces `runtime.egress.allow` (blocking unlisted origins, redirects, and retired hosts with the exact hosted error wording).
+- **`ohmyhost dev cron trigger`** (`ohmyhost dev cron trigger (--cron "*/15 * * * *" | --all) [--url http://127.0.0.1:8787 | --entry PATH]`): validates schedules against `functions.crons` in `ohmyhost.yaml` and dispatches `scheduled` invocations locally.
+- **`ohmyhost dev webhook replay`** (`ohmyhost dev webhook replay --url http://127.0.0.1:3000/api/webhooks/mail --kind mail|database [--event TYPE] [--secret-env VAR | --stdin] [--payload-file PATH]`): builds and signs an authentic Standard Webhooks HMAC payload (`webhook-id`, `webhook-timestamp`, `webhook-signature`) and delivers it strictly to loopback (`127.0.0.1` / `localhost`) without printing secrets.

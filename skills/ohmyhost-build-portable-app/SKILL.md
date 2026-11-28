@@ -55,8 +55,16 @@ use **ohmyhost-deploy-github** only for the selected GitHub source route. [The C
 
 Report a suspected hosting bug with `feedback_submit` and a minimal redacted reproduction. Return a working application URL only after its required flows pass. Promotion, rollback and deletion follow the customer's requested scope; an ordinary deploy does not require deleting their app for a cleanup test.
 
+## Local cloud development
+
+Develop locally with your normal framework dev server (`pnpm dev`), tests or scripts against real hosted Dev (or Prod) resources without a local Postgres, R2 or Resend emulator:
+
+1. Put an Owner API token (`projects:write` or narrower `runtime:use`) and your project ULID in `.env.local` (never commit `.env.local`): `OHMYHOST_API_TOKEN=...` and `OHMYHOST_PROJECT_ID=...`. Optional overrides: `OHMYHOST_ENVIRONMENT=dev|prod` (defaults to `dev` when present, otherwise `prod`) and `OHMYHOST_AI_JURISDICTION=any|eu` (defaults to `any`; an active EU-locked deployment stays `eu`).
+2. Call `const env = await resolveOhMyHostEnv(workerEnv)` from `@amerged/ohmyhost-runtime` (internal workspace `@ohmyhost/customer-runtime`). In Cloudflare Workers it returns `workerEnv` unchanged; locally it returns the exact same `OHMYHOST_DATABASE`, `OHMYHOST_STORAGE_*`, `OHMYHOST_MAIL_*`, `OHMYHOST_AI_*`, `OHMYHOST_BROWSER_*`, `OHMYHOST_JOBS_*` and `OHMYHOST_AUTH` bindings backed by the Cloud Runtime Bridge. Customer environment secrets stay local in `.env.local` and write-only in the platform Secret Manager.
+3. For local Worker egress parity, scheduled handlers and signed webhooks: run `ohmyhost dev --edge` (enforces `runtime.egress.allow` from `ohmyhost.yaml`), `ohmyhost dev cron trigger --cron EXPR` (or `--all`), and `ohmyhost dev webhook replay --kind database|mail --url http://127.0.0.1:PORT/PATH --secret-env VAR`.
+
 ## Astro
 
 Use the [Astro guide](https://docs.ohmyho.st/frameworks/astro). Static uses `astro build`, `runtime.mode: static` and `build.output: dist` without a server adapter. SSR uses the official `@astrojs/cloudflare` adapter, `output: "server"`, `runtime.mode: edge`, `build.output: dist/client`, `session: false` and `cloudflare({ imageService: "passthrough" })`. Keep the standard `src/` and output directories. The service supplies the deployment config. No native KV sessions, provider cache, Images or customer-defined Cloudflare resources are supported initially. Keep server imports in frontmatter or ordinary modules; put dynamic browser imports in a normal statically imported browser module rather than an Astro template. Verify request-time behavior plus browser islands under hosted CSP. Static build-time filesystem/MDX work remains ordinary Node build work; enable no request-time capabilities on a static plan.
 
-Skill release 0.1.86. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.87. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
