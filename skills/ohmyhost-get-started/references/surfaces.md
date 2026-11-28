@@ -130,7 +130,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost logs` — ohmyhost logs OPERATION_ULID --follow --json
 - `ohmyhost deployment list` — ohmyhost deployment list --project ULID [--cursor CURSOR] [--limit 1-100] --json (newest first; a returned deployment ULID is a rollback target)
 - `ohmyhost deployment get` — ohmyhost deployment get --project ULID --deployment ULID --json
-- `ohmyhost deployment logs` — ohmyhost deployment logs --project ULID --deployment ULID [--cursor CURSOR] --json (one page of diagnostics, newest first; a next_cursor in the answer reads the older page)
+- `ohmyhost deployment logs` — ohmyhost deployment logs --project ULID --deployment ULID [--cursor CURSOR | --follow] --json (diagnostics newest first; --follow polls for new runtime diagnostics until interrupted)
 - `ohmyhost rollback plan` — ohmyhost rollback plan --project ULID --deployment DEPLOYMENT_ULID --json
 - `ohmyhost rollback` — ohmyhost rollback --project ULID --deployment DEPLOYMENT_ULID --if-match ETAG --confirmation-token TOKEN --idempotency-key KEY --yes --json
 - `ohmyhost deployment promote plan` — ohmyhost deployment promote plan --project ULID --deployment DEV_DEPLOYMENT_ULID --json
@@ -173,6 +173,9 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost mail domain set` — ohmyhost mail domain set --project ULID --environment ULID --domain DOMAIN --sending true --receiving false --idempotency-key KEY --json
 - `ohmyhost mail domain status` — ohmyhost mail domain status --project ULID --environment ULID --json
 - `ohmyhost mail domain delete` — ohmyhost mail domain delete --project ULID --environment ULID --idempotency-key KEY --yes --json
+- `ohmyhost dev edge` — ohmyhost dev --edge [--directory PATH] [--entry PATH] [--port 8787] [--environment dev|prod] --json (runs local Worker bundle against the W57 Cloud Runtime Bridge with runtime.egress.allow enforced)
+- `ohmyhost dev cron trigger` — ohmyhost dev cron trigger (--cron EXPR | --all) [--url http://127.0.0.1:8787 | --entry PATH] [--directory PATH] [--environment dev|prod] --json
+- `ohmyhost dev webhook replay` — ohmyhost dev webhook replay --url http://127.0.0.1:PORT/PATH [--kind database|mail] [--event TYPE] [--secret-env VAR | --stdin] [--payload-file PATH] --json
 
 ## Local MCP tools
 
@@ -529,7 +532,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `a143ba4c91f5a70227c350472125818c4b202e8c3fb08684caf5ee9f8f08347f`.
+Master Tool Contract SHA-256: `d692ed63c42e371a22c95e811e709a8a278a91c50696489a7dc7e0f82f9577fe`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

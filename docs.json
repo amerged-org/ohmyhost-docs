@@ -47,6 +47,7 @@
             "pages": [
               "sources",
               "previews",
+              "local-development",
               "github",
               "frameworks/astro",
               "frameworks/nextjs",
