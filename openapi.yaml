@@ -47,17 +47,15 @@ x-ohmyhost-mcp-workflows:
     description:
       "Creates or updates a temporary 24-hour live preview on ohmyho.st without signing in
       (including a small unclaimed Postgres database up to 5 tables and 5 MiB when ohmyhost.yaml
-      declares database migrations; exceeding 5 tables or 5 MiB returns
-      guest_database_limit_exceeded with claim_url so the user can sign up and unlock full Postgres
-      storage). Pass files to build and preview an app immediately (omitting package.json starts
-      from the vite-react template). Returns preview_url, claim_url (to sign in and save
-      permanently), draft_id and edit_token. Pass draft_id and edit_token on follow-up edits to
-      update the same live preview in place. After 24 hours without claim, live compute and database
-      are deleted and the app plus database snapshot stay archived in R2 for 30 days so claim_url
-      can still restore and claim them."
+      declares database migrations; exceeding that returns guest_database_limit_exceeded with
+      claim_url to sign up and unlock full storage). Pass files to build and preview an app
+      immediately (omitting package.json starts from the vite-react template). Returns preview_url,
+      claim_url (to sign in and save permanently — archived to R2 after 24 hours and claimable for
+      30 days), draft_id and edit_token. Pass draft_id and edit_token on follow-up edits to replace
+      files and update the same live preview in place."
     annotations:
       readOnlyHint: false
-      destructiveHint: false
+      destructiveHint: true
       idempotentHint: false
       openWorldHint: false
 
@@ -2867,6 +2865,51 @@ paths:
               required: [name]
               properties:
                 name: { type: string, minLength: 1, maxLength: 64 }
+                permissions:
+                  type: array
+                  minItems: 1
+                  maxItems: 33
+                  uniqueItems: true
+                  description:
+                    Optional non-empty subset of grantable product permissions to narrow this token
+                    (for example `["runtime:use"]` for local development against Dev). Omit to grant
+                    the default user-token set. `api-keys:manage` is never grantable.
+                  items:
+                    type: string
+                    enum:
+                      - feedback:create
+                      - credits:read
+                      - billing:manage
+                      - projects:create
+                      - projects:read
+                      - projects:write
+                      - projects:dev-access
+                      - projects:rollback-plan
+                      - projects:rollback
+                      - projects:promote-plan
+                      - projects:promote
+                      - projects:delete-plan
+                      - projects:delete
+                      - sources:link
+                      - sources:read
+                      - deployments:plan
+                      - deployments:create
+                      - deployments:read
+                      - operations:read
+                      - operations:reconcile
+                      - logs:read
+                      - integrations:read
+                      - integrations:manage
+                      - auth:read
+                      - auth:manage
+                      - secrets:read
+                      - secrets:write
+                      - secrets:delete
+                      - audit:read
+                      - mail-domains:read
+                      - mail-domains:use
+                      - mail-domains:admin
+                      - runtime:use
       responses:
         "201":
           description: Token created; the full value is returned once.

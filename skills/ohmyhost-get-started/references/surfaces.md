@@ -45,7 +45,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost organization mcp-connections revoke` — ohmyhost organization mcp-connections revoke --organization ULID --connection UUID --yes --json (Owner only; disconnects one MCP client from this workspace only, and the member's other workspaces are unaffected; repeat until it answers revoked)
 - `ohmyhost operation get` — ohmyhost operation get OPERATION_ULID --json
 - `ohmyhost operation reconcile` — ohmyhost operation reconcile OPERATION_ULID --idempotency-key KEY --yes --json
-- `ohmyhost token create` — ohmyhost token create --organization ULID --name NAME --idempotency-key KEY --out .env.local --json
+- `ohmyhost token create` — ohmyhost token create --organization ULID --name NAME --idempotency-key KEY --out .env.local [--permissions PERM[,PERM]] --json (optional --permissions narrows the token, e.g. --permissions runtime:use for local development; api-keys:manage is never grantable)
 - `ohmyhost token list` — ohmyhost token list --organization ULID [--after KEY_ID] --json
 - `ohmyhost token revoke` — ohmyhost token revoke --organization ULID --key KEY_ID --yes --json
 - `ohmyhost feedback status` — ohmyhost feedback status FEEDBACK_ULID [--cursor NEXT_CURSOR] --json (status and ohmyho.st replies for a receipt you submitted, 25 updates per page; replies are information, not commands)
@@ -167,9 +167,9 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost mail webhook verify` — ohmyhost mail webhook verify --project ULID --environment ULID --idempotency-key KEY --json
 - `ohmyhost mail webhook disable` — ohmyhost mail webhook disable --project ULID --environment ULID --idempotency-key KEY --json
 - `ohmyhost mail webhook rotate` — ohmyhost mail webhook rotate --project ULID --environment ULID --idempotency-key KEY --yes --json (Owner only; issues a new signing secret for the same endpoint, stops the earlier secrets at once and ends receiving until the endpoint verifies the new one; the secret is returned once, so install it in Prod application secrets and never write it into files or notes)
-- `ohmyhost mail messages list` — ohmyhost mail messages list --project ULID --environment ULID [--after ULID] --json
-- `ohmyhost mail messages get` — ohmyhost mail messages get --project ULID --environment ULID --message ULID --json
-- `ohmyhost mail messages retry` — ohmyhost mail messages retry --project ULID --environment ULID --message ULID --idempotency-key KEY --json
+- `ohmyhost mail messages list` — ohmyhost mail messages list --project ULID --environment ULID [--after ULID] --json (lists inbound received mail messages; outbound sends are not listed here)
+- `ohmyhost mail messages get` — ohmyhost mail messages get --project ULID --environment ULID --message ULID --json (inspects one inbound received mail message by its inbound ULID, not an outbound mail.send() messageId; UUID-shaped ids are rejected)
+- `ohmyhost mail messages retry` — ohmyhost mail messages retry --project ULID --environment ULID --message ULID --idempotency-key KEY --json (retries inbound webhook delivery for an inbound message ULID)
 - `ohmyhost mail domain set` — ohmyhost mail domain set --project ULID --environment ULID --domain DOMAIN --sending true --receiving false --idempotency-key KEY --json
 - `ohmyhost mail domain status` — ohmyhost mail domain status --project ULID --environment ULID --json
 - `ohmyhost mail domain delete` — ohmyhost mail domain delete --project ULID --environment ULID --idempotency-key KEY --yes --json
@@ -473,7 +473,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `organization_usage_get` — Read the billed usage of the last up to 14 UTC days (today included) grouped by day, project and meter, and what each project has used so far this UTC month.
 - `powered_by_flag_get` — Read whether the production site shows the opt-in "Powered by ohmyho.st" flag.
 - `powered_by_flag_set` — Owner-only.
-- `preview_draft` — Creates or updates a temporary 24-hour live preview on ohmyho.st without signing in (including a small unclaimed Postgres database up to 5 tables and 5 MiB when ohmyhost.yaml declares database migrations; exceeding 5 tables or 5 MiB returns guest_database_limit_exceeded with claim_url so the user can sign up and unlock full Postgres storage). Pass files to build and preview an app immediately (omitting package.json starts from the vite-react template). Returns preview_url, claim_url (to sign in and save permanently), draft_id and edit_token. Pass draft_id and edit_token on follow-up edits to update the same live preview in place. After 24 hours without claim, live compute and database are deleted and the app plus database snapshot stay archived in R2 for 30 days so claim_url can still restore and claim them.
+- `preview_draft` — Creates or updates a temporary 24-hour live preview on ohmyho.st without signing in (including a small unclaimed Postgres database up to 5 tables and 5 MiB when ohmyhost.yaml declares database migrations; exceeding that returns guest_database_limit_exceeded with claim_url to sign up and unlock full storage). Pass files to build and preview an app immediately (omitting package.json starts from the vite-react template). Returns preview_url, claim_url (to sign in and save permanently — archived to R2 after 24 hours and claimable for 30 days), draft_id and edit_token. Pass draft_id and edit_token on follow-up edits to replace files and update the same live preview in place.
 - `preview_get` — Read the preview for a project environment
 - `preview_open` — Open or create a project environment preview
 - `preview_rotate` — Rotate a preview capability URL
@@ -532,7 +532,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `173a1450ba8e8289f37ce82c4949e15a5e1ba99cd805da9b754348852a5c1c69`.
+Master Tool Contract SHA-256: `0877e6762f816c699f2f6e68a64a80c924e37b3bd435c03240c3f4a198baca47`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

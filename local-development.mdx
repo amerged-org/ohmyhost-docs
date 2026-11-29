@@ -25,11 +25,12 @@ ohmyhost whoami --json
 ohmyhost project list --json
 ```
 
-2. Create an Owner API token in the portal at [app.ohmyho.st/tokens](https://app.ohmyho.st/tokens), or with the CLI (in a shell where `OHMYHOST_TOKEN` is unset):
+2. Create an Owner API token in the portal at [app.ohmyho.st/tokens](https://app.ohmyho.st/tokens) (default full permission set) or, for least privilege, with the CLI (in a shell where `OHMYHOST_TOKEN` is unset). Pass `--permissions runtime:use` (CLI `>= 0.1.91`) so the local token can only reach the Cloud Runtime Bridge and cannot modify projects or billing:
 
 ```sh
 ohmyhost token create --organization "$ORGANIZATION_ID" --name local-dev \
-  --idempotency-key "local-dev-token-1" --out "$HOME/.ohmyhost-local-token.env" --json
+  --permissions runtime:use --idempotency-key "local-dev-token-1" \
+  --out "$HOME/.ohmyhost-local-token.env" --json
 ```
 
 `ohmyhost token create --out` writes `OHMYHOST_TOKEN=...` (the CLI automation variable). Local runtime resolution reads `OHMYHOST_API_TOKEN` so your interactive CLI login and your application's local runtime bridge stay cleanly separated.
@@ -71,12 +72,12 @@ Install `@amerged/ohmyhost-runtime` under the `@ohmyhost/customer-runtime` alias
 ```json
 {
   "dependencies": {
-    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.89"
+    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.91"
   }
 }
 ```
 
-Both `@ohmyhost/customer-runtime` (required for hosted builds) and `@amerged/ohmyhost-runtime` export `resolveOhMyHostEnv`.
+Both `@ohmyhost/customer-runtime` (required for hosted builds) and `@amerged/ohmyhost-runtime` export `resolveOhMyHostEnv` and `DATABASE_CLIENT_LIMITS` for both ESM (`import`) and Node 22.12+ CommonJS/`tsx` (`require()`).
 
 ## 3. Resolve bindings in server code
 
@@ -172,7 +173,35 @@ const ownRows = await db.withRls({ subject: userId }, async (trx) => {
 
 For `withConnection` and `withRls`, the runtime exchanges your bearer token over HTTPS for a single-use 30-second HMAC WebSocket ticket so your API token never appears in a WebSocket URL. See [Postgres queries, writes and compute](/database) and [Row-level security](/row-level-security) for query limits and Kysely usage.
 
+#### Database client limits (`DATABASE_CLIENT_LIMITS`) and PostgreSQL column types
+
+Import `DATABASE_CLIENT_LIMITS` from `@ohmyhost/customer-runtime/database` to mirror the exact limits enforced both locally and hosted:
+
+| Limit | Value | Notes |
+| --- | --- | --- |
+| `maxQueryBytes` | `65,536` (64 KiB) | Maximum UTF-8 byte length of a single SQL statement. |
+| `maxParameters` | `100` | Maximum positional parameters (`$1..$100`) per statement. Batch large writes or pass array parameters with `UNNEST`. |
+| `maxParameterBytes` | `1,048,576` (1 MiB) | Aggregate parameter payload budget across a query or `transaction()`. |
+| `maxJsonParameterBytes` | `65,536` (64 KiB) | Maximum estimated size of a single object or array parameter (including `UNNEST` arrays): string and key bytes, 8 per number, 24 per date. |
+| `maxKeyBytes` | `128` | Maximum UTF-8 byte length of a JSON object key. |
+| `maxTransactionQueries` | `25` | Maximum statements in one `db.transaction([...])` call. |
+| `maxResultRows` | `1,000` | Maximum rows returned per statement. |
+| `maxResultNodes` | `10,000` | Maximum number of structured values (nodes) in a result or parameter graph. |
+| `maxResultBytes` | `1,048,576` (1 MiB) | Maximum serialized result size per statement. |
+| `maxValueDepth` | `8` | Maximum nesting depth for structured JSON parameters and rows. |
+
+**PostgreSQL column type mapping:**
+
+- `int8` / `bigint` (including `COUNT(*)`): returned as a decimal `string` to preserve 64-bit precision (parse with `BigInt(...)` or `Number(...)` where safe).
+- `numeric` / `decimal`: returned as `string`.
+- `date`: returned as `YYYY-MM-DD` `string`.
+- `timestamptz`: returned as a JavaScript `Date`.
+- `bytea`: returned as `Uint8Array`.
+- `json` / `jsonb`: returned as parsed JavaScript values.
+
 ### Private files (`OHMYHOST_STORAGE_*`)
+
+Private storage requires `storage` declared in `ohmyhost.yaml` **and** deploying the target environment at least once (otherwise the bridge returns `403 gateway_not_enabled`).
 
 ```ts
 import { createPrivateStorageClient } from "@ohmyhost/customer-runtime/storage";
@@ -202,11 +231,11 @@ const mail = createTransactionalMailClient({
 });
 ```
 
-Requires Paid access, credits, and a verified sender domain on the project. See [Email](/email).
+Requires Paid access, credits, and a verified sender domain on the project. `mail.send()` returns `messageId`, an outbound provider identifier (typically a UUID; absent when `state` is `uncertain`); `ohmyhost mail messages list|get|retry` inspects **inbound received** mail using its inbound **ULID**, not outbound send identifiers. See [Email](/email).
 
 ### AI gateway (`OHMYHOST_AI_*`) and Browser PDF (`OHMYHOST_BROWSER_*`)
 
-- **AI gateway:** works immediately from local development on Paid workspaces with credits — even before enabling `ai` in `ohmyhost.yaml` and deploying. Local AI defaults to `any` unless you set `OHMYHOST_AI_JURISDICTION=eu` or the active deployment is locked to `eu`.
+- **AI gateway:** works immediately from local development on Paid workspaces with credits — even before enabling `ai` in `ohmyhost.yaml` and deploying. Local AI defaults to `any` unless you set `OHMYHOST_AI_JURISDICTION=eu` or the active deployment is locked to `eu`. Every non-WebSocket AI response carries `x-request-id`, and `GET /v1/models` includes `x-ohmyhost-ai-jurisdiction` (`eu` or `any`).
 - **Browser PDF:** requires Paid access, credits, and an active deployment whose `ohmyhost.yaml` enables `browser.enabled: true` (otherwise the bridge returns `403 gateway_not_enabled`).
 
 ```ts
@@ -248,7 +277,7 @@ See [AI gateway](/ai) and [Browser PDF](/browser-pdf) for supported routes, limi
 
 ## 6. Local edge parity, crons, webhooks, and live logs
 
-The CLI provides local parity commands that read your `ohmyhost.yaml` and `.env.local`:
+The CLI (`@amerged/ohmyhost-cli >= 0.1.87`; `--permissions` on `token create` requires `>= 0.1.91`) provides local parity commands that read your `ohmyhost.yaml` and `.env.local`:
 
 ### Run your Worker locally with egress parity (`ohmyhost dev --edge`)
 
