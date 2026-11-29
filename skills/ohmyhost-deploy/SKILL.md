@@ -119,6 +119,8 @@ A chat with the remote tools uses `secret_input_request` instead.
 
 ## Local managed checkout
 
+To develop or test locally against real hosted Dev/Prod resources (`pnpm dev`, Vitest, `ohmyhost dev --edge`, local crons and signed webhook replay) before saving a version, follow the [local development guide](../ohmyhost-build-portable-app/references/local-development.md) (<https://docs.ohmyho.st/local-development>).
+
 Run the installed source/deploy help and inspect the repository with `ohmyhost init --dry-run
 --json`. Resolve real framework/configuration blockers through **ohmyhost-build-portable-app**;
 preserve the app's authentication, migrations, selected application root and region. A supported
@@ -344,4 +346,4 @@ Rollback, deletion, data-mode changes and domain/mail changes retain their own r
 and scopes. Use the existing deployment, database and domains Skills as appropriate; switching
 source alone authorizes none of them.
 
-Skill release 0.1.87. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.88. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

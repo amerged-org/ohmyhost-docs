@@ -115,6 +115,10 @@ If asked for the deployed Paid Dev site, use `ohmyhost project dev-share link --
 ## Common follow-ups
 
 ```sh
+ohmyhost dev --edge --port 8787 --json
+ohmyhost dev cron trigger --all --url http://127.0.0.1:8787 --json
+ohmyhost dev webhook replay --url http://127.0.0.1:3000/api/webhooks/mail --kind mail --secret-env OHMYHOST_MAIL_WEBHOOK_SECRET --json
+ohmyhost deployment logs --project "$PROJECT_ID" --deployment "$DEPLOYMENT_ID" --follow --json
 ohmyhost project context --project "$PROJECT_ID" --json
 ohmyhost project handle check --handle quiet-otter-waves --json
 ohmyhost project handle set --project "$PROJECT_ID" --handle quiet-otter-waves --if-match "$PROJECT_ETAG" --idempotency-key rename-1 --json
@@ -122,6 +126,6 @@ ohmyhost credits account --organization "$ORGANIZATION_ID" --json
 ohmyhost budget get --project "$PROJECT_ID" --json
 ```
 
-`PROJECT_ETAG` is `project.etag` from project status. Renaming breaks links to the old address; read [project addresses](/domains) first.
+`PROJECT_ETAG` is `project.etag` from project status. Renaming breaks links to the old address; read [project addresses](/domains) first. For local `pnpm dev`, Vitest, and `ohmyhost dev` workflows against hosted Dev/Prod resources, see [Local development](/local-development).
 
 For later automation, create a token from Profile → API Tokens or the [token commands](/login-tokens). New tokens stay valid until revoked. [MCP setup](/agents/mcp) uses the same account access.

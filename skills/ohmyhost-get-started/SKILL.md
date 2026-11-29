@@ -102,18 +102,19 @@ If `whoami` still answers `authentication_required` after the customer says they
 
 Which Skill to read next:
 
-| The customer wants to …                                          | Skill                              |
-| ---------------------------------------------------------------- | ---------------------------------- |
-| prepare or adapt an app so it runs here                          | ohmyhost-build-portable-app        |
-| convert a real Supabase database, Auth, Storage or Functions use | ohmyhost-migrate-supabase-postgres |
-| deploy a commit, verify it, promote Dev to Prod                  | ohmyhost-deploy                    |
-| deploy an explicitly selected GitHub repository                  | ohmyhost-deploy-github             |
-| understand a queued, stuck or failed deployment, or report a bug | ohmyhost-troubleshoot-deployment   |
-| read or change data, database size or Dev-to-Prod migrations     | ohmyhost-manage-database           |
-| connect a custom domain or mail sender                           | ohmyhost-domains-and-mail          |
-| add LLMs, images, speech, classifiers or OCR to the app          | ohmyhost-build-portable-app        |
-| export the database as an encrypted backup                       | ohmyhost-export-database           |
-| see usage, credits or set a spending limit                       | ohmyhost-usage-and-budgets         |
+| The customer wants to …                                          | Skill                                                                                                             |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| prepare or adapt an app so it runs here                          | ohmyhost-build-portable-app                                                                                       |
+| develop or test locally against hosted Dev or Prod resources     | ohmyhost-build-portable-app ([local development](../ohmyhost-build-portable-app/references/local-development.md)) |
+| convert a real Supabase database, Auth, Storage or Functions use | ohmyhost-migrate-supabase-postgres                                                                                |
+| deploy a commit, verify it, promote Dev to Prod                  | ohmyhost-deploy                                                                                                   |
+| deploy an explicitly selected GitHub repository                  | ohmyhost-deploy-github                                                                                            |
+| understand a queued, stuck or failed deployment, or report a bug | ohmyhost-troubleshoot-deployment                                                                                  |
+| read or change data, database size or Dev-to-Prod migrations     | ohmyhost-manage-database                                                                                          |
+| connect a custom domain or mail sender                           | ohmyhost-domains-and-mail                                                                                         |
+| add LLMs, images, speech, classifiers or OCR to the app          | ohmyhost-build-portable-app                                                                                       |
+| export the database as an encrypted backup                       | ohmyhost-export-database                                                                                          |
+| see usage, credits or set a spending limit                       | ohmyhost-usage-and-budgets                                                                                        |
 
 ## Without a shell, and without a person
 
@@ -129,4 +130,4 @@ while the customer signs in. Verify access when they finish.
 - [What ohmyho.st is](references/overview.md), [Make connections](references/make-connections.md), [domain preparation](references/domain-preparation.md), [Next.js preparation](references/nextjs-preparation.md), [connected MCP clients](references/connected-clients.md).
 - Support runs through this agent. When the customer needs help, reports a bug or asks for a feature, submit a redacted report with `feedback_submit` (CLI `ohmyhost feedback submit`), keep the receipt for follow-up and read replies later with `feedback_status` or `ohmyhost feedback status FEEDBACK_ULID --json`; the **ohmyhost-troubleshoot-deployment** Skill describes a good report. Point the customer to <https://ohmyho.st/contact> only when they cannot sign in, a billing issue names `contact_support`, or they ask about privacy or the DPA. The customer page is <https://docs.ohmyho.st/support>.
 
-Skill release 0.1.87. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.88. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
