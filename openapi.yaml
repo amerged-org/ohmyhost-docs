@@ -7968,7 +7968,7 @@ paths:
       description:
         Creates a protected form for one to ten secrets of one environment and answers its link. The person
         opens the link without signing in, enters each value in a masked field and saves; the values never
-        cross this API or the agent's context. The link is valid for one hour and spends on the first save with
+        cross this API or the agent's context. The link is valid for 24 hours and spends on the first save with
         valid values. Requires a signed-in CLI session or a user API token that carries `secrets:write`
         on this project and environment; a connected chat client uses `secret_input_request` instead. The
         link stays bound to the credential that created it, and at save time the platform checks again that

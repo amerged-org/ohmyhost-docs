@@ -7582,7 +7582,7 @@
     },
     {
       "name": "secret_form_request",
-      "description": "Create a protected form for one to ten secret names of one environment and return its link (request_id, url, expires_at). Use it when a local agent's customer has no terminal: send the link to the customer as the last line of the reply, keep it out of files and notes, then check the form status. The customer types each value in masked fields on the form; the value never enters chat, tool arguments or any result of this server. Needs secrets:write on the signed-in login or key. The link is single use and valid for one hour; a revoked token, an ended session or a lost permission ends it, and `ohmyhost logout` does not. For a customer at a terminal, use the CLI standard-input command.",
+      "description": "Create a protected form for one to ten secret names of one environment and return its link (request_id, url, expires_at). Use it when a local agent's customer has no terminal: send the link to the customer as the last line of the reply, keep it out of files and notes, then check the form status. The customer types each value in masked fields on the form; the value never enters chat, tool arguments or any result of this server. Needs secrets:write on the signed-in login or key. The link is single use and valid for 24 hours; a revoked token, an ended session or a lost permission ends it, and `ohmyhost logout` does not. For a customer at a terminal, use the CLI standard-input command.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
