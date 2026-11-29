@@ -113,7 +113,7 @@ means the supplied fetch threw before a response was received. `gateway_timeout`
 configured wait expired. Keep raw upstream text and runtime keys out of reports. The database
 continues to use its separate `OHMYHOST_DATABASE` service binding.
 
-A video that will not play or a denied microphone is not a platform bug: add the media opt-in from the portable-app Skill's [runtime contracts](../ohmyhost-build-portable-app/references/stack-contracts.md) and redeploy.
+Same-origin and `blob:` audio/video playback (`media-src 'self' blob:`) is allowed by default on all runtimes (including `functions`). A denied microphone is not a platform bug: add the `Permissions-Policy: microphone=(self)` opt-in from the portable-app Skill's [runtime contracts](../ohmyhost-build-portable-app/references/stack-contracts.md) and redeploy. If `connection_status` returns `403 forbidden`, double-check that every character of the 64-character `request_id` matches the value returned by `secret_input_request` (or check `secrets_list` to confirm already-saved secret metadata) before treating it as a permissions failure. If planning or `ohmyhost init --dry-run` reports `runtime_source_file_too_large`, split the named server/Worker module under 1 MiB or move static files to `public/` or private storage.
 
 ## Report a bug or feature request
 
@@ -125,4 +125,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.88. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.89. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
