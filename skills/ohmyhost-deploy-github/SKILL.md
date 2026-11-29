@@ -58,7 +58,7 @@ the local CLI flow below remains available for a local checkout.
    If it differs or is unavailable, explain which version the preview can show and keep the selected deployment commit.
    For a requested deployment, set any required credentials first.
    For required credentials in Dev or Prod, pass the secret `names` in one `secret_input_request`
-   for the project and environment. Share the one-hour, one-use `url` only with the person who
+   for the project and environment. Share the 24-hour, one-use `url` only with the person who
    sets the values. Each field has Dice and Copy buttons. One Save submits all fields.
    Use `connection_status` for the result by name. Keep secret values out of chat and tool calls.
    Plan the exact pushed commit for the requested `dev` or `prod` environment with `deployment_plan`, create the reviewed plan with
@@ -129,4 +129,4 @@ When database records matter, create and download a SQL export first. Files need
 application download before deletion. If the operation ends `failed`, follow its
 suggested action and plan deletion again once no other project operation runs.
 
-Skill release 0.1.89. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.90. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

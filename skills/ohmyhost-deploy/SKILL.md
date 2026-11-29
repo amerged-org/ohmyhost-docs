@@ -1,6 +1,6 @@
 ---
 name: ohmyhost-deploy
-description: Develop and version an application with ohmyho.st, open a private live preview, apply the app's database changes where the user chooses, and deploy or publish on request from a local checkout or a connected native chat. Reuse the saved project and source; an unbound local checkout is published as it is, without GitHub, and GitHub is the later step for deployment on every push. Switch an existing project only on request. Set private application secrets with a one-hour link that needs no sign-in, from a native chat or from a local agent whose customer has no terminal. Use troubleshooting for a stuck deployment.
+description: Develop and version an application with ohmyho.st, open a private live preview, apply the app's database changes where the user chooses, and deploy or publish on request from a local checkout or a connected native chat. Reuse the saved project and source; an unbound local checkout is published as it is, without GitHub, and GitHub is the later step for deployment on every push. Switch an existing project only on request. Set private application secrets with a 24-hour link that needs no sign-in, from a native chat or from a local agent whose customer has no terminal. Use troubleshooting for a stuck deployment.
 ---
 
 # Develop and deploy an app
@@ -108,7 +108,7 @@ For a data app, use the [published-site save check](references/preview.md).
 
 An app that needs private values has two routes, and the value never enters chat, arguments, files or logs. `ENVIRONMENT_ULID` is the Dev or Prod environment ID from `ohmyhost project status --project PROJECT_ULID --json`; Prod has its own secrets and none is copied from Dev.
 
-- The customer has no terminal (a cloud session, a container, a chat client with local tools): create a protected form for one to ten distinct names with `ohmyhost secret form create --project PROJECT_ULID --environment ENVIRONMENT_ULID --names NAME_ONE,NAME_TWO --json` (tool `secret_form_request`). Give the customer its `url` as the last line of the reply, with nothing after it, and keep it out of files and notes. The link needs no sign-in, is single use and is valid for one hour; the customer types the values in the form. Then read `ohmyhost secret form status REQUEST_ID --project PROJECT_ULID --environment ENVIRONMENT_ULID --json` (tool `secret_form_status`): `saved` means every name is set, `pending` means the customer has not saved yet, and `expired` or `incomplete` (with the names that are `failed` or `unconfirmed`) needs a new form for those names. The form needs `secrets:write`: a revoked token, an ended session or a lost permission ends the link, and `ohmyhost logout` does not.
+- The customer has no terminal (a cloud session, a container, a chat client with local tools): create a protected form for one to ten distinct names with `ohmyhost secret form create --project PROJECT_ULID --environment ENVIRONMENT_ULID --names NAME_ONE,NAME_TWO --json` (tool `secret_form_request`). Give the customer its `url` as the last line of the reply, with nothing after it, and keep it out of files and notes. The link needs no sign-in, is single use and is valid for 24 hours; the customer types the values in the form. Then read `ohmyhost secret form status REQUEST_ID --project PROJECT_ULID --environment ENVIRONMENT_ULID --json` (tool `secret_form_status`): `saved` means every name is set, `pending` means the customer has not saved yet, and `expired` or `incomplete` (with the names that are `failed` or `unconfirmed`) needs a new form for those names. The form needs `secrets:write`: a revoked token, an ended session or a lost permission ends the link, and `ohmyhost logout` does not.
 - The customer is at a terminal: one command per secret, with the value on standard input:
 
 ```
@@ -230,7 +230,7 @@ dependency. Verify the connected account and workspace using the get-started Ski
 6. Set credentials required for the authorized deployment with one `secret_input_request` for the
    chosen project and environment. Pass up to ten distinct secret names in `names` and give the
    single `url` to the person who sets the values. The page needs no sign-in and has Dice, Copy and Show/Hide buttons
-   for each field. One valid Save consumes the link. It expires after one hour. Use
+   for each field. One valid Save consumes the link. It expires after 24 hours. Use
    `connection_status` for the result by name. Request a fresh link for failed names and confirm
    unconfirmed writes before retrying them. Keep the link private and values out of source, chat and
    tool arguments.
@@ -346,4 +346,4 @@ Rollback, deletion, data-mode changes and domain/mail changes retain their own r
 and scopes. Use the existing deployment, database and domains Skills as appropriate; switching
 source alone authorizes none of them.
 
-Skill release 0.1.89. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.90. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

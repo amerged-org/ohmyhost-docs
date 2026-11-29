@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.90
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.90 @amerged/ohmyhost-mcp@0.1.90
+```
+
+- **24-hour lifetime for plain secret links.** Protected environment-secret links created via remote MCP (`secret_input_request`), local MCP (`secret_form_request`), CLI (`ohmyhost secret form create`), and REST (`createSecretInputRequest`) now remain valid for **24 hours** (previously 1 hour) and are still consumed on the first valid Save. Native Auth provider secret links and GitHub authorization links keep their 10-minute signed-in lifetime; API keys are unchanged. [Runtime secrets](/secrets)
+- **OpenAI & Claude plugin package refresh (`0.1.90`).** Synchronized Skills, OpenAPI, CLI, local MCP, and remote MCP metadata with 24-hour secret links and loginless `preview_draft` documentation across both plugin packages.
+
 ## Client release 0.1.89
 
 Install the matching CLI, MCP, and runtime:
