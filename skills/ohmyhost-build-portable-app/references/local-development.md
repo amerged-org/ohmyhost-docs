@@ -15,11 +15,12 @@ ohmyhost whoami --json
 ohmyhost project list --json
 ```
 
-Create an Owner API token in the portal (<https://app.ohmyho.st/tokens>) or via CLI (in a process without `OHMYHOST_TOKEN` set):
+Create an Owner API token in the portal (<https://app.ohmyho.st/tokens>, default full permission set) or, for least privilege, with the CLI (in a process without `OHMYHOST_TOKEN` set). The portal cannot narrow permissions; only the CLI `--permissions` option (also the REST `permissions` field and the local MCP `token_create` tool) can. Use `--permissions runtime:use` (CLI `>= 0.1.91`) so the local token can only call the Cloud Runtime Bridge and cannot modify projects or billing:
 
 ```sh
 ohmyhost token create --organization "$ORGANIZATION_ID" --name local-dev \
-  --idempotency-key "local-dev-token-1" --out "$HOME/.ohmyhost-local-token.env" --json
+  --permissions runtime:use --idempotency-key "local-dev-token-1" \
+  --out "$HOME/.ohmyhost-local-token.env" --json
 ```
 
 `ohmyhost token create --out` writes `OHMYHOST_TOKEN=...` (the CLI automation credential). Local runtime resolution reads `OHMYHOST_API_TOKEN` so your interactive CLI login and your app's local runtime token remain separate. Copy that token value into your app's `.env.local` as `OHMYHOST_API_TOKEN`:
@@ -51,12 +52,12 @@ Install `@amerged/ohmyhost-runtime` under the `@ohmyhost/customer-runtime` impor
 ```json
 {
   "dependencies": {
-    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.90"
+    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.91"
   }
 }
 ```
 
-Both `@ohmyhost/customer-runtime` (the alias required for hosted builds) and `@amerged/ohmyhost-runtime` export `resolveOhMyHostEnv`.
+Both `@ohmyhost/customer-runtime` (the alias required for hosted builds) and `@amerged/ohmyhost-runtime` export `resolveOhMyHostEnv` and `DATABASE_CLIENT_LIMITS` for both ESM (`import`) and Node 22.12+ CommonJS/`tsx` (`require()`).
 
 ## 3. Resolve bindings once with `resolveOhMyHostEnv`
 
@@ -155,7 +156,14 @@ const ownRows = await db.withRls({ subject: userId }, async (trx) => {
 
 Your `OHMYHOST_API_TOKEN` is exchanged over HTTPS for a single-use 30-second HMAC WebSocket ticket and never appears in a WebSocket URL.
 
+**Database client limits (`DATABASE_CLIENT_LIMITS`) and column types:**
+
+- Import `DATABASE_CLIENT_LIMITS` from `@ohmyhost/customer-runtime/database` (enforced identically locally and hosted): `maxQueryBytes` 64 KiB, `maxParameters` 100 per statement (batch inserts or pass arrays with `UNNEST`), `maxParameterBytes` 1 MiB total per query/transaction, `maxJsonParameterBytes` 64 KiB estimated size of a single object or array parameter (string and key bytes, 8 per number, 24 per date; `UNNEST` arrays included), `maxKeyBytes` 128 bytes, `maxTransactionQueries` 25 statements, `maxResultRows` 1,000 rows, `maxResultNodes` 10,000 structured values (nodes) across one result or parameter graph, `maxResultBytes` 1 MiB, `maxValueDepth` 8.
+- **PostgreSQL column types:** `int8`/`bigint` (including `COUNT(*)`) is returned as a decimal `string` to preserve 64-bit precision (parse with `BigInt(...)` or `Number(...)` where safe); `numeric`/`decimal` as `string`; `date` as `YYYY-MM-DD` `string`; `timestamptz` as a JavaScript `Date`; `bytea` as `Uint8Array`; `json`/`jsonb` as parsed JS values.
+
 ### Private files (`OHMYHOST_STORAGE_*`)
+
+Private storage requires `storage` configured in `ohmyhost.yaml` **and** deploying the target environment at least once (otherwise the bridge returns `403 gateway_not_enabled`).
 
 ```ts
 import { createPrivateStorageClient } from "@ohmyhost/customer-runtime/storage";
@@ -183,11 +191,11 @@ const mail = createTransactionalMailClient({
 });
 ```
 
-Sending mail requires Paid access, credits, and a verified sender domain on the project.
+Sending mail requires Paid access, credits, and a verified sender domain on the project. `mail.send()` returns a provider `messageId` (typically a UUID; absent when the state is `uncertain`); `ohmyhost mail messages list|get|retry` inspects **inbound received** mail by its inbound **ULID** (not outbound send ids).
 
 ### AI gateway (`OHMYHOST_AI_*`) and Browser PDF (`OHMYHOST_BROWSER_*`)
 
-- **AI gateway:** works immediately from local dev on Paid workspaces with credits — even before enabling `ai` in `ohmyhost.yaml` and deploying. Local AI defaults to `OHMYHOST_AI_JURISDICTION=any` unless overridden to `eu` or locked by an active `eu` deployment.
+- **AI gateway:** works immediately from local dev on Paid workspaces with credits — even before enabling `ai` in `ohmyhost.yaml` and deploying. Local AI defaults to `OHMYHOST_AI_JURISDICTION=any` unless overridden to `eu` or locked by an active `eu` deployment. Every non-WebSocket AI gateway response carries `x-request-id` (a valid caller-supplied id is echoed; realtime `101` upgrades are skipped), and `GET /v1/models` returns `x-ohmyhost-ai-jurisdiction` (`eu` or `any`).
 - **Browser PDF:** requires Paid access, credits, and an active deployment whose `ohmyhost.yaml` enables `browser.enabled: true` (otherwise the bridge returns `403 gateway_not_enabled`).
 
 ```ts
@@ -227,7 +235,7 @@ const pdfResponse = await fetch(`${env.OHMYHOST_BROWSER_BASE_URL}/pdf`, {
 
 ## 6. Local edge parity, crons, webhooks, and live logs
 
-These CLI commands read your local `ohmyhost.yaml` and `.env.local`:
+These CLI commands require `@amerged/ohmyhost-cli >= 0.1.87` (`--permissions` on `token create` requires `>= 0.1.91`) and read your local `ohmyhost.yaml` and `.env.local`:
 
 ```sh
 # 1. Run local Worker bundle on 127.0.0.1 with Cloud Runtime Bridge + runtime.egress.allow enforced
@@ -252,12 +260,12 @@ ohmyhost deployment logs --project "$PROJECT_ID" --deployment "$DEPLOYMENT_ID" -
 
 ## 7. Troubleshooting local development
 
-| Error or symptom                                                         | Cause                                                                                                                                                                  | Fix                                                                                                                                                      |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `runtime_env_invalid`                                                    | Missing/malformed `OHMYHOST_API_TOKEN`, non-ULID `OHMYHOST_PROJECT_ID`, invalid `OHMYHOST_ENVIRONMENT`, or called in browser code.                                     | Verify `.env.local` values, ensure `resolveOhMyHostEnv` only runs server-side, and confirm the dev server loaded `.env.local`.                           |
-| `runtime_env_unavailable` (401 / 403 / 404)                              | Token lacks Owner `projects:write` or `runtime:use`, token belongs to another organization, or requested `dev` environment does not exist on a Free/Prod-only project. | Create/verify an Owner token for the project's organization; omit `OHMYHOST_ENVIRONMENT` or set `OHMYHOST_ENVIRONMENT=prod` for Free/Prod-only projects. |
-| `database_query_invalid`                                                 | `db.query({ text })` omitted `values: []`, or sent multiple statements / unsupported SQL.                                                                              | Always pass `{ text: "...", values: [...] }` as a single statement.                                                                                      |
-| `database_unavailable` (underlying `project_database_unavailable`)       | Project has no provisioned database yet, database is waking after sleep, or Node `< 22` lacks global `WebSocket` for `withConnection`/`withRls`.                       | Run `database_migrate` / deploy once to provision the database, retry after cold wake (~5 s), and use Node 22+.                                          |
-| `403 Outbound request blocked` / `502` redirect in `ohmyhost dev --edge` | Outbound server `fetch` targets an origin not listed in `runtime.egress.allow` (`403`) or received an unfollowed redirect (`502`).                                     | Add the exact final HTTPS origin to `runtime.egress.allow` in `ohmyhost.yaml` (platform gateways are allowed automatically).                             |
-| `403 gateway_not_enabled`                                                | Capability (such as Browser PDF, Mail, or Storage) is not enabled in the target environment's active deployment.                                                       | Enable the capability in `ohmyhost.yaml` and deploy once (AI gateway works pre-deploy on Paid workspaces with credits).                                  |
-| `402 paid_plan_required` / `insufficient_organization_credits`           | Local AI, Browser PDF, or Mail call on a Free workspace or depleted credit balance.                                                                                    | Enable Paid access and add credits in workspace billing.                                                                                                 |
+| Error or symptom                                                         | Cause                                                                                                                                                                     | Fix                                                                                                                                                      |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `runtime_env_invalid`                                                    | Missing/malformed `OHMYHOST_API_TOKEN`, non-ULID `OHMYHOST_PROJECT_ID`, invalid `OHMYHOST_ENVIRONMENT`, or called in browser code.                                        | Verify `.env.local` values, ensure `resolveOhMyHostEnv` only runs server-side, and confirm the dev server loaded `.env.local`.                           |
+| `runtime_env_unavailable` (401 / 403 / 404)                              | Token lacks Owner `projects:write` or `runtime:use`, token belongs to another organization, or requested `dev` environment does not exist on a Free/Prod-only project.    | Create/verify an Owner token for the project's organization; omit `OHMYHOST_ENVIRONMENT` or set `OHMYHOST_ENVIRONMENT=prod` for Free/Prod-only projects. |
+| `database_query_invalid`                                                 | `db.query({ text })` omitted `values: []`, exceeded a `DATABASE_CLIENT_LIMITS` cap (e.g. >100 parameters or >64 KiB JSON), or sent multiple statements / unsupported SQL. | Always pass `{ text: "...", values: [...] }` as a single statement within `DATABASE_CLIENT_LIMITS` (read the error detail for the exact limit).          |
+| `database_unavailable` (underlying `project_database_unavailable`)       | Project has no provisioned database yet, database is waking after sleep, or Node `< 22` lacks global `WebSocket` for `withConnection`/`withRls`.                          | Run `database_migrate` / deploy once to provision the database, retry after cold wake (~5 s), and use Node 22+.                                          |
+| `403 Outbound request blocked` / `502` redirect in `ohmyhost dev --edge` | Outbound server `fetch` targets an origin not listed in `runtime.egress.allow` (`403`) or received an unfollowed redirect (`502`).                                        | Add the exact final HTTPS origin to `runtime.egress.allow` in `ohmyhost.yaml` (platform gateways are allowed automatically).                             |
+| `403 gateway_not_enabled`                                                | Capability (such as Browser PDF, Mail, or Storage) is not enabled in the target environment's active deployment.                                                          | Enable the capability in `ohmyhost.yaml` and deploy once (AI gateway works pre-deploy on Paid workspaces with credits).                                  |
+| `402 paid_plan_required` / `insufficient_organization_credits`           | Local AI, Browser PDF, or Mail call on a Free workspace or depleted credit balance.                                                                                       | Enable Paid access and add credits in workspace billing.                                                                                                 |

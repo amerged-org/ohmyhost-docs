@@ -60,10 +60,12 @@ Use an interactive-login process without `OHMYHOST_TOKEN` set:
 
 ```sh
 ohmyhost token create --organization "$ORGANIZATION_ID" --name "Automation" --idempotency-key "$TOKEN_REQUEST_KEY" --out .env.local --json
+# Optional least-privilege narrowing (for example local cloud development):
+ohmyhost token create --organization "$ORGANIZATION_ID" --name "local-dev" --permissions runtime:use --idempotency-key "$LOCAL_KEY" --out "$HOME/.ohmyhost-local-token.env" --json
 ohmyhost token list --organization "$ORGANIZATION_ID" --json
 ```
 
-Retain the same request key for an interrupted request. Creation writes the new secret to the selected private file; it does not overwrite existing credentials. Ignore the file in Git and load it into the CLI/MCP process using your runtime's env-file support. Never copy the value into a prompt, URL or application source.
+Pass `--permissions PERM[,PERM]` (or `permissions: [...]` in REST/MCP) to narrow a token to a non-empty unique subset of grantable product permissions (`api-keys:manage` is never grantable). Omit `--permissions` to grant the default user-token set. Retain the same request key for an interrupted request. Creation writes the new secret to the selected private file; it does not overwrite existing credentials. Ignore the file in Git and load it into the CLI/MCP process using your runtime's env-file support. Never copy the value into a prompt, URL or application source.
 
 ## Connect an automation to project data
 

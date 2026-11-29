@@ -3,6 +3,20 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.91
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.91 @amerged/ohmyhost-mcp@0.1.91
+```
+
+- **CommonJS/`tsx` runtime imports on Node 22.12+.** `@amerged/ohmyhost-runtime`, `@amerged/ohmyhost-auth`, and `@amerged/ohmyhost-sdk` now publish `"default"` export targets alongside `"import"` so CommonJS and `tsx` consumers can load them directly with `require()` without `--conditions=import`.
+- **Exported `DATABASE_CLIENT_LIMITS` and concrete query limit errors.** `@ohmyhost/customer-runtime/database` exports `DATABASE_CLIENT_LIMITS`, names the exceeded input limit (query size, parameter count, JSON parameter size, transaction size, nesting depth or node count) in `database_query_invalid` errors (such as `maxParameters (100)` or `maxJsonParameterBytes (65536)`), surfaces HTTP 400/413 local bridge rejections as `database_query_invalid` instead of `database_unavailable`, and documents PostgreSQL column type mappings (`int8`/`count(*)` as decimal strings, `date` as `YYYY-MM-DD`, `timestamptz` as `Date`). [Local development](/local-development)
+- **Scoped user API tokens (`--permissions`).** `POST /v1/organizations/{organization_id}/user-api-keys`, `ohmyhost token create --permissions PERM[,PERM]`, and local MCP `token_create` now accept an optional non-empty unique subset of grantable permissions (for example `--permissions runtime:use` for least-privilege local development); `api-keys:manage` remains non-grantable. [Login and API tokens](/login-tokens)
+- **Exact `init`, `plan`, and migration diagnostics.** `ohmyhost init` now honors `.gitignore` in every scan (segment-accurate, including `**` and negations) and no longer flags `pg`/`DATABASE_URL` use in test and script files (`tests/`, `__tests__/`, `scripts/`, `*.test.*`, `*.spec.*`); server-side Next.js planning also skips test files; invalid `runtime.egress.allow` entries and `runtime.healthcheck` report exact JSON-pointer paths (`/runtime/egress/allow/N`, `/runtime/healthcheck`); migration admission errors name the offending statement type (for example `DROP` or `INSERT`) or the admitted-extension rule.
+- **AI gateway traceability, mail/storage clarity, and remote MCP `preview_draft` annotation parity.** Every non-WebSocket AI gateway response now includes `x-request-id` (a valid caller-supplied value is echoed) and `GET /v1/models` returns `x-ohmyhost-ai-jurisdiction` (`eu` or `any`); `ohmyhost mail messages get|retry` clearly explains inbound ULID vs outbound send identifiers; the `gateway_not_enabled` hint now says to deploy (or redeploy) the environment after enabling the mail or storage capability; and `preview_draft` aligns `destructiveHint: true` and its description across OpenAPI and remote MCP.
+
 ## Client release 0.1.90
 
 Install the matching CLI, MCP, and runtime:

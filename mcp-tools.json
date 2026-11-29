@@ -3501,7 +3501,7 @@
     },
     {
       "name": "token_create",
-      "description": "Create your own non-expiring API token after interactive login and save it to the selected private env file. Returns metadata and file path only. Existing tokens are never overwritten. Configure the MCP process to load this file; never copy the token into a prompt. Reuse the original Idempotency-Key after uncertain creation. Requires `confirmed: true`.",
+      "description": "Create your own non-expiring API token after interactive login and save it to the selected private env file. Optionally pass permissions (a non-empty unique subset of grantable product permissions, such as ['runtime:use'] for local development; api-keys:manage is never grantable). Returns metadata and file path only. Existing tokens are never overwritten. Configure the MCP process to load this file; never copy the token into a prompt. Reuse the original Idempotency-Key after uncertain creation. Requires `confirmed: true`.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3526,6 +3526,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096
+          },
+          "permissions": {
+            "minItems": 1,
+            "maxItems": 33,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
           },
           "confirmed": {
             "type": "boolean",
