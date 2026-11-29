@@ -3,6 +3,18 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.89
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.89 @amerged/ohmyhost-mcp@0.1.89
+```
+
+- **1 MiB server/Worker source inspection limit with typed diagnostics (`runtime_source_file_too_large`).** Raised the per-file reachable server/Worker source inspection limit from 256 KiB to 1 MiB so medium generated asset/data modules deploy cleanly. Files exceeding 1 MiB now return a typed `runtime_source_file_too_large` diagnostic naming the exact file and remedy during both `ohmyhost init --dry-run` and deployment planning. [Limits](/limits)
+- **Same-origin and `blob:` audio/video enabled by default across all runtimes.** The gateway Content Security Policy now includes `media-src 'self' blob:` by default for static, edge, and `functions` apps without requiring `public/_headers`. Microphone access remains an explicit `Permissions-Policy: microphone=(self)` opt-in. [Browser security](/browser-security) · [Functions](/functions)
+- **Remote MCP version parity & `connection_status` troubleshooting guidance.** Remote MCP `serverInfo.version` now reports the live client release (`0.1.89`), and Skills document checking exact 64-character `request_id` values and `secrets_list` when `connection_status` returns `403`.
+
 ## Client release 0.1.88
 
 Install the matching CLI, MCP, and runtime:

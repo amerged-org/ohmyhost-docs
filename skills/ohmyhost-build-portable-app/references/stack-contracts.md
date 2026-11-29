@@ -129,13 +129,12 @@ The runtime does not inject a public app URL or an environment-name variable. De
 
 ## Browser media and microphone
 
-Video/audio playback and microphone access are blocked by default. Server-rendered HTML can opt in with exactly these lines in `public/_headers` and a redeployment; static asset pages cannot opt in. Anything broader is ignored, and camera and geolocation stay blocked.
-Media loads only from the application's origin or blob URLs; stream stored media through an
-authorized application route instead of embedding a signed R2 URL.
+Same-origin and `blob:` audio/video playback (`media-src 'self' blob:`) is allowed by default across all runtimes (static, edge, and `functions`); stream stored media through an authorized application route instead of embedding a signed R2 URL.
+
+Microphone access stays blocked by default. Server-rendered HTML can opt in with `Permissions-Policy: microphone=(self)` in `public/_headers` (or as a response header from a `functions` Worker) and a redeployment; static asset pages cannot opt in. Anything broader is ignored, and camera and geolocation stay blocked.
 
 ```text
 /*
-  Content-Security-Policy: media-src 'self' blob:
   Permissions-Policy: microphone=(self)
 ```
 

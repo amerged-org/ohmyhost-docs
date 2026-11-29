@@ -44,14 +44,15 @@ A provider callback using a cross-origin form POST needs the matching declared o
 
 ## Media and microphone
 
-Video/audio playback and microphone access require exactly this `public/_headers` opt-in on a server HTML runtime:
+Same-origin and `blob:` audio and video playback (`media-src 'self' blob:`) is allowed by default across all runtimes (static, edge, and `functions`), with no `_headers` opt-in required. Serve private stored media through an authorized application route.
+
+Microphone access stays blocked by default. Server HTML runtimes can opt in via `public/_headers` (or by setting `Permissions-Policy: microphone=(self)` directly on a `functions` Worker HTML response):
 
 ```text
 /*
-  Content-Security-Policy: media-src 'self' blob:
   Permissions-Policy: microphone=(self)
 ```
 
-Redeploy after changing it. Static pages cannot opt in; camera and geolocation stay blocked. Media loads from the app origin or blob URLs, so serve private stored media through an authorized application route. Eval, browser WASM and service-worker behavior have no general support promise.
+Redeploy after changing it. Static pages cannot opt in to microphone access; camera and geolocation stay blocked. Eval, browser WASM and service-worker behavior have no general support promise.
 
 [Frameworks](/frameworks/vite) · [Application auth](/application-auth) · [Private files](/files) · [Runtime limits](/limits).
