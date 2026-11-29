@@ -95,7 +95,7 @@ These gateway answers identify a platform check or runtime failure:
   Wait and retry instead of redeploying; load-test Prod, not Dev.
 
 An app's outbound `403 Egress denied` names an HTTPS origin missing from
-`runtime.egress.allow` (at most 11 customer origins). A `502 Egress upstream unavailable`
+`runtime.egress.allow` (at most 11 customer origins). With a local checkout, you can reproduce outbound egress rules, `functions.crons` schedules and signed webhooks locally before deploying using `ohmyhost dev --edge`, `ohmyhost dev cron trigger` and `ohmyhost dev webhook replay`; see the [local development guide](../ohmyhost-build-portable-app/references/local-development.md) (<https://docs.ohmyho.st/local-development>). A `502 Egress upstream unavailable`
 after a redirect needs the final URL and its allowed origin; redirects are not followed, while
 `304 Not Modified` is allowed. A connection failure can be temporary, so follow its remedy and
 retry before changing source. Browser requests use `runtime.browser` declarations separately
@@ -125,4 +125,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.87. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.88. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

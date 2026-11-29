@@ -85,6 +85,7 @@ After Prod works on its hosting address, the agent repeats the original domain a
 ## If something needs time
 
 - Build or deployment pending: follow the operation's returned polling interval. If you are tracking it from a script, see [how to poll operations through the REST API](/api#requests-that-change-state).
+- Developing locally: run `pnpm dev`, tests, and scripts directly against your hosted Dev or Prod database, storage, mail, AI, Browser PDF, container jobs, and Native Auth using `resolveOhMyHostEnv` and `ohmyhost dev --edge`. See [Local development](/local-development).
 - DNS or mail verification pending: apply the exact records and check again after the returned interval; mail status currently returns 60 seconds; hostname status has no hint, so check DNS/TLS after sixty minutes.
 - An error without a useful next action: use the [troubleshooting Skill](/troubleshooting) and report the operation through [feedback](/feedback).
 

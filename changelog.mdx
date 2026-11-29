@@ -3,6 +3,22 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.88
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.88 @amerged/ohmyhost-mcp@0.1.88
+```
+
+- **Complete local development guide in Docs and Agent Skills.** Expanded [Local development](/local-development) with step-by-step `.env.local` setup, Owner API token creation (`projects:write` or narrower `runtime:use`), framework examples (Next.js App Router, Vite, TanStack Start, Astro, Workers, Vitest), every bridged capability (`OHMYHOST_DATABASE`, private files, mail, AI gateway, Browser PDF, container jobs, Native Auth), secrets separation, `ohmyhost dev --edge` / `cron trigger` / `webhook replay`, `ohmyhost deployment logs --follow`, and troubleshooting. Added the matching `references/local-development.md` reference to `ohmyhost-build-portable-app` and routing in `ohmyhost-get-started`, `ohmyhost-deploy`, and `ohmyhost-troubleshoot-deployment` across OpenAI and Claude plugins.
+- **Browser PDF local binding parity.** `resolveOhMyHostEnv` and `ohmyhost dev --edge` now populate `OHMYHOST_BROWSER_BASE_URL` alongside `OHMYHOST_BROWSER_GATEWAY_URL`, matching the exact variable injected in deployed Dev and Prod Workers.
+
+## Client release 0.1.87
+
+- **Local cloud development bridge (`resolveOhMyHostEnv` & `ohmyhost dev`).** Develop locally with `pnpm dev`, Vitest, and Node scripts directly against hosted Dev or Prod Postgres (`query`/`transaction` over HTTPS, `withConnection`/`withRls` over single-use 30-second HMAC WebSocket tickets), storage, mail, AI gateway (default `any`, respecting active `eu` locks), Browser PDF, container jobs, and Native Auth. Added `ohmyhost dev --edge`, `ohmyhost dev cron trigger`, `ohmyhost dev webhook replay`, and `ohmyhost deployment logs --follow`. [Local development](/local-development)
+- **Powered-by flag managed via API, CLI, and MCP only.** Removed the flag toggle from the web portal; manage it with `ohmyhost project flag status|set`, MCP `powered_by_flag_get|set`, or `GET`/`PUT /v1/projects/{project_id}/powered-by-flag`.
+
 ## Client release 0.1.86
 
 Install the matching CLI and MCP:
