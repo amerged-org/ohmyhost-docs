@@ -2,12 +2,16 @@
 
 Use the private live preview on Free or Paid. It follows saved versions without a
 deployment. Open it after a successful save, when continuing an app that needs no
-new save, or when the customer asks to see it. Show the real app and its main action.
+new save, or to show a new starter. Show the real app and its main action.
 
 Read the workspace plan with `identity_get` or `organization_account_get` and the
 environments with `project_status`. For `preview_open`, pass `environment: dev`
 for a Paid workspace with Dev. Otherwise pass `environment: prod`. If the plan is
 unavailable, get it from the workspace Owner.
+
+After `project_create`, call `preview_open` to show the starter. It waits briefly for
+managed source preparation. If it reports pending source, wait `retry_after_seconds`
+and call `preview_open` again.
 
 When `ready_to_show` is false, read `preview_get` about every 10 seconds for up to
 two minutes. Follow `next_step`. If there is a `failure`, end the polling loop. Save

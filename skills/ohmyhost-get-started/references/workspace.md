@@ -4,16 +4,16 @@ In the portal, **Workspace** is the label above the workspace name or selector. 
 MCP results, look up that name in the returned organization.
 
 `login` and `whoami` select the workspace themselves when the customer has exactly one, and their
-response names the selected organization. A first sign-up gets **My workspace** from `login` itself.
+response names the selected organization.
 They report `next_action` with several choices, and then the customer decides; when the answer of
 `login` reports that the first workspace was not confirmed, it names the one command that repeats
 the identical request. Never create a second workspace to recover. `organization use` binds a
 login that has no organization yet; a login that already has one keeps it (use a separate login
 for another workspace, see "Several accounts on one computer").
 
-Always look before creating. A verified first portal signup and a verified first device login
-both create or reuse **My workspace**, including a direct signup or one with an invalid referral.
-The customer may also have a workspace from an earlier session:
+Always look before creating. If the customer has no workspace, ohmyho.st creates **My workspace**
+right after their first verified sign-in, including a direct signup or one with an invalid referral.
+The customer may already have a workspace from an invitation or earlier session:
 
 ```sh
 ohmyhost organization list --json
