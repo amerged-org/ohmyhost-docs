@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.93
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.93 @amerged/ohmyhost-mcp@0.1.93
+```
+
+- **Runtime diagnostics are recorded again.** HTTP `5xx` answers of a deployed app appear again in `ohmyhost deployment logs` and MCP `deployment_logs` as `RUNTIME_FAILED` with route, status, request ID and duration. Since late November they had been dropped before storage. [Troubleshooting](/troubleshooting#read-diagnostic-pages)
+- **Hosted Web Crypto limit documented.** PBKDF2 through `crypto.subtle` allows at most 100,000 iterations on the hosted runtime, while local `wrangler dev` accepts more. [Limits](/limits)
+
 ## Client release 0.1.92
 
 Install the matching CLI, MCP, and runtime:
