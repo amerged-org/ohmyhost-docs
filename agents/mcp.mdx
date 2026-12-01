@@ -60,7 +60,9 @@ MCP file reads return valid UTF-8 as `content_text` by default, or base64 when t
 
 ## Discover API capabilities in a connected chat
 
-The ChatGPT and Claude directory packages and other authenticated remote clients use the same `https://app.ohmyho.st/mcp` connection. The server offers the same named tool catalog to every client. A client may show the tools approved for its directory listing.
+The ChatGPT and Claude directory packages use the same `https://app.ohmyho.st/mcp` connection. In the ChatGPT plugin, billing is limited to reading usage, remaining credits and existing plan access.
+
+To apply a saved version’s database migrations in the ChatGPT plugin, use `perform_database_schema_update` (**Update database schema**). Confirm the saved commit and target environment first. When Dev and Prod share a database, the change affects both. The operation can create a missing database and replace existing functions or triggers. Follow the returned operation until it succeeds or identifies the failed migration. In Claude and other remote clients, use `database_migrate`.
 
 Workspace owners can read usage, remaining credits and current plan with `organization_usage_get`, `organization_credits_get` and `organization_account_get`. Each call checks the user's current workspace rights and token restrictions. When asked where it is running, the agent can report `Agent_Service=codex`, `Agent_Service=chatgpt`, `Agent_Service=claude` or `Agent_Service=unknown`. This advisory report carries no permission.
 
