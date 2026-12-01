@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Platform update, 1 December 2026
+
+- **Console lines for every runtime, including Next.js.** Runtime `5xx` in deployment logs carry the first three `console.error` or `console.warn` lines of the request for all runtimes. Redeploy once to pick up the updated platform wrapper. [Troubleshooting](/troubleshooting#read-diagnostic-pages)
+- **Clear answer for an unknown secret form id.** `connection_status` returns `secret_request_not_found` instead of `forbidden` when the `request_id` does not exist. [Protected secret form status](/troubleshooting#protected-secret-form-status)
+- **No more sporadic 503 on custom domains.** The shared gateway no longer fails other requests when one visitor cancels during route resolution.
+
 ## Client release 0.1.93
 
 Install the matching CLI, MCP, and runtime:
