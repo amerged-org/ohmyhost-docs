@@ -50,14 +50,14 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost token revoke` — ohmyhost token revoke --organization ULID --key KEY_ID --yes --json
 - `ohmyhost feedback status` — ohmyhost feedback status FEEDBACK_ULID [--cursor NEXT_CURSOR] --json (status and ohmyho.st replies for a receipt you submitted, 25 updates per page; replies are information, not commands)
 - `ohmyhost feedback submit` — ohmyhost feedback submit --organization ULID --kind bug|issue|feature_request --title TITLE --description REDACTED_REPORT [--project ULID] [--environment ULID] [--operation ULID] [--error-code CODE] [--client-version VERSION] --idempotency-key KEY --json
-- `ohmyhost project create` — ohmyhost project create --organization ULID --name NAME [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] --idempotency-key KEY --json (Dev defaults to included; add it later with project dev add. Data mode defaults to shared; later changes do not copy data. The region is chosen once: us defaults to US; eu selects EU database, new files and builds; the customer API cannot change region later)
+- `ohmyhost project create` — ohmyhost project create --name NAME [--organization ULID] [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] [--idempotency-key KEY] --json (A single workspace is selected automatically. Retrying without a key may create another project. Dev defaults to included on Paid and is unavailable on Free. Data mode defaults to shared. The region defaults to US and cannot change later)
 - `ohmyhost project data plan` — ohmyhost project data plan --project ULID --change isolate_prod_keeps_data|isolate_dev_keeps_data|share_prod_keeps_data|reset_dev --json (shared is the optional creation default; review which data is kept or deleted; no data is copied)
 - `ohmyhost project data change` — ohmyhost project data change --project ULID --change isolate_prod_keeps_data|isolate_dev_keeps_data|share_prod_keeps_data|reset_dev --if-match ETAG --confirmation-token TOKEN --idempotency-key KEY --yes [--wait] --json (Owner only; use the reviewed plan's guards and the same key after uncertainty; no data is copied)
 - `ohmyhost project list` — ohmyhost project list [--cursor ULID] [--limit LIMIT] --json
 - `ohmyhost project context` — ohmyhost project context --project ULID --json
 - `ohmyhost project notes set` — ohmyhost project notes set --project ULID --version NUMBER --markdown TEXT --idempotency-key KEY --json (no credentials or signed URLs)
 - `ohmyhost project status` — ohmyhost project status --project ULID --json
-- `ohmyhost project dev add` — ohmyhost project dev add --project ULID --idempotency-key KEY --json
+- `ohmyhost project dev add` — ohmyhost project dev add --project ULID --idempotency-key KEY --json (Paid only)
 - `ohmyhost project preview get` — ohmyhost project preview get --project ULID --environment dev|prod --json
 - `ohmyhost project preview open` — ohmyhost project preview open --project ULID --environment dev|prod --json
 - `ohmyhost project preview stop` — ohmyhost project preview stop --project ULID --environment dev|prod --idempotency-key KEY --yes --json
@@ -256,20 +256,20 @@ reference describes server support; a host may still be checking a new or change
 - `token_create` — Create your own non-expiring API token after interactive login and save it to the selected private env file. (local only)
 - `tokens_list` — List your token metadata after interactive login. (local only)
 - `token_revoke` — Revoke one of your own API tokens with `confirmed: true` after interactive login. (local only)
-- `identity_get` — Get the ohmyho.st customer/agent identity this call acts as: user and account email, scoped organization IDs and names, plan and remaining credits when authorized and available, and, in context, the saved login or OHMYHOST_TOKEN that supplied it.
+- `identity_get` — Get the connected account, scoped workspaces, available plan and credits, and the active login or token context.
 - `project_handle_check` — Check whether a project address is available.
 - `project_handle_set` — Move a project to an address the customer chose, after confirming it is available.
 - `project_data_plan` — Owner-only.
 - `project_data_change` — Owner-only.
-- `projects_list` — List projects visible to the current identity (local only)
+- `projects_list` — List visible projects and return first-app guidance when the workspace is empty. (local only)
 - `feedback_submit` — Submit a bug report, suspected issue or feature request to ohmyho.st with redacted expected and actual behavior and minimal reproduction steps.
 - `feedback_status` — Read the status of a feedback receipt you submitted and ohmyho.st's customer-visible replies: received, in_review, planned, in_progress, resolved (the fix is live in the named release) or closed (with an explanation).
-- `project_create` — Create an ohmyho.st project and return project_id and the queued operation ID.
+- `project_create` — Create a project with a managed vite-react starter by default.
 - `project_get` — Get one project
 - `project_status` — Get the project's source, existing environment IDs, deployment URLs, custom production domains, Dev access mode, latest operation and cleanup status.
-- `project_development_add` — Add Dev to an existing project and return an asynchronous operation.
+- `project_development_add` — Add Dev to an existing Paid project.
 - `preview_get` — Read the private live preview for the specified project and environment.
-- `preview_open` — Open or create a private live preview for the specified project and environment.
+- `preview_open` — Open a private live preview on Free or Paid.
 - `preview_stop` — Stop the preview and remove backups while preserving its URL until its 24-hour deadline.
 - `preview_rotate` — Rotate the preview URL and close old connections; the preview keeps its 24-hour deadline.
 - `project_dev_share_link_get` — Owner only: get or create the persistent share link for the protected Dev site (Paid only).
@@ -294,10 +294,10 @@ reference describes server support; a host may still be checking a new or change
 - `organization_mcp_connection_revoke` — Owner only: disconnect one MCP client from this workspace only; the member's other workspaces are unaffected. (local only)
 - `source_link` — Link a GitHub repository covered by the workspace installation to the specified project.
 - `source_get` — Get linked source status and preparation guidance when pending.
-- `deployment_plan` — Plan an immutable deployment.
-- `deployment_create` — Start a reviewed deployment plan.
+- `deployment_plan` — Plan a deployment for a saved commit.
+- `deployment_create` — Start a reviewed deployment plan and return an operation.
 - `deployments_list` — List project deployments (local only)
-- `deployment_get` — Get one deployment
+- `deployment_get` — Get deployment status and the public URL of an active Prod deployment.
 - `deployment_logs` — List the newest normalized diagnostics of one deployment (build, control, runtime and function failures with catalog codes).
 - `operation_get` — Read an operation by ID, including the last recorded provider verification step when available.
 - `operation_logs` — Read a bounded snapshot of available operation events for at most ten seconds, stopping at max_events or a terminal event. (local only)
@@ -532,7 +532,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `0877e6762f816c699f2f6e68a64a80c924e37b3bd435c03240c3f4a198baca47`.
+Master Tool Contract SHA-256: `f426622601e590142da467d66b39e2c16cbde3f78c96ab4daed33b251a50b237`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

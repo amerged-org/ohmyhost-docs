@@ -3633,7 +3633,7 @@
     },
     {
       "name": "identity_get",
-      "description": "Get the ohmyho.st customer/agent identity this call acts as: user and account email, scoped organization IDs and names, plan and remaining credits when authorized and available, and, in context, the saved login or OHMYHOST_TOKEN that supplied it. This does not authenticate the hosted application's end users or provision a customer AuthKit tenant; application authentication is the customer's chosen integration.",
+      "description": "Get the connected account, scoped workspaces, available plan and credits, and the active login or token context. An empty workspace includes first-app guidance.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3828,7 +3828,7 @@
     },
     {
       "name": "projects_list",
-      "description": "List projects visible to the current identity",
+      "description": "List visible projects and return first-app guidance when the workspace is empty.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3972,7 +3972,7 @@
     },
     {
       "name": "project_create",
-      "description": "Create an ohmyho.st project and return project_id and the queued operation ID. An identical retry with the same idempotency key returns both original IDs. include_development_environment defaults to true. Dev access defaults to protected, and public Dev is open to anyone with the URL. data_mode defaults to shared, and isolated separates the database, Auth records and files. The region is us by default or eu when selected, and applies to new databases, files and builds. The customer API cannot change region later. ohmyhost.yaml storage.jurisdiction must match the recorded R2 jurisdiction.",
+      "description": "Create a project with a managed vite-react starter by default. Use unbound for a local checkout. A single workspace is selected automatically. A retry without an idempotency key can create another project. Dev is Paid only. The customer API cannot change region later.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4011,6 +4011,23 @@
               "eu"
             ]
           },
+          "source_provider": {
+            "default": "managed",
+            "type": "string",
+            "enum": [
+              "managed",
+              "unbound",
+              "github"
+            ]
+          },
+          "template": {
+            "default": "vite-react",
+            "type": "string",
+            "enum": [
+              "vite-react",
+              "empty"
+            ]
+          },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
@@ -4024,15 +4041,13 @@
           }
         },
         "required": [
-          "organization_id",
-          "name",
-          "idempotency_key"
+          "name"
         ]
       },
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": true
+        "idempotentHint": false
       }
     },
     {
@@ -4093,7 +4108,7 @@
     },
     {
       "name": "project_development_add",
-      "description": "Add Dev to an existing project and return an asynchronous operation. The same idempotency key identifies the original request.",
+      "description": "Add Dev to an existing Paid project. Returns an operation. Reuse the same idempotency key when retrying.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4164,7 +4179,7 @@
     },
     {
       "name": "preview_open",
-      "description": "Open or create a private live preview for the specified project and environment. Available on Free and Paid. Source saves update the preview without a deployment. Returns its private link, state, expires_at, failure, data and ready_to_show. The link lasts at most 24 hours, and opening a preview after expiry creates a new link. The preview sleeps after ten idle minutes and wakes when the link is opened. Database readiness is reported independently of ready_to_show. Preview does not persist application data.",
+      "description": "Open a private live preview on Free or Paid. Waits briefly for a managed starter. If it is still pending, retry preview_open after retry_after_seconds. Share the link when ready_to_show is true. Links last up to 24 hours. Preview does not save app data.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5187,7 +5202,7 @@
     },
     {
       "name": "deployment_plan",
-      "description": "Plan an immutable deployment. Preserve the customer's existing authentication integration, such as Better Auth or WorkOS. The explicitly selected managed Better Auth bridge requires the managed database; managed mail is optional. Omh Native Auth requires project rollout approval. A missing approval returns native_auth_launch_unavailable before a build is reserved. Never assume platform login proves application login. With no environment, the server chooses Dev if it exists, otherwise Prod. An explicit prod plan builds straight into Prod; shared data can affect Prod during migrations. Follow next_step on nonretryable source, GitHub access or archive refusals. Review the returned plan before deployment. The plan stays valid for 24 hours.",
+      "description": "Plan a deployment for a saved commit. With no environment, Dev is chosen if present, otherwise Prod. The Prod route is the prospective public URL. Review effects and required confirmations before deployment.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5227,7 +5242,7 @@
     },
     {
       "name": "deployment_create",
-      "description": "Start a reviewed deployment plan. Native Auth rollout access is checked again before build reservation.",
+      "description": "Start a reviewed deployment plan and return an operation. A successful Prod deployment has a public URL.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5306,7 +5321,7 @@
     },
     {
       "name": "deployment_get",
-      "description": "Get one deployment",
+      "description": "Get deployment status and the public URL of an active Prod deployment.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",

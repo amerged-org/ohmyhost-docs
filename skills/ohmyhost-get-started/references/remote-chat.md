@@ -5,20 +5,26 @@ For a brand-new user who has not signed in yet and wants to try an app right awa
 
 For authenticated workspace work, discover the server's tools and call `identity_get`; do not install a CLI,
 start a device-code login, or ask for an API key in this chat. The client completes the managed
-OAuth sign-in itself, and the first verified OAuth connection automatically creates **My workspace** when the user has none. A configured plugin or completed browser page is not proof of authorization.
+OAuth sign-in. If the user has no workspace, ohmyho.st creates **My workspace** right after their
+first verified sign-in. A configured plugin or completed browser page is not proof of authorization.
 
 Verify the account with `identity_get` and use `project_list` to find the intended project.
 Current workspace membership, role and any explicit token restrictions determine access. Continue
 with the requested work when authorized; a role denial needs the appropriate workspace role,
 so tell the customer which workspace access is missing. Keep using the intended project.
 
+If `identity_get` or `project_list` says there is no app yet, ask what the user wants
+to build or offer a starter. To show the starter, create it with `project_create` and
+call `preview_open` with the returned project ID. The preview is the first result.
+Publish when the user asks.
+
 If an identity still has no organization (for example while email verification is pending), use `workspace_setup` before project work. In the portal, **Workspace** is the label. Present its
 returned portal URL and ask the customer to sign in there with the same connected account.
 After setup, call `identity_get` again. Never guess an organization from a project name.
 
 Continue with **ohmyhost-deploy**. A new application developed entirely in this chat uses managed
-source. Save the real app and [open its preview](../../ohmyhost-deploy/references/preview.md)
-before deploying. Read the project's source and context before continuing a saved app; changing chats does
+source. For the user's own app code, save the app and [open its preview](../../ohmyhost-deploy/references/preview.md).
+Read the project's source and context before continuing a saved app; changing chats does
 not create another project. Before using source connection/generation guards, request
 `source_get` with `include_binding: true`; ordinary source selection may use its default
 released GitHub view, while managed source includes those guards in either view.

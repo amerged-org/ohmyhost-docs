@@ -20,7 +20,8 @@ For a request to build or edit, the preview is the first handoff.
 ## Select the source once
 
 The saved project binding and `source_get` determine how to continue an existing application.
-When the source is pending, follow its polling guidance and keep the original initialization.
+When opening a preview of a new starter, use `preview_open` to wait for its initialization.
+When preparing a source edit, follow `source_get` polling guidance and keep the original initialization.
 Reuse them before interpreting local Git remotes. Never silently replace a source because the
 agent changed, a checkout was cloned, or a GitHub remote is missing on this computer.
 For generation-aware inspection, initialization, commits or a source switch, request
@@ -81,8 +82,10 @@ ohmyhost project status --project PROJECT_ULID --json
 ```
 
 - `project create` answers `accepted`; read its operation until it succeeds.
+- `--organization` may be omitted when exactly one workspace is visible. Set it when choosing among several workspaces.
+- `--idempotency-key` on project creation is optional. Keep a key for safe retries. A retry without one may create another project.
 - An existing `ohmyhost.yaml` is kept: only analyse it with `--dry-run`, and run the second `init` only when there is none.
-- The region is the customer's one answer (`eu` or `us`) and goes to `project create` and `init`. Dev access (protected) and data mode (shared) take the platform defaults: report them with the commands that change them, do not ask. Public Dev is `ohmyhost project dev-access mode --project PROJECT_ULID --mode public --idempotency-key KEY --yes --json`; isolated data is the confirmed flow of **ohmyhost-deploy-github**, starting with `ohmyhost project data plan --project PROJECT_ULID --change isolate_prod_keeps_data --json`.
+- The region is the customer's one answer (`eu` or `us`) and goes to `project create` and `init`. Free starts with Prod only. Paid includes Dev with protected access by default. Data mode defaults to shared. Public Dev is `ohmyhost project dev-access mode --project PROJECT_ULID --mode public --idempotency-key KEY --yes --json`; isolated data is the confirmed flow of **ohmyhost-deploy-github**, starting with `ohmyhost project data plan --project PROJECT_ULID --change isolate_prod_keeps_data --json`.
 - Every `--idempotency-key` is 1 to 128 characters of letters, digits and `.`, `_`, `:`, `-`; any other key answers `invalid_command` without saying why.
 - A first publication is generation 0 without a connection. Later ones take the generation and connection from `ohmyhost source status --project PROJECT_ULID --json`.
 - A publication that is still pending is finished with `ohmyhost source publish complete`, below.
@@ -177,17 +180,22 @@ This workflow needs the authenticated remote tools; it has no local filesystem o
 dependency. Verify the connected account and workspace using the get-started Skill before project actions.
 
 1. Reuse the chosen project via `project_list`/`project_get` and read `project_context_get`. For a new
-   app, use `project_create` with the selected organization, name, region, data mode and, when
-   Dev is included, its access mode, `source_provider: "managed"` and the intended `template`. Choose `vite-react`
-   for every app you build in the chat (it brings a finished lockfile; add packages by editing `package.json` only. Preview and build can update the pnpm lockfile when every saved dependency pin can be preserved), or `empty` for a specifically chosen supported stack whose lockfile you save yourself. Preserve an
-   existing project's region and data; do not infer region from an
-   agent's IP. Project creation defaults to Dev and Prod environment records. Deploying a Dev site
-   requires a Paid workspace. Set `include_development_environment: false`
-   only for an explicitly requested Prod-only project, and use `project_development_add` to add
-   Dev later. Both shared and isolated data allow a direct Prod deployment. Shared data means
+   app, use `project_create` with a name, `source_provider: "managed"` and the intended `template`.
+   Omit `organization_id` when exactly one workspace is visible, or use the chosen workspace's ID.
+   Keep an `idempotency_key` for safe retries. A retry without a key may create another project.
+   Choose `vite-react` for a starter (it supplies a finished lockfile; add packages by editing `package.json` only.
+   Preview and build can update the pnpm lockfile when every saved dependency pin can be preserved), or
+   `empty` for a specifically chosen supported stack whose lockfile you save yourself. Use the
+   chosen region and keep an existing project's region and data. Free projects start with Prod only.
+   Paid projects include protected Dev by default. On Paid, set `include_development_environment: false`
+   to start with Prod only, or use `project_development_add` to add Dev later.
+   Both shared and isolated data allow a direct Prod deployment. Shared data means
    database migrations and writes also affect Dev when it exists; isolated environments incur
    separate database usage.
-2. Follow the accepted project operation, then read `source_get` with `include_binding: true` until its managed source is
+2. To show the starter, call `preview_open` with the returned `project_id` and follow the
+   [preview workflow](references/preview.md). It waits for managed source and tells you when to open again.
+   Continue with source changes when saving the user's own app code. For that workflow, follow the accepted
+   project operation, then read `source_get` with `include_binding: true` until its managed source is
    `ready` and has a persisted commit. Creation queues source initialization after the project
    is provisioned; a completed project operation can still have `source.status: "pending"`.
    Keep polling that source rather than starting a duplicate initialization. A `failed` source
@@ -236,7 +244,8 @@ dependency. Verify the connected account and workspace using the get-started Ski
    tool arguments.
 7. Deploy or publish when the user asks for that action; "deploy", "publish" and "go live" each ask for it.
    Call `deployment_plan` for the exact accepted commit and the requested environment (`dev` for
-   the Paid-only Dev site or `prod` for the live site). For `auth.provider: omh-native`,
+   the Paid-only Dev site or `prod` for the live site). With no Dev, omitting the environment selects Prod.
+   For `auth.provider: omh-native`,
    `native_auth_launch_unavailable` means the project needs rollout approval from ohmyho.st.
    Preserve the current project and saved commit. Once approval is confirmed, plan the commit again. Review its
    real costs and effects, then `deployment_create` with
@@ -244,7 +253,8 @@ dependency. Verify the connected account and workspace using the get-started Ski
    `deployment_get` and `deployment_logs` for diagnosis. A running operation is not a reason
    to start another build. A workspace has at most four open builds: `build_capacity_reached` (429)
    means wait for one to finish, then start the deployment again with a new key.
-8. After deployment, use `project_status` to find the deployed address for verification.
+8. After a successful Prod deployment, verify and share the public URL from the operation.
+   Use `project_status` when you need to check the deployed version or find the Dev address.
    For protected Dev, inspect the site with `project_dev_access_create` and its one-time
    `redeem_url`; an agent without a browser reports what it could not inspect and gives the
    private `share_url` only when the user asks for the deployed Dev site. Do not issue another
@@ -346,4 +356,4 @@ Rollback, deletion, data-mode changes and domain/mail changes retain their own r
 and scopes. Use the existing deployment, database and domains Skills as appropriate; switching
 source alone authorizes none of them.
 
-Skill release 0.1.91. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.92. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
