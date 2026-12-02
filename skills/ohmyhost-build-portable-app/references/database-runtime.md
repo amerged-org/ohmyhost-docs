@@ -70,11 +70,25 @@ not exercise object serialization or prove that the application's database repos
   total and five seconds idle; closing rolls back an uncommitted transaction. Standalone statements
   commit before their response; use explicit `BEGIN` and `COMMIT` when several calls must be atomic.
   Transaction-local timeouts release database slots even if the callback stops making requests.
-- **Pool and result limits apply.** Each physical data area has one standalone-query lane and two
-  transaction/auth lanes; shared Dev/Prod consume the same lanes. Each lane permits 32 waiting
-  acquisitions, with a ten-second connection/wait bound and ten-second SQL statement timeout.
+- **Pool and result limits apply.** Each physical data area has up to four standalone-query
+  connections and two transaction/auth connections; shared Dev/Prod consume the same ones. Each
+  lane permits 32 callers waiting for a connection; one more fails at once with
+  `database_unavailable` (retryable). A `query()` or `transaction()` that cannot start its SQL
+  within 18 seconds, for example behind a long queue or a slow wake, answers `database_unavailable`
+  without running it, so a retry never duplicates a write; every call ends at the client's
+  30-second deadline, and each SQL statement is bounded at ten seconds.
   `transaction()` accepts 1–25 preselected statements. A statement accepts SQL up to 64 KiB and
   100 parameters; each JSON parameter is at most 64 KiB, with a 1 MiB aggregate parameter budget. JSON depth is at most eight. Results are at most 1,000 rows, 10,000 values/nodes and 1 MiB.
+- **Bundle reads instead of many small calls.** Every call is a network round trip of tens of
+  milliseconds, while the statement itself takes about one; twenty sequential `query()` calls cost
+  about two seconds. Load one view with one statement (joins, scalar subqueries or `json_agg`),
+  avoid loading the same data twice in one request, and do not start a plain read with `WITH`,
+  which adds a `BEGIN`/`COMMIT` round trip. Independent reads run in parallel with `Promise.all`
+  over `query()`, up to the four query connections. `transaction([...])` saves the per-call
+  overhead but still runs its statements one after another; use it for statements that must
+  commit together.
+  To test concurrency from a browser, use distinct URLs or `fetch(url, { cache: "no-store" })`:
+  a browser sends identical concurrent GETs one after another.
 - **Distinguish refused input from executed SQL.** The client refuses `PREPARE` outside
   `withConnection`, chained `COMMIT`/`ROLLBACK ... [NO] CHAIN` inside it, and an oversized JSON
   parameter before RPC as `database_query_invalid` (not retryable). Plain `PREPARE` inside a held
