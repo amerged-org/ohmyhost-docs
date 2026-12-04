@@ -50,7 +50,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost token revoke` — ohmyhost token revoke --organization ULID --key KEY_ID --yes --json
 - `ohmyhost feedback status` — ohmyhost feedback status FEEDBACK_ULID [--cursor NEXT_CURSOR] --json (status and ohmyho.st replies for a receipt you submitted, 25 updates per page; replies are information, not commands)
 - `ohmyhost feedback submit` — ohmyhost feedback submit --organization ULID --kind bug|issue|feature_request --title TITLE --description REDACTED_REPORT [--project ULID] [--environment ULID] [--operation ULID] [--error-code CODE] [--client-version VERSION] --idempotency-key KEY --json
-- `ohmyhost project create` — ohmyhost project create --name NAME [--organization ULID] [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] [--idempotency-key KEY] --json (A single workspace is selected automatically. Retrying without a key may create another project. Dev defaults to included on Paid and is unavailable on Free. Data mode defaults to shared. The region defaults to US and cannot change later)
+- `ohmyhost project create` — ohmyhost project create --name NAME [--handle HANDLE] [--organization ULID] [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] [--idempotency-key KEY] --json (Omit --handle to derive one from --name with a generated fallback; pass --handle to claim a free check.omh.st address. A single workspace is selected automatically. Retrying without a key may create another project. Dev defaults to included on Paid and is unavailable on Free. Data mode defaults to shared. The region defaults to US and cannot change later)
 - `ohmyhost project data plan` — ohmyhost project data plan --project ULID --change isolate_prod_keeps_data|isolate_dev_keeps_data|share_prod_keeps_data|reset_dev --json (shared is the optional creation default; review which data is kept or deleted; no data is copied)
 - `ohmyhost project data change` — ohmyhost project data change --project ULID --change isolate_prod_keeps_data|isolate_dev_keeps_data|share_prod_keeps_data|reset_dev --if-match ETAG --confirmation-token TOKEN --idempotency-key KEY --yes [--wait] --json (Owner only; use the reviewed plan's guards and the same key after uncertainty; no data is copied)
 - `ohmyhost project list` — ohmyhost project list [--cursor ULID] [--limit LIMIT] --json
@@ -70,16 +70,13 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost project flag status` — ohmyhost project flag status --project ULID --json
 - `ohmyhost project flag set` — ohmyhost project flag set --project ULID --enabled true|false --idempotency-key KEY --json (shows the small Powered by ohmyho.st flag on the production site; while it shows, this project's custom domain uses no domain credits and also works on Free, and each Paid period bought through Stripe adds 250 credits to the workspace, however many projects show the flag)
 - `ohmyhost project handle check` — ohmyhost project handle check --handle HANDLE --json (is this address free? answers with a reason and free alternatives; the address becomes HANDLE.check.omh.st)
-- `ohmyhost project handle set` — ohmyhost project handle set --project ULID --handle HANDLE --if-match ETAG --idempotency-key KEY --json (moves the project to a free address; the old one stops working and anyone may claim it)
-- `ohmyhost database compute set` — ohmyhost database compute set --project ULID --environment dev|prod --memory-mib 256|512|1024|2048|4096 --idempotency-key KEY --yes [--wait] --json
-
-- `ohmyhost database migrate` — ohmyhost database migrate --project ULID --environment dev|prod --commit SHA --idempotency-key KEY --yes [--wait] --json
-
+- `ohmyhost project handle set` — ohmyhost project handle set --project ULID --handle HANDLE --if-match ETAG --idempotency-key KEY --json (moves the project to a free address; the old one stops working and is held for 30 days against other organizations, while yours can reclaim it at once)
+- `ohmyhost database compute set` — ohmyhost database compute set --project ULID --environment dev|prod --memory-mib 256|512|1024|2048|4096 --idempotency-key KEY --yes [--wait] --json 10/20/40/80/160 credits per active hour, prorated; includes 500 MiB/1/2/4/8 GiB total disk and seven-day backups. Free supports 256 MiB; larger sizes require Paid. Sleep after 300 idle seconds. No separate database CPU, network or connection charge. Smaller disk requires a separate data migration. Transitional --profile standard|performance is accepted only for legacy provider use; never combine it with --memory-mib.
+- `ohmyhost database migrate` — ohmyhost database migrate --project ULID --environment dev|prod --commit SHA --idempotency-key KEY --yes [--wait] --json Applies the migration files of the saved commit to that environment's database and creates the database when it has none. Ask the user where first: Free applies to prod; with a Dev site choose dev only, or dev and then prod (one call each). Never builds, deploys or publishes.
 - `ohmyhost database compute get` — ohmyhost database compute get --project ULID [--environment dev|prod] --json
 - `ohmyhost database write` — ohmyhost database write --project ULID --environment dev|prod --statement-file PATH --idempotency-key KEY [--parameters-json JSON] --yes --json
 - `ohmyhost database query` — ohmyhost database query --project ULID --environment dev|prod --statement SQL [--parameters-json JSON] --json
-- `ohmyhost database access create` — ohmyhost database access create --project ULID --environment dev|prod [--mode read|write] [--ttl 5m|1h|24h|SECONDS] [--label TEXT] --yes --json
-
+- `ohmyhost database access create` — ohmyhost database access create --project ULID --environment dev|prod [--mode read|write] [--ttl 5m|1h|24h|SECONDS] [--label TEXT] --yes --json The connection URI is shown once. Use it immediately, never store it in files, notes or source, and revoke it when finished.
 - `ohmyhost database access list` — ohmyhost database access list --project ULID [--environment dev|prod] --json
 - `ohmyhost database access revoke` — ohmyhost database access revoke --project ULID --access ULID --yes --json
 - `ohmyhost database watch create` — ohmyhost database watch create --project ULID --environment dev|prod --table NAME [--schema public] --columns COL[,COL] [--operations insert,update,delete] --idempotency-key KEY --yes --json (publishes only the listed columns, at most 32, of each row change as the event type data.<topic> printed in this answer; the table must exist as an ordinary table of the application; a sleeping database wakes; next, subscribe with 'ohmyhost database webhook create ... --event-types data.<topic>')
@@ -209,14 +206,14 @@ reference describes server support; a host may still be checking a new or change
 - `domain_paid_apply` — Declare or activate the explicitly requested customer hostname.
 - `domain_paid_status` — Read DNS, TLS and effective access for the Paid domain, including the reason for any suspension.
 - `domain_paid_delete` — Delete only the explicitly named project's stored customer hostname/route and owned DNS records.
-- `billing_checkout_create` — Owner-only.
-- `billing_checkout_get` — Owner-only.
-- `billing_recharge_get` — Owner-only.
+- `billing_checkout_create` — Owner-only. Create or resume a hosted Checkout and return its payment URL.
+- `billing_checkout_get` — Owner-only. Read the original checkout and reconcile confirmed credits or refunds without starting another purchase.
+- `billing_recharge_get` — Owner-only. Read auto-recharge consent, spending limit and payment status without initiating a charge.
 - `billing_recharge_configure` — Owner-only: enable or disable automatic off-session payments.
 - `billing_portal_create` — Owner-only: return a short-lived Stripe portal URL to the human for invoices, payment methods or cancellation at period end.
 - `project_export_create` — Owner-only: request an asynchronous password-encrypted SQL ZIP, including at zero credits. (local only)
-- `project_export_get` — Owner-only.
-- `project_export_download_link_create` — Owner-only. (local only)
+- `project_export_get` — Owner-only. Read the original SQL ZIP export's progress and error, including next_poll_after_seconds while queued or running.
+- `project_export_download_link_create` — Owner-only. Sign and audit one 24-hour download link for a succeeded SQL ZIP export with at least 24 hours of its seven-day archive retention left. (local only)
 - `organization_usage_get` — Read the billed usage of the last up to 14 UTC days (today included) grouped by day, project and meter, and what each project has used so far this UTC month.
 - `organization_account_get` — Owner-only: read the effective Free/Paid plan, its Stripe or granted source, the monthly credits that expire at next_expiry, the top-up and bonus credits that never expire, the reservations that hold part of them, and available_micros (monthly plus one-time minus reservations).
 - `referral_link_get` — Read the workspace's referral link to share.
@@ -259,8 +256,8 @@ reference describes server support; a host may still be checking a new or change
 - `identity_get` — Get the connected account, scoped workspaces, available plan and credits, and the active login or token context.
 - `project_handle_check` — Check whether a project address is available.
 - `project_handle_set` — Move a project to an address the customer chose, after confirming it is available.
-- `project_data_plan` — Owner-only.
-- `project_data_change` — Owner-only.
+- `project_data_plan` — Owner-only. Persist a ten-minute plan for a Dev or Prod data assignment change and return its ETag, confirmation token and effects on data, files, deployments and database logins.
+- `project_data_change` — Owner-only. Apply a Dev or Prod data assignment change using change, if_match, confirmation_token, confirmed: true and an idempotency key.
 - `projects_list` — List visible projects and return first-app guidance when the workspace is empty. (local only)
 - `feedback_submit` — Submit a bug report, suspected issue or feature request to ohmyho.st with redacted expected and actual behavior and minimal reproduction steps.
 - `feedback_status` — Read the status of a feedback receipt you submitted and ohmyho.st's customer-visible replies: received, in_review, planned, in_progress, resolved (the fix is live in the named release) or closed (with an explanation).
@@ -275,7 +272,7 @@ reference describes server support; a host may still be checking a new or change
 - `project_dev_share_link_get` — Owner only: get or create the persistent share link for the protected Dev site (Paid only).
 - `project_dev_access_mode_set` — Owner only: choose public Dev (no platform token) or protected Dev (share link required).
 - `powered_by_flag_get` — Read whether the production site shows the opt-in "Powered by ohmyho.st" flag.
-- `powered_by_flag_set` — Owner-only.
+- `powered_by_flag_set` — Owner-only. Show or hide a small "Powered by ohmyho.st" flag on the right edge of the production site.
 - `project_dev_share_link_rotate` — Owner only: replace the persistent Dev link and immediately revoke old links and sessions.
 - `project_dev_share_link_revoke` — Owner only: revoke the persistent Dev link and active sessions immediately without changing the Dev access mode.
 - `project_dev_access_create` — Create an owner-only one-hour single-use access link for the protected Dev site (Paid only).
@@ -287,9 +284,9 @@ reference describes server support; a host may still be checking a new or change
 - `integration_connection_disconnect` — Disconnect a connection grant and revoke its provider credential.
 - `integration_credential_request_create` — Create a native Make Credential Request for selected standard app modules or Endpoints.
 - `integration_credential_request_status` — Read the current Make status of a Credential Request owned by the selected workspace grant.
-- `github_connect` — Owner or Admin.
+- `github_connect` — Owner or Admin. Create a GitHub authorization URL for this workspace and return the current attempt's status.
 - `github_status` — Read this workspace's GitHub connection state.
-- `github_disconnect` — Owner-only.
+- `github_disconnect` — Owner-only. Disconnect this workspace's GitHub connection.
 - `organization_mcp_connections_list` — Owner only: list the MCP clients connected to this workspace and the member who connected each, one entry per member, client and consent. (local only)
 - `organization_mcp_connection_revoke` — Owner only: disconnect one MCP client from this workspace only; the member's other workspaces are unaffected. (local only)
 - `source_link` — Link a GitHub repository covered by the workspace installation to the specified project.
@@ -325,7 +322,7 @@ reference describes server support; a host may still be checking a new or change
 - `mail_webhook_set` — Set the project's Prod mail webhook to the specified HTTPS endpoint and return its server-only signing secret. (local only)
 - `mail_webhook_verify` — Send a signed test to the Prod application endpoint and enable receiving after it accepts the event.
 - `mail_webhook_disable` — Disable receiving on the project's Prod mail domain and remove its webhook; existing message content becomes inaccessible.
-- `mail_webhook_rotate` — Owner-only. (local only)
+- `mail_webhook_rotate` — Owner-only. Issue a new server-only signing secret for the project's Prod mail webhook. (local only)
 - `mail_messages_list` — List the Prod environment's owned handoff metadata younger than 72 hours.
 - `mail_message_get` — Read only this project's Prod-received message before the hard 72-hour expiry.
 - `mail_message_retry` — Retry the Prod customer webhook within its shared budget: initial attempt plus at most three retries, all before 72 hours from receipt.
@@ -370,13 +367,13 @@ Current account rights and credential restrictions are checked by the canonical 
 - `application_domain_identity_revoke` — Revoke application domain proof and dependent shared sends
 - `application_domain_identity_verify` — Verify the current application DNS challenge
 - `audit_events_list` — Returns events visible in an authorized workspace in stable descending order.
-- `billing_checkout_create` — Owner-only.
-- `billing_checkout_get` — Owner-only.
+- `billing_checkout_create` — Owner-only. Create or resume a hosted Checkout and return its payment URL.
+- `billing_checkout_get` — Owner-only. Read the original checkout and reconcile confirmed credits or refunds without starting another purchase.
 - `billing_portal_create` — Owner-only: return a short-lived Stripe portal URL to the human for invoices, payment methods or cancellation at period end.
 - `billing_recharge_configure` — Owner-only: enable or disable automatic off-session payments.
-- `billing_recharge_get` — Owner-only.
+- `billing_recharge_get` — Owner-only. Read auto-recharge consent, spending limit and payment status without initiating a charge.
 - `connection_revoke` — Revoke only the current remote connection through its existing consent workflow.
-- `connection_status` — Read protected secret/GitHub handoff state without credentials.
+- `connection_status` — Read protected secret or GitHub handoff status without credentials. For secrets, copy the exact request_id from secret_input_request.
 - `container_job_cancel` — Request cancellation of exactly one run.
 - `container_job_get` — Read the job state, confirmed cost and ordered output file IDs.
 - `container_job_input_upload` — Create a short-lived PUT grant for one bounded private input or parameters file.
@@ -430,7 +427,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `feedback_submit` — Submit a bug report, suspected issue or feature request to ohmyho.st with redacted expected and actual behavior and minimal reproduction steps.
 - `function_runs_list` — List the newest scheduled function runs for one environment.
 - `github_connect` — Connect a GitHub installation to the workspace
-- `github_disconnect` — Owner-only.
+- `github_disconnect` — Owner-only. Disconnect this workspace's GitHub connection.
 - `github_status` — Read the workspace GitHub connection
 - `identity_get` — Get the current authenticated identity
 - `integration_connection_begin` — The workspace owner gives provider consent through a protected browser link. Follow tools/list for this workflow's exact MCP arguments; never submit secret values in chat or tool arguments.
@@ -472,7 +469,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `organization_credits_get` — Read the Owner's shared organization credit balance and seven-day zero-credit grace period.
 - `organization_usage_get` — Read the billed usage of the last up to 14 UTC days (today included) grouped by day, project and meter, and what each project has used so far this UTC month.
 - `powered_by_flag_get` — Read whether the production site shows the opt-in "Powered by ohmyho.st" flag.
-- `powered_by_flag_set` — Owner-only.
+- `powered_by_flag_set` — Owner-only. Show or hide a small "Powered by ohmyho.st" flag on the right edge of the production site.
 - `preview_draft` — Creates or updates a temporary 24-hour live preview on ohmyho.st without signing in (including a small unclaimed Postgres database up to 5 tables and 5 MiB when ohmyhost.yaml declares database migrations; exceeding that returns guest_database_limit_exceeded with claim_url to sign up and unlock full storage). Pass files to build and preview an app immediately (omitting package.json starts from the vite-react template). Returns preview_url, claim_url (to sign in and save permanently — archived to R2 after 24 hours and claimable for 30 days), draft_id and edit_token. Pass draft_id and edit_token on follow-up edits to replace files and update the same live preview in place.
 - `preview_get` — Read the preview for a project environment
 - `preview_open` — Open or create a project environment preview
@@ -482,8 +479,8 @@ Current account rights and credential restrictions are checked by the canonical 
 - `project_budget_set` — Set an owner's optional monthly project budget in microcredits (1000000 = one credit).
 - `project_context_get` — Read current project context for an agent
 - `project_create` — Create a project
-- `project_data_change` — Owner-only.
-- `project_data_plan` — Owner-only.
+- `project_data_change` — Owner-only. Apply a Dev or Prod data assignment change using change, if_match, confirmation_token, confirmed: true and an idempotency key.
+- `project_data_plan` — Owner-only. Persist a ten-minute plan for a Dev or Prod data assignment change and return its ETag, confirmation token and effects on data, files, deployments and database logins.
 - `project_dev_access_create` — Create a single-use dev access ticket
 - `project_dev_access_mode_set` — Owner only: anyone with the URL can reach public Dev without platform authentication.
 - `project_dev_share_link_get` — Get or create the persistent Dev share link
@@ -491,7 +488,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `project_dev_share_link_rotate` — Owner only: replace the persistent Dev link and immediately revoke old links and sessions.
 - `project_development_add` — Add Dev to a production-only project
 - `project_domains_apply` — Starts an idempotent durable operation for the exact project-derived development, production, and mail hostnames.
-- `project_export_get` — Owner-only.
+- `project_export_get` — Owner-only. Read the original encrypted SQL ZIP export's progress and error, including next_poll_after_seconds while queued or running.
 - `project_get` — Get a project
 - `project_handle_check` — Check whether a project address is available.
 - `project_handle_set` — Move a project to an address the customer chose, after confirming it is available.
@@ -519,8 +516,8 @@ Current account rights and credential restrictions are checked by the canonical 
 - `source_upload_commit` — Commit one complete uploaded source snapshot
 - `source_upload_prepare` — Start a stable managed source snapshot upload
 - `source_versions` — Read managed source version history
-- `workspace_connection_revoke` — Owner only.
-- `workspace_connections_list` — Owner only.
+- `workspace_connection_revoke` — Owner only. Disconnects the client's consent from this workspace only; the member's other workspaces are unaffected.
+- `workspace_connections_list` — Owner only. Lists each connected MCP client and the member who connected it, once per member, client and consent.
 - `workspace_mail_domain_create` — Create a workspace sending domain
 - `workspace_mail_domain_dns_authorize` — Authorize exact sender-domain DNS management
 - `workspace_mail_domain_dns_revoke` — Revoke workspace mail DNS management without changing sending
@@ -532,7 +529,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `f426622601e590142da467d66b39e2c16cbde3f78c96ab4daed33b251a50b237`.
+Master Tool Contract SHA-256: `472041bedb1e920194f1ff4a0880e41c6622d51419acde354ce2cd9cf90798d4`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

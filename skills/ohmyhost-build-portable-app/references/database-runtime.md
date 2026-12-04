@@ -70,8 +70,12 @@ not exercise object serialization or prove that the application's database repos
   total and five seconds idle; closing rolls back an uncommitted transaction. Standalone statements
   commit before their response; use explicit `BEGIN` and `COMMIT` when several calls must be atomic.
   Transaction-local timeouts release database slots even if the callback stops making requests.
-- **Pool and result limits apply.** Each physical data area has up to four standalone-query
-  connections and two transaction/auth connections; shared Dev/Prod consume the same ones. Each
+- **Pool and result limits apply.** Each physical data area has one to four standalone-query
+  connections and two transaction/auth connections; shared Dev/Prod consume the same ones. Where
+  the platform enables its HTTP path, a plain `query()` (one `SELECT`, `VALUES` or `TABLE`, or one
+  `INSERT`, `UPDATE`, `DELETE` or `MERGE` without `RETURNING`) that would wait for a connection runs
+  over it instead; otherwise it waits for a connection. `transaction()`, `WITH` and writes with
+  `RETURNING` always use the connections. Each
   lane permits 32 callers waiting for a connection; one more fails at once with
   `database_unavailable` (retryable). A `query()` or `transaction()` that cannot start its SQL
   within 18 seconds, for example behind a long queue or a slow wake, answers `database_unavailable`
@@ -84,7 +88,8 @@ not exercise object serialization or prove that the application's database repos
   about two seconds. Load one view with one statement (joins, scalar subqueries or `json_agg`),
   avoid loading the same data twice in one request, and do not start a plain read with `WITH`,
   which adds a `BEGIN`/`COMMIT` round trip. Independent reads run in parallel with `Promise.all`
-  over `query()`, up to the four query connections. `transaction([...])` saves the per-call
+  over `query()`; where the platform enables its HTTP path, plain statements beyond the query
+  connections take it, and otherwise they wait for a connection. `transaction([...])` saves the per-call
   overhead but still runs its statements one after another; use it for statements that must
   commit together.
   To test concurrency from a browser, use distinct URLs or `fetch(url, { cache: "no-store" })`:

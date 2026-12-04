@@ -52,7 +52,7 @@ Install `@amerged/ohmyhost-runtime` under the `@ohmyhost/customer-runtime` impor
 ```json
 {
   "dependencies": {
-    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.93"
+    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.94"
   }
 }
 ```

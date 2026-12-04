@@ -6672,7 +6672,7 @@
           "adapter": "existing"
         },
         "summary": "Create a project",
-        "description": "Atomically records the project and a durable operation. A single visible workspace is selected automatically. With zero or several workspaces, supply organization_id. The accepted answer and an identical replay with the same key both return the new project_id.",
+        "description": "Atomically records the project and a durable operation. A single visible workspace is selected automatically. With zero or several workspaces, supply organization_id. Omit handle to derive one from name (with a generated three-word fallback); pass handle to claim a specific free check.omh.st address or fail with 409 project_handle_invalid / project_handle_taken. The accepted answer and an identical replay with the same key both return the new project_id.",
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestId"
@@ -21135,7 +21135,7 @@
             "type": "string",
             "maxLength": 2048,
             "pattern": "^https://",
-            "description": "HTTPS receiver URL."
+            "description": "Public HTTPS receiver URL (port 443, no userinfo, no fragment, no IP literals, and excluding localhost/reserved/platform hosts)."
           },
           "event_types": {
             "type": "array",
@@ -22836,6 +22836,13 @@
             "minLength": 1,
             "maxLength": 128,
             "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "handle": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 59,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+){0,4}$",
+            "description": "Optional check.omh.st handle (one to five lowercase words joined by hyphens, 3 to 59 characters, excluding reserved words). When omitted, the server derives a handle from name and falls back to the generated three-word pool on exhaustion."
           }
         }
       },
@@ -23561,6 +23568,7 @@
               "billing_recharge_conflict",
               "github_connection_required",
               "connection_revoked",
+              "secret_request_not_found",
               "github_connection_revoked",
               "repository_not_installed",
               "cloudflare_zone_not_bound",
@@ -24969,7 +24977,7 @@
     {
       "name": "connection_status",
       "title": "Read protected connection status",
-      "description": "Read protected secret/GitHub handoff state without credentials.",
+      "description": "Read protected secret or GitHub handoff status without credentials. For secrets, copy the exact request_id from secret_input_request.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
