@@ -38,9 +38,10 @@ Share its one `url` only with the person setting the values. The link needs no s
 24 hours after creation. Grouped forms have Dice, Copy and Show/Hide for each field.
 For a single `name`, **Generate token** creates and copies the value in the browser. The Copy
 and Show/Hide controls are also available for that field.
-One valid Save consumes the link. For a group, check the name-only results in `connection_status`
-and report separately which names were saved, failed or remain unconfirmed. Request a fresh link
-for failed names and verify unconfirmed writes before retrying them. For an existing single-secret
+One valid Save consumes the link. Copy the exact `request_id` returned by `secret_input_request`
+into `connection_status`. For a group, report separately which names were saved, failed or
+remain unconfirmed. Request a fresh link for failed names and verify unconfirmed writes before
+retrying them. For an existing single-secret
 link, confirm the name with `secrets_list` before relying on `secret_submitted`.
 For a Native Auth provider link, `secret_uncertain` means the person can reopen the original
 protected form and use the same value to retry the same request. Use the local stdin path
@@ -61,8 +62,11 @@ working OAuth instead of reconnecting merely because a tool definition has not r
 
 Some established local names differ from the remote workflow names. Use local `projects_list` /
 remote `project_list`, local `deployments_list` / remote `deployment_list`, local `promotion_execute` /
-remote `deployment_promote`, and local `rollback_execute` / remote `deployment_rollback`.
+remote `deployment_promote`, local `rollback_execute` / remote `deployment_rollback`, and local
+`organization_mcp_connections_list` / `organization_mcp_connection_revoke` vs. remote
+`workspace_connections_list` / `workspace_connection_revoke`.
 Mail setup/status use remote `mail_domain_set` / `mail_domain_status`; local examples may use
-`mail_setup` / `mail_status`. Local `operation_logs` has no remote stream equivalent: use bounded
+`mail_setup` / `mail_status`. Remote MCP also exposes `audit_events_list` for reading bounded
+workspace or project audit history. Local `operation_logs` has no remote stream equivalent: use bounded
 `operation_get` / `deployment_logs`. For any other mismatch, look up the operation with `api_reference`
 and follow an actually exposed named tool or its stated limitation; do not guess an alias or switch identity.

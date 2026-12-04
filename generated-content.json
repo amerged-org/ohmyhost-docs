@@ -1,7 +1,7 @@
 {
-  "source_commit": "35edf0f5c0b3047d5d3e34324347f7ce65914893",
+  "source_commit": "f3425fb23150dde97f374db5bf5ce60c8865a26a",
   "source_dirty": false,
-  "release": "0.1.93",
+  "release": "0.1.94",
   "files": [
     {
       "path": "snippets/credit-pricing-table.mdx",
@@ -424,6 +424,10 @@
       "sha256": "8a139ad06ae4dc41fe1502aea967e5aa5072fbb685d8d9eb3e382d92b7d04213"
     },
     {
+      "path": "errors/secret-request-not-found.mdx",
+      "sha256": "eb6b2d0a0db495b5e36974da81cec7a7225a9deaea19135c876f23be5caa7fb0"
+    },
+    {
       "path": "errors/service-unavailable.mdx",
       "sha256": "2375e07947a6d9cf0b0908c0844f08ed57f4fd755b3f218cc571565b6da3799c"
     },
@@ -493,11 +497,11 @@
     },
     {
       "path": "snippets/error-codes.mdx",
-      "sha256": "d274c4be1855aa949bbca55c6901df3c21a6a2001338dffc87afa1bf3a4d4f1a"
+      "sha256": "737466bc3600fe9e14ffff746a1b8c05a145d62eb6135bff12cef92626dbf503"
     },
     {
       "path": "skills/ohmyhost-build-portable-app/SKILL.md",
-      "sha256": "46ccf9f3b97f1218070ffaad324c6b18bff19e82be960ec26b29c982df8253d3"
+      "sha256": "bf03f68e6c28d669b1c6100d607d62fb243bafb925bdda05c90f609b02c1aa21"
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/ai.md",
@@ -513,7 +517,7 @@
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/cli-deploy.md",
-      "sha256": "6f14b44476335e54f46beaea31ef3324b92a8737cf553f311a6b6c56892c884c"
+      "sha256": "0098bbd8d1dab3cdd7b12a0aaa79d4c144395a36dd6601f69f52dbe1ef546a37"
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/container-jobs.md",
@@ -521,11 +525,11 @@
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/database-runtime.md",
-      "sha256": "05b6582d149cb78cf7beedad56da76c6f9f99e75c23779ef8bc141a1a2ec58a7"
+      "sha256": "e606268852f5f95966d9a4b374958f200cd311733d459a3f2e57a0e54353f092"
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/local-development.md",
-      "sha256": "3d99ac0b69708528c6d7c57576a5139c9fe8d8a8e41c6dccb60d0bcf81be4540"
+      "sha256": "e936f31280a6c9353dde39cc9a6a2d25aaa7c4bf094056ae64c62c523521b436"
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/mail.md",
@@ -541,15 +545,15 @@
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/stack-contracts.md",
-      "sha256": "ed81adb3128c393d77142b60ba6ce08a33620a4451793a789caa43b9a1394063"
+      "sha256": "b587066edc4dc10a0ac915a949f3be46e405420e4d97fae629be74c7a41a4e71"
     },
     {
       "path": "skills/ohmyhost-deploy-github/SKILL.md",
-      "sha256": "2386f9a620d2cbd6b643aed59bdc0a153615a73913eafae5ce58b9b03e338a24"
+      "sha256": "92218ade55ce200c173c51846c0dfd735d06a1409aa1ed88aff28b16dd05cdaf"
     },
     {
       "path": "skills/ohmyhost-deploy/SKILL.md",
-      "sha256": "d1d8acb22217e9f300acbbf7c1bfe401e30a0b78be8eace12f8bc079129b6b7d"
+      "sha256": "6ba3f9e11bd93f82857c3ff126a3fee062d922e2a29e86c5e587c54a258472cc"
     },
     {
       "path": "skills/ohmyhost-deploy/references/database-setup.md",
@@ -557,19 +561,19 @@
     },
     {
       "path": "skills/ohmyhost-deploy/references/preview.md",
-      "sha256": "f8104e7456ad1b344d9bf90ea9e2713c016982f568269e191a8076447c83ef10"
+      "sha256": "000401c63b64f7c687254107522e9fcf6977a6064547dfe9262fb36df0bb3c49"
     },
     {
       "path": "skills/ohmyhost-domains-and-mail/SKILL.md",
-      "sha256": "c9f3d312b03b331026c027451ecf8595a240ab2643a0e950a30517d6532bb202"
+      "sha256": "da3284fdd3cea1ef9517025dc9203dcdd8bda8cd2d36382292158575f5492dab"
     },
     {
       "path": "skills/ohmyhost-export-database/SKILL.md",
-      "sha256": "4bf739c72de1901bd0585f95e6508c76ed96c2127715c2993aef0872d878cf16"
+      "sha256": "58ad9ae9c088f9c506cb233d3978bc5bf5cf6923dc2c92d4cedef6dd00ab6b98"
     },
     {
       "path": "skills/ohmyhost-get-started/SKILL.md",
-      "sha256": "6fc47efd80f6a40c222eb0026943f41fc990f247956a8b2e3ba1fe7c9eeb85e6"
+      "sha256": "783eff14c93ce6d6bd95828634d06c69c76ac977df3e94a3c9fbb6e9b9ba9bc8"
     },
     {
       "path": "skills/ohmyhost-get-started/references/accounts.md",
@@ -585,7 +589,7 @@
     },
     {
       "path": "skills/ohmyhost-get-started/references/connected-clients.md",
-      "sha256": "6b4e639d0c7c160b24e609ca1e180e41ea204bb9069d27cebe82f47177c3f9d3"
+      "sha256": "d01929f391e5e26326c2862d9e4e661f057a2e575058ac9709b12cc3de1255e5"
     },
     {
       "path": "skills/ohmyhost-get-started/references/customer-voice.md",
@@ -596,16 +600,20 @@
       "sha256": "c873aa71b0cf360b2fc9eebfa59d14d722428931e2c8ef16a5d171c6581c3f3c"
     },
     {
+      "path": "skills/ohmyhost-get-started/references/features.md",
+      "sha256": "5346587e005ccf157193553b53d05a9024dc9574ea59c0bdd5ad29e94129b065"
+    },
+    {
       "path": "skills/ohmyhost-get-started/references/github-connection.md",
       "sha256": "aeba54a946f985a3a669af20f27dcb729f525264e5b46977b9fa849ed238c1e8"
     },
     {
       "path": "skills/ohmyhost-get-started/references/harness-setup.md",
-      "sha256": "fd705387d3084acbfbc2f399498edebe628f64e89e10b896762977d1f6fc6eec"
+      "sha256": "b94d25986d68ceb53b002feabc2d7804c927816d5062d2fac6b0bc2465ea4cd7"
     },
     {
       "path": "skills/ohmyhost-get-started/references/make-connections.md",
-      "sha256": "72b39469062cab8fb80bc6a15fdf1185cc5e54921445e5cc482b8b78da7f79bd"
+      "sha256": "bc310690b251fcafb6bcff7cdc8bc8f7bc6cfde7c14b3afd9cf30f693e08dfba"
     },
     {
       "path": "skills/ohmyhost-get-started/references/nextjs-preparation.md",
@@ -613,7 +621,7 @@
     },
     {
       "path": "skills/ohmyhost-get-started/references/overview.md",
-      "sha256": "79e95800aec121b4c96c52e0f611afb1487d8e5ac1e51820621fc10104b1d3d4"
+      "sha256": "aaf3e8be1f5052818c33ce9fc42e7d1f2a5b9753b91705b1f1ca76782fe0e7ad"
     },
     {
       "path": "skills/ohmyhost-get-started/references/projects-and-region.md",
@@ -621,11 +629,11 @@
     },
     {
       "path": "skills/ohmyhost-get-started/references/remote-chat.md",
-      "sha256": "dfeae4760d8e4b2a49cd81f45b51c5c38c7a9889c40ec8f004a1c4711e8f4ec7"
+      "sha256": "59a451410eb8fc3dd1ace4d55c3bca85c466a3551d6a82a1644e13e9674c831b"
     },
     {
       "path": "skills/ohmyhost-get-started/references/surfaces.md",
-      "sha256": "1ef06783bebb47b2e0c2673188f578c8a46baddd58f9a2e9220c0cde6562f250"
+      "sha256": "25bdfc92be214b4f522d165d3082537fa964f36d1e6925ee0f1b65d0b271d7ab"
     },
     {
       "path": "skills/ohmyhost-get-started/references/workspace.md",
@@ -633,11 +641,11 @@
     },
     {
       "path": "skills/ohmyhost-manage-database/SKILL.md",
-      "sha256": "bda33112c09980468c3e8b036f69e6161dc8714f6a21365782dd189567fd46db"
+      "sha256": "81869815a0718c74971edbe9f251b3fb5d9cd0f5a2a13a31777545166fc00094"
     },
     {
       "path": "skills/ohmyhost-migrate-supabase-postgres/SKILL.md",
-      "sha256": "cff79a9fd2be43d19411bb7880abfa4cff1829dd3d7ef856862fbc6a31af3f60"
+      "sha256": "0ecffbc100f267af5bba2e3b79672ffb3621cb118a59baf76e7c1156cbd0d66e"
     },
     {
       "path": "skills/ohmyhost-migrate-supabase-postgres/references/provider-contracts.md",
@@ -653,23 +661,23 @@
     },
     {
       "path": "skills/ohmyhost-troubleshoot-deployment/SKILL.md",
-      "sha256": "cdedd85c701e712aaf538e0bcdb02f0dbf60104aba5294fd4f3b10eb023a409f"
+      "sha256": "ae65bed3e75c2c486e7b013cb98d53dc63e3ae691fc5faec06e06c1ef500708b"
     },
     {
       "path": "skills/ohmyhost-usage-and-budgets/SKILL.md",
-      "sha256": "bcc9cbecc1c8772b47e39e8903e7ae758bcb73fe7751938f8cdf91f547a1ba5b"
+      "sha256": "6c0bcf9ec6ac4dc12f72485c0f099722dca1a59f88403dc8400025b37b052607"
     },
     {
       "path": "openapi.yaml",
-      "sha256": "f103078f0b3dfdb716cfd5c51050639b34f09750de1811765f71138ff62392c4"
+      "sha256": "96b7b85d396b3987a08d821ff7fb322a88929e17d067b1216df8ce0805c97628"
     },
     {
       "path": "openapi.json",
-      "sha256": "f426622601e590142da467d66b39e2c16cbde3f78c96ab4daed33b251a50b237"
+      "sha256": "472041bedb1e920194f1ff4a0880e41c6622d51419acde354ce2cd9cf90798d4"
     },
     {
       "path": "mcp-tools.json",
-      "sha256": "859a2e34e100e80a4f2a830abd158b9e4e1bcd0cd2b130d8143716ec1ec518ef"
+      "sha256": "ba876829b6adbd9c3097859bde860c7f3d109668a2ae0e6a0480b717968cfc30"
     },
     {
       "path": "mcp.json",
@@ -677,11 +685,11 @@
     },
     {
       "path": "snippets/install-clients.mdx",
-      "sha256": "18f4e77ac93cbbf06350fa0f3a610e2325669546da4ebe00f3fcec5de4c83d2f"
+      "sha256": "6bc9325bd98ab2e16d066f1fc70367d523fb58e94a0bd422fdebe02171c0a4db"
     },
     {
       "path": "snippets/install-sdk.mdx",
-      "sha256": "239dd768c0e80535964213fcf82f8fa205a5afdae5ebd720904596ae03ef246e"
+      "sha256": "66149aed73251aa8eeee3ede80ab02dc5fcba9f0df6433daf30c3d5cd740f027"
     },
     {
       "path": "snippets/skill-catalog.mdx",
@@ -693,7 +701,7 @@
     },
     {
       "path": "snippets/remote-mcp-tools.mdx",
-      "sha256": "665598270c3fb7b111dc60fa165e9293a48e5d4d848f4354b5d3166de284f4d3"
+      "sha256": "a49dc8b3a42d924eb9b7e0e6e567863f4e6ab58736260689acc6a8b81381a3c6"
     },
     {
       "path": "logo/light.svg",

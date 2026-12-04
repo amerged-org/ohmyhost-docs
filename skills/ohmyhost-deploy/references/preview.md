@@ -51,12 +51,12 @@ once its tables are ready. Submit a permitted test record and read it back after
 reload. If the host cannot do this or a real write needs the customer's permission,
 give the customer the site link and ask them to try it. Report what was verified.
 
-Use `preview_stop` or `preview_rotate` for the requested link change. Stop clears
+Use `preview_stop` or `preview_rotate` (CLI `ohmyhost project preview get`, `ohmyhost project preview stop`, `ohmyhost project preview rotate`) for the requested link change. Stop clears
 preview backups and preserves the URL through its deadline. Rotation closes old
 connections and replaces the URL while keeping the original deadline. Reuse the
 same key after an uncertain change.
 
 Dev is a deployed test site for Paid workspaces. Prod is the live site. For a customer
 request for a protected Dev address, share the persistent `share_url` from
-`project_dev_share_link_get`. Explain when
+`project_dev_share_link_get` (or issue a one-use owner verification ticket with `project_dev_access_create` / `ohmyhost project dev-access create`). Explain when
 it is unavailable. Use the Dev site access workflow for private verification.

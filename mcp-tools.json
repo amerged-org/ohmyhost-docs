@@ -2646,7 +2646,8 @@
           "url": {
             "type": "string",
             "maxLength": 2048,
-            "pattern": "^https:\\/\\/"
+            "pattern": "^https:\\/\\/",
+            "description": "Public HTTPS receiver URL (port 443, no userinfo, no fragment, no IP literals, and excluding localhost/reserved/platform hosts)."
           },
           "event_types": {
             "minItems": 1,
@@ -2782,7 +2783,8 @@
           "url": {
             "type": "string",
             "maxLength": 2048,
-            "pattern": "^https:\\/\\/"
+            "pattern": "^https:\\/\\/",
+            "description": "Public HTTPS receiver URL (port 443, no userinfo, no fragment, no IP literals, and excluding localhost/reserved/platform hosts)."
           },
           "event_types": {
             "minItems": 1,
@@ -3972,7 +3974,7 @@
     },
     {
       "name": "project_create",
-      "description": "Create a project with a managed vite-react starter by default. Use unbound for a local checkout. A single workspace is selected automatically. A retry without an idempotency key can create another project. Dev is Paid only. The customer API cannot change region later.",
+      "description": "Create a project with a managed vite-react starter by default. Use unbound for a local checkout. A single workspace is selected automatically. Omit handle to derive one from name; pass handle to choose a free check.omh.st address. A retry without an idempotency key can create another project. Dev is Paid only. The customer API cannot change region later.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3986,6 +3988,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "handle": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 59
           },
           "data_mode": {
             "type": "string",
