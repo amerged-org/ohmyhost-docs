@@ -3,6 +3,11 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Platform update, 4 December 2026
+
+- **Post-quantum transport security documented and verified.** All ohmyho.st public web, API, and Postgres endpoints (`db.ohmyho.st`) negotiate `TLS 1.3` with hybrid `X25519MLKEM768` key exchange against harvest-now, decrypt-later attacks, while app-to-Postgres traffic stays inside same-account Cloudflare Service Bindings. [Post-quantum security](/post-quantum-security)
+- **Database webhook URL and SQL-host hardening.** Database webhooks enforce `https://` on port `443` without URL fragments and reject `.workers.dev`, `.ohmyho.st`, `.omh.st`, private, and reserved hostnames; control-plane database connections pin allowed SQL hostnames. [Postgres webhooks](/database#webhooks-schedules-and-executions)
+
 ## Platform update, 1 December 2026
 
 - **Console lines for every runtime, including Next.js.** Runtime `5xx` in deployment logs carry the first three `console.error` or `console.warn` lines of the request for all runtimes. Redeploy once to pick up the updated platform wrapper. [Troubleshooting](/troubleshooting#read-diagnostic-pages)

@@ -56,6 +56,7 @@
               "functions",
               "application-auth",
               "browser-security",
+              "post-quantum-security",
               "secrets",
               "environments",
               "migrations"
