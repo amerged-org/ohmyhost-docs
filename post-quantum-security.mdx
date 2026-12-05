@@ -3,7 +3,9 @@ title: "Post-quantum security"
 description: "How ohmyho.st protects web traffic, database connections, and stored data with hybrid post-quantum TLS 1.3 today, and what changes in 2027."
 ---
 
-Every public edge on ohmyho.st negotiates **TLS 1.3** with hybrid post-quantum key exchange (**`X25519MLKEM768`**, combining NIST ML-KEM-768 with classical X25519) and `TLS_AES_256_GCM_SHA384`. That protects traffic in transit today against **harvest-now, decrypt-later** attacks, where recorded ciphertext is stored for future decryption on a cryptanalytically relevant quantum computer.
+Every public edge on ohmyho.st negotiates **TLS 1.3** with hybrid post-quantum key exchange (**`X25519MLKEM768`**, combining NIST ML-KEM-768 with classical X25519) and `TLS_AES_256_GCM_SHA384`. In line with the December 2026 NSA, CISA, and ONCD cybersecurity advisory [Immediate Actions to Push Toward Post-Quantum (PP-26-4956)](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) and CNSA 2.0 transition milestones beginning in 2027, this protects traffic in transit today against **harvest-now, decrypt-later** attacks, where recorded ciphertext is stored for future decryption on a cryptanalytically relevant quantum computer.
+
+For the full breakdown mapping all six NSA `PP-26-4956` recommendations to your app stack, read [Quantum-Safe Hosting: Post-Quantum TLS 1.3 on ohmyho.st](https://ohmyho.st/blog/post-quantum-security-on-ohmyho-st).
 
 ## What is protected today
 
@@ -44,4 +46,4 @@ Negotiated TLS1.3 group: X25519MLKEM768
 Cipher: TLS_AES_256_GCM_SHA384
 ```
 
-[Postgres connections](/database) · [Browser security](/browser-security) · [Technical and organizational measures](/legal/dpa/toms).
+[Quantum-safe hosting guide](https://ohmyho.st/blog/post-quantum-security-on-ohmyho-st) · [NSA PP-26-4956 Advisory (PDF)](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) · [Postgres connections](/database) · [Browser security](/browser-security) · [Technical and organizational measures](/legal/dpa/toms).
