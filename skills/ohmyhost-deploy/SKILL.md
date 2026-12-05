@@ -73,10 +73,10 @@ ohmyhost project list --json
 For an unbound checkout, create the project and save its first version in this order:
 
 ```
-ohmyhost project create --organization ORGANIZATION_ULID --name NAME --region eu --idempotency-key KEY --json
+ohmyhost project create --organization ORGANIZATION_ULID --name NAME --idempotency-key KEY --json
 ohmyhost operation get OPERATION_ULID --json
-ohmyhost init --dry-run --region eu --json
-ohmyhost init --region eu --json
+ohmyhost init --dry-run --json
+ohmyhost init --json
 ohmyhost source publish --project PROJECT_ULID --mode initialize --expected-source-generation 0 --message "Initial version" --idempotency-key KEY --wait --json
 ohmyhost project status --project PROJECT_ULID --json
 ```
@@ -85,7 +85,7 @@ ohmyhost project status --project PROJECT_ULID --json
 - `--organization` may be omitted when exactly one workspace is visible. Set it when choosing among several workspaces.
 - `--idempotency-key` on project creation is optional. Keep a key for safe retries. A retry without one may create another project.
 - An existing `ohmyhost.yaml` is kept: only analyse it with `--dry-run`, and run the second `init` only when there is none.
-- The region is the customer's one answer (`eu` or `us`) and goes to `project create` and `init`. Free starts with Prod only. Paid includes Dev with protected access by default. Data mode defaults to shared. Public Dev is `ohmyhost project dev-access mode --project PROJECT_ULID --mode public --idempotency-key KEY --yes --json`; isolated data is the confirmed flow of **ohmyhost-deploy-github**, starting with `ohmyhost project data plan --project PROJECT_ULID --change isolate_prod_keeps_data --json`.
+- Hosting region defaults to `us`; pass `--region eu` on `project create` and `init` only when the customer explicitly asks for EU / GDPR hosting (once created, a project's region cannot change). Free starts with Prod only. Paid includes Dev with protected access by default. Data mode defaults to shared. Public Dev is `ohmyhost project dev-access mode --project PROJECT_ULID --mode public --idempotency-key KEY --yes --json`; isolated data is the confirmed flow of **ohmyhost-deploy-github**, starting with `ohmyhost project data plan --project PROJECT_ULID --change isolate_prod_keeps_data --json`.
 - Every `--idempotency-key` is 1 to 128 characters of letters, digits and `.`, `_`, `:`, `-`; any other key answers `invalid_command` without saying why.
 - A first publication is generation 0 without a connection. Later ones take the generation and connection from `ohmyhost source status --project PROJECT_ULID --json`.
 - A publication that is still pending is finished with `ohmyhost source publish complete`, below.
@@ -355,4 +355,4 @@ operation/idempotency key. Read `source_get` after completion before planning th
 
 Rollback (`rollback_plan` / `rollback_execute` / remote `deployment_rollback`; CLI `ohmyhost rollback plan` / `ohmyhost rollback`), deletion (`delete_plan` / `delete_execute`; CLI `ohmyhost delete plan` / `ohmyhost delete`), data-mode changes (`project_data_plan` / `project_data_change`; CLI `ohmyhost project data plan` / `ohmyhost project data change`), Dev share links (`project_dev_share_link_get` / `project_dev_share_link_rotate` / `project_dev_share_link_revoke`; CLI `ohmyhost project dev-share link`), shared notes (`project_notes_set`; CLI `ohmyhost project notes set`) and domain/mail changes retain their own reviewed plans and scopes. Use the existing deployment, database and domains Skills as appropriate; switching source alone authorizes none of them.
 
-Skill release 0.1.95. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.97. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
