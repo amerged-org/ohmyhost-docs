@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.98
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.98 @amerged/ohmyhost-mcp@0.1.98
+```
+
+- **Fixed `workspace-overview` MCP App UI rendering and credit formatting.** Extracts `{ items }` and `{ projects.items }` / `{ organizations.items }` collections reliably across remote and local payloads, reads `hostContext.toolInfo.tool.name` on initial load, formats string and numeric `CreditMicros` values in `credits`, sums `OrganizationCreditUsage` meters, and applies recursive key redaction across fallback details.
+- **Synchronized `0.1.98` clients, Skills, and ChatGPT/Claude plugins.** Publishes aligned `0.1.98` CLI, MCP server, SDK, Runtime, Auth, Skills, Docs, Website, and plugin packages.
+
 ## Client release 0.1.97
 
 Install the matching CLI, MCP, and runtime:
