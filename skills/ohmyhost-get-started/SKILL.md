@@ -72,9 +72,9 @@ Send **one message** with the full link, the code, the validity and the one ques
 > The page shows the code **[code]**. Continue only if it shows exactly this code. It is valid for [minutes] minutes.
 > No account yet? The same page creates one. If it says the code has expired, tell me and I send a fresh one.
 >
-> One question while you do that: should your app run in the **EU** or in the **US**?
+> One question while you do that: should your app run in the **US** (default) or the **EU**?
 
-Ask the question unless the customer's prompt already names a region or carries a browser-region hint; an explicit region wins, and a region cannot be changed later.
+Ask the question unless the customer's prompt already names a region; pass `--region eu` only when the customer explicitly asks for EU (otherwise omit `--region` or use `us`, never infer EU from a browser hint or locale). An explicit region wins, and a region cannot be changed later.
 
 Rules for this message:
 
@@ -133,4 +133,4 @@ while the customer signs in. Verify access when they finish.
 - [What ohmyho.st is](references/overview.md), [feature index](references/features.md), [Make connections](references/make-connections.md), [domain preparation](references/domain-preparation.md), [Next.js preparation](references/nextjs-preparation.md), [connected MCP clients](references/connected-clients.md).
 - Support runs through this agent. When the customer needs help, reports a bug or asks for a feature, submit a redacted report with `feedback_submit` (CLI `ohmyhost feedback submit`), keep the receipt for follow-up and read replies later with `feedback_status` or `ohmyhost feedback status FEEDBACK_ULID --json`; the **ohmyhost-troubleshoot-deployment** Skill describes a good report. Point the customer to <https://ohmyho.st/contact> only when they cannot sign in, a billing issue names `contact_support`, or they ask about privacy or the DPA. The customer page is <https://docs.ohmyho.st/support>.
 
-Skill release 0.1.95. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.97. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
