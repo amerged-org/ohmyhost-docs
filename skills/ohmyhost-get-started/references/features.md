@@ -74,6 +74,7 @@ Generated from the canonical feature registry. Read the linked Skill for full wo
 
 ## Developer & agent surfaces
 
-| Feature                                     | What it does                                                                                           | Primary entrypoints | Skill                                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------ |
-| **Master Tool Contract API reference tool** | Read-only remote MCP tool returning bounded OpenAPI operation summaries, schemas and contract SHA-256. | `api_reference`     | [ohmyhost-get-started](../SKILL.md), [ohmyhost-get-started/remote-chat.md](remote-chat.md) |
+| Feature                                     | What it does                                                                                                                       | Primary entrypoints | Skill                                                                                      |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------ |
+| **Master Tool Contract API reference tool** | Read-only remote MCP tool returning bounded OpenAPI operation summaries, schemas and contract SHA-256.                             | `api_reference`     | [ohmyhost-get-started](../SKILL.md), [ohmyhost-get-started/remote-chat.md](remote-chat.md) |
+| **Interactive MCP App views (SEP-1865)**    | Seven shared Zero-Network-CSP `ui://ohmyho.st/*.html` views across remote `/mcp` and local `ohmyhost-mcp` with JSON text fallback. | —                   | [ohmyhost-get-started](../SKILL.md), [ohmyhost-get-started/remote-chat.md](remote-chat.md) |

@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.95
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.95 @amerged/ohmyhost-mcp@0.1.95
+```
+
+- **Seven interactive zero-network MCP Apps across remote and local MCP.** Remote OAuth (`https://app.ohmyho.st/mcp`, Claude, ChatGPT) and local stdio (`ohmyhost-mcp`) expose seven shared `ui://ohmyho.st/*.html` (`text/html;profile=mcp-app`) views with empty CSP allowlists (`connectDomains: []`, `resourceDomains: []`) for workspaces, projects, deployments, Postgres/migrations, domains & mail, Native Auth, and secrets/connections. Structured JSON text responses remain unchanged for all clients, while billing/checkout, token, secret-returning, source, and `api_reference` tools stay text-only. [Interactive MCP Apps](/agents/mcp#interactive-mcp-apps-0195)
+- **ChatGPT and Claude plugin `0.1.95` parity.** Remote MCP serves OpenAI widget metadata (`_meta["openai/outputTemplate"]`, `_meta["openai/widgetCSP"]`, `_meta["openai/widgetPrefersBorder"]`, and `contents[0]._meta` on `resources/read`) alongside standard `_meta.ui` annotations; Skills and manifests across `amerged-org/ohmyhost-plugin`, `amerged-org/ohmyhost-mcp`, and the OpenAI plugin archive are updated to `0.1.95`.
+
 ## Platform update, 4 December 2026
 
 - **Post-quantum transport security documented and verified.** All ohmyho.st public web, API, and Postgres endpoints (`db.ohmyho.st`) negotiate `TLS 1.3` with hybrid `X25519MLKEM768` key exchange against harvest-now, decrypt-later attacks, while app-to-Postgres traffic stays inside same-account Cloudflare Service Bindings. [Post-quantum security](/post-quantum-security)
