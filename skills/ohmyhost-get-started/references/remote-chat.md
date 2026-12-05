@@ -70,3 +70,13 @@ Mail setup/status use remote `mail_domain_set` / `mail_domain_status`; local exa
 workspace or project audit history. Local `operation_logs` has no remote stream equivalent: use bounded
 `operation_get` / `deployment_logs`. For any other mismatch, look up the operation with `api_reference`
 and follow an actually exposed named tool or its stated limitation; do not guess an alias or switch identity.
+
+## Interactive MCP App views
+
+Supporting MCP Apps hosts (including ChatGPT, Claude, VS Code, Cursor and Antigravity) can render
+seven shared interactive views (`workspace-overview`, `project-cockpit`, `deployment-pipeline`,
+`database-explorer`, `domains-and-mail`, `native-auth` and `secrets-and-connections`) served as
+`ui://ohmyho.st/*.html` (`text/html;profile=mcp-app`, Zero-Network CSP) directly from mapped tools via
+`_meta.ui.resourceUri` and `structuredContent`. Text-only hosts continue to receive the full JSON
+response in `content`. Plaintext secrets, database credentials, webhook signing secrets and download
+links remain excluded from interactive views.

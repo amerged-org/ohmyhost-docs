@@ -540,3 +540,12 @@ It never executes an API call. Use only executable tools actually exposed by thi
 Local filesystem helpers, password-file exports and raw credential delivery do not become
 remote capabilities because they appear in the full API. Use the documented supported path
 or explain the concrete limitation; never pass a password or token through a documentation tool.
+
+## Interactive MCP App views
+
+Both local and remote MCP servers expose seven shared MCP Apps views (`text/html;profile=mcp-app`
+under `ui://ohmyho.st/*.html`, Zero-Network CSP with `connectDomains: []` and `resourceDomains: []`):
+`workspace-overview`, `project-cockpit`, `deployment-pipeline`, `database-explorer`,
+`domains-and-mail`, `native-auth` and `secrets-and-connections`. Mapped tools return `structuredContent`
+for supporting hosts alongside unchanged JSON `content` for text-only clients. Secret-returning,
+billing, destructive and low-level source tools remain text-only.

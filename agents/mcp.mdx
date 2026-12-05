@@ -72,6 +72,22 @@ The Master Tool Contract accounts for every public API operation. Its reference 
 
 A new or changed tool can reach a native host after its checks finish; deploying the server does not prove that the tool is already visible there. Refresh the catalog or start a fresh chat when necessary, preserving the existing OAuth identity. Changes to imported Skills or listing text follow their own package-review process. Local password-file exports, local directory reads and raw credential delivery do not become remote capabilities through API documentation. Secret-bearing webhook creation/activation and mail-webhook preparation/rotation remain documented local/direct REST or existing protected-custody workflows; no new remote secret-input or secret-return channel is added.
 
+## Interactive MCP Apps (0.1.95)
+
+Both remote MCP (`https://app.ohmyho.st/mcp`, including the ChatGPT and Claude plugins) and local stdio (`ohmyhost-mcp` `0.1.95+`) expose seven shared **MCP Apps** resources (`text/html;profile=mcp-app`) mapped to workflow tools through `_meta.ui.resourceUri` (and OpenAI `_meta["openai/outputTemplate"]`, `_meta["openai/widgetCSP"]`, and `_meta["openai/widgetPrefersBorder"]`):
+
+| Resource URI | View |
+| --- | --- |
+| `ui://ohmyho.st/workspace-overview.html` | Workspace, credits, usage, budgets, and project overview |
+| `ui://ohmyho.st/project-cockpit.html` | Project status, environments, context, and live preview links |
+| `ui://ohmyho.st/deployment-pipeline.html` | Deployment plans, operation status, logs, promotion, and rollback |
+| `ui://ohmyho.st/database-explorer.html` | Database queries, schema migrations, compute, schedules, and webhooks |
+| `ui://ohmyho.st/domains-and-mail.html` | Domain setup, DNS status, and managed email bindings/messages |
+| `ui://ohmyho.st/native-auth.html` | Native Auth readiness, providers, and end-user directory |
+| `ui://ohmyho.st/secrets-and-connections.html` | Secret keys (names only), protected secret links, GitHub, and MCP connections |
+
+Every view uses a **zero-network Content Security Policy** (`connectDomains: []`, `resourceDomains: []`): all markup and scripts are self-contained inside the resource with no external network requests. Hosts that do not render MCP Apps continue to receive the exact same structured JSON text response, and secret-returning, billing/checkout, token-management, file-source, and `api_reference` tools stay text-only without an interactive UI view.
+
 ## Install and sign in locally
 
 <InstallClients />
