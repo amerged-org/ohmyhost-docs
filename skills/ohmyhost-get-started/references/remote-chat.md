@@ -73,10 +73,10 @@ and follow an actually exposed named tool or its stated limitation; do not guess
 
 ## Interactive MCP App views
 
-Supporting MCP Apps hosts (including ChatGPT, Claude, VS Code, Cursor and Antigravity) can render
-seven shared interactive views (`workspace-overview`, `project-cockpit`, `deployment-pipeline`,
-`database-explorer`, `domains-and-mail`, `native-auth` and `secrets-and-connections`) served as
-`ui://ohmyho.st/*.html` (`text/html;profile=mcp-app`, Zero-Network CSP) directly from mapped tools via
-`_meta.ui.resourceUri` and `structuredContent`. Text-only hosts continue to receive the full JSON
-response in `content`. Plaintext secrets, database credentials, webhook signing secrets and download
-links remain excluded from interactive views.
+Supporting MCP Apps hosts (including ChatGPT, Claude, VS Code, Cursor and Antigravity) render
+five focused DAU MCP-Loop views (`app-card`, `my-apps`, `publish-status`, `data-table` and
+`action-handoff`) served as `ui://ohmyho.st/*.html` (`text/html;profile=mcp-app`, Zero-Network CSP)
+directly from mapped tools via `_meta.ui.resourceUri` and `structuredContent`, with zero internal IDs
+and automatic DE/EN localization plus `ui/message` chat-loop CTAs. Text-only hosts continue to
+receive full JSON in `content`, while noisy background reads, secrets, webhooks and download links
+remain text-only.
