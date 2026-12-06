@@ -543,9 +543,8 @@ or explain the concrete limitation; never pass a password or token through a doc
 
 ## Interactive MCP App views
 
-Both local and remote MCP servers expose seven shared MCP Apps views (`text/html;profile=mcp-app`
+Both local and remote MCP servers expose five focused DAU MCP-Loop views (`text/html;profile=mcp-app`
 under `ui://ohmyho.st/*.html`, Zero-Network CSP with `connectDomains: []` and `resourceDomains: []`):
-`workspace-overview`, `project-cockpit`, `deployment-pipeline`, `database-explorer`,
-`domains-and-mail`, `native-auth` and `secrets-and-connections`. Mapped tools return `structuredContent`
-for supporting hosts alongside unchanged JSON `content` for text-only clients. Secret-returning,
-billing, destructive and low-level source tools remain text-only.
+`app-card`, `my-apps`, `publish-status`, `data-table` and `action-handoff`. Mapped tools return
+`structuredContent` for supporting hosts alongside unchanged JSON `content` for text-only clients.
+Background reads, secret-returning, billing, destructive and low-level source tools stay text-only.

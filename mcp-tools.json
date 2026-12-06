@@ -756,11 +756,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -823,11 +818,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -869,11 +859,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -1053,11 +1038,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -1137,11 +1117,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -1195,11 +1170,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -1228,11 +1198,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
-        }
       }
     },
     {
@@ -1322,7 +1287,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -1355,7 +1320,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -1393,7 +1358,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -1443,7 +1408,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -1476,7 +1441,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -1865,7 +1830,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
+          "resourceUri": "ui://ohmyho.st/my-apps.html"
         }
       }
     },
@@ -1895,11 +1860,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
-        }
       }
     },
     {
@@ -1959,7 +1919,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
+          "resourceUri": "ui://ohmyho.st/my-apps.html"
         }
       }
     },
@@ -1989,11 +1949,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
-        }
       }
     },
     {
@@ -2048,11 +2003,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
-        }
       }
     },
     {
@@ -2112,11 +2062,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
-        }
       }
     },
     {
@@ -2218,7 +2163,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
+          "resourceUri": "ui://ohmyho.st/data-table.html"
         }
       }
     },
@@ -2280,11 +2225,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -2379,11 +2319,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -2453,11 +2388,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -2697,11 +2627,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -2737,11 +2662,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -3246,11 +3166,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -3326,11 +3241,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/database-explorer.html"
-        }
       }
     },
     {
@@ -3574,7 +3484,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -3786,11 +3696,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
-        }
       }
     },
     {
@@ -3999,7 +3904,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/workspace-overview.html"
+          "resourceUri": "ui://ohmyho.st/my-apps.html"
         }
       }
     },
@@ -4203,7 +4108,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
+          "resourceUri": "ui://ohmyho.st/app-card.html"
         }
       }
     },
@@ -4236,7 +4141,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
+          "resourceUri": "ui://ohmyho.st/app-card.html"
         }
       }
     },
@@ -4269,7 +4174,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
+          "resourceUri": "ui://ohmyho.st/app-card.html"
         }
       }
     },
@@ -4306,11 +4211,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
-        }
       }
     },
     {
@@ -4350,7 +4250,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
+          "resourceUri": "ui://ohmyho.st/app-card.html"
         }
       }
     },
@@ -4391,7 +4291,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
+          "resourceUri": "ui://ohmyho.st/app-card.html"
         }
       }
     },
@@ -4436,11 +4336,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
-        }
       }
     },
     {
@@ -4487,7 +4382,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/project-cockpit.html"
+          "resourceUri": "ui://ohmyho.st/app-card.html"
         }
       }
     },
@@ -4800,11 +4695,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -4839,11 +4729,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -5192,6 +5077,11 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
+        }
       }
     },
     {
@@ -5223,7 +5113,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -5448,7 +5338,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5494,7 +5384,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5537,7 +5427,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5576,7 +5466,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5626,7 +5516,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5659,7 +5549,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5698,7 +5588,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5740,11 +5630,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -5788,7 +5673,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
@@ -5919,11 +5804,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -6006,11 +5886,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -6188,11 +6063,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -6369,7 +6239,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -6416,7 +6286,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -6463,7 +6333,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
         }
       }
     },
@@ -6589,11 +6459,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -6682,11 +6547,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -6903,7 +6763,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
+          "resourceUri": "ui://ohmyho.st/data-table.html"
         }
       }
     },
@@ -6945,11 +6805,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -7086,11 +6941,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/domains-and-mail.html"
-        }
       }
     },
     {
@@ -7171,11 +7021,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7266,11 +7111,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7313,11 +7153,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7383,11 +7218,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7440,7 +7270,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
+          "resourceUri": "ui://ohmyho.st/data-table.html"
         }
       }
     },
@@ -7490,11 +7320,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7535,11 +7360,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7644,11 +7464,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7701,11 +7516,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7758,11 +7568,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/native-auth.html"
-        }
       }
     },
     {
@@ -7880,6 +7685,11 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://ohmyho.st/action-handoff.html"
+        }
       }
     },
     {
@@ -7914,11 +7724,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true
-      },
-      "_meta": {
-        "ui": {
-          "resourceUri": "ui://ohmyho.st/secrets-and-connections.html"
-        }
       }
     },
     {
@@ -8129,7 +7934,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://ohmyho.st/deployment-pipeline.html"
+          "resourceUri": "ui://ohmyho.st/publish-status.html"
         }
       }
     },
