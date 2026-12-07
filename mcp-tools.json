@@ -4769,6 +4769,384 @@
       }
     },
     {
+      "name": "project_prod_share_link_get",
+      "description": "Owner only: read Prod access mode and ensure the persistent share link for the project's default check.omh.st URL. Returns a null link while Prod is public. Repeated calls return the same link until rotated or revoked. Custom domains are unaffected.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_prod_access_mode_set",
+      "description": "Owner only: set whether the project's default check.omh.st Prod URL is public (default) or requires a share link or single-use ticket. Switching to protected issues a share link and invalidates earlier sessions. Custom domains remain unaffected.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "protected",
+              "public"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "mode",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_prod_share_link_rotate",
+      "description": "Owner only: replace the persistent Prod link and immediately revoke old links and sessions. Repeat the same key after uncertainty.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_prod_share_link_revoke",
+      "description": "Owner only: revoke the persistent Prod link and active sessions immediately without changing the Prod access mode. Public Prod stays public; protected Prod needs a new link. Replay the same key after uncertainty to receive the first result without revoking a replacement link.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_prod_access_create",
+      "description": "Owner only: create a one-hour single-use entry link for the project's default check.omh.st Prod URL. redeem_url redeems the ticket; issuing a new ticket revokes its unused predecessor.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "project_preview_share_link_get",
+      "description": "Owner only: read Live Preview access mode for dev or prod and ensure the persistent share link when protected. Returns null share_url when public or when no preview is currently open.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_preview_access_mode_set",
+      "description": "Owner only: set whether live preview URLs in dev or prod are public (default) or require a share link or single-use ticket. Setting protected before opening a live preview keeps future previews protected immediately.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "protected",
+              "public"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "mode",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_preview_share_link_rotate",
+      "description": "Owner only: replace the persistent Live Preview link and immediately revoke old links and sessions. Repeat the same key after uncertainty.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_preview_share_link_revoke",
+      "description": "Owner only: revoke the persistent Live Preview share link and active sessions immediately without changing the mode. Repeat the same key after uncertainty.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "idempotency_key"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "project_preview_access_create",
+      "description": "Owner only: create a one-hour single-use entry link for an active Live Preview in dev or prod. Fails with preview_not_open (409) when no preview is open.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
       "name": "integration_connection_begin",
       "description": "Create a protected Make consent link for the selected workspace and signed-in user.",
       "inputSchema": {

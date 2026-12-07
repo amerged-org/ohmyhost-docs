@@ -1,4 +1,4 @@
-Master Tool Contract SHA-256: `915f578781f28dbd98a70c7a7bed211422f60475dfa6136b58861ac2db3a52d9`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
+Master Tool Contract SHA-256: `57531f51c2ea6d5a8ae1be74f2eec18fe18b852f7e0a7febf7b77625e174508a`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
 
 | Tool | Purpose |
 | --- | --- |
@@ -140,6 +140,16 @@ Master Tool Contract SHA-256: `915f578781f28dbd98a70c7a7bed211422f60475dfa6136b5
 | `project_handle_set` | Move a project to an address the customer chose, after confirming it is available. |
 | `project_list` | List projects visible to the current authenticated identity |
 | `project_notes_set` | Save shared project notes up to 250 lines or 16,384 UTF-8 bytes. |
+| `project_preview_access_create` | Owner only: create a one-hour single-use entry link for an active Live Preview in dev or prod. |
+| `project_preview_access_mode_set` | Owner only: set whether live preview URLs in dev or prod are public (default) or require a share link or single-use ticket. |
+| `project_preview_share_link_get` | Owner only: read Live Preview access mode for dev or prod and ensure the persistent share link when protected. |
+| `project_preview_share_link_revoke` | Owner only: revoke the persistent Live Preview share link and active sessions immediately without changing the mode. |
+| `project_preview_share_link_rotate` | Owner only: replace the persistent Live Preview link and immediately revoke old links and sessions. |
+| `project_prod_access_create` | Owner only: create a one-hour single-use entry link for the project's default check.omh.st Prod URL. |
+| `project_prod_access_mode_set` | Owner only: set whether the project's default check.omh.st Prod URL is public (default) or requires a share link or single-use ticket. |
+| `project_prod_share_link_get` | Owner only: read Prod access mode and ensure the persistent share link for the project's default check.omh.st URL. |
+| `project_prod_share_link_revoke` | Owner only: revoke the persistent Prod link and active sessions immediately without changing the Prod access mode. |
+| `project_prod_share_link_rotate` | Owner only: replace the persistent Prod link and immediately revoke old links and sessions. |
 | `project_status` | Get the current project deployment status |
 | `promotion_plan` | Plan promotion of the current dev deployment |
 | `referral_link_get` | Read the workspace's referral link to share. |
