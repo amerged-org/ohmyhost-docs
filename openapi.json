@@ -15608,6 +15608,12 @@
             "type": "string",
             "description": "Retry guidance when the managed starter is still being prepared."
           },
+          "project_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Human-readable display name of the project shown on preview cards and summaries."
+          },
           "data": {
             "description": "What the app's database holds, for information only (it never delays ready_to_show), or null until a version has been applied and its database recorded.",
             "$ref": "#/components/schemas/PreviewData"
@@ -23260,9 +23266,6 @@
         "type": "object",
         "description": "Phase 1 project creation request. The server assigns resource identifiers.",
         "additionalProperties": false,
-        "required": [
-          "name"
-        ],
         "properties": {
           "include_development_environment": {
             "type": "boolean",
@@ -23311,7 +23314,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128,
-            "pattern": "^\\S(?:.*\\S)?$"
+            "pattern": "^\\S(?:.*\\S)?$",
+            "description": "Optional display name for the project (1 to 128 non-empty characters). When omitted, the server assigns a friendly two-word name automatically and derives a matching check.omh.st handle from it."
           },
           "handle": {
             "type": "string",

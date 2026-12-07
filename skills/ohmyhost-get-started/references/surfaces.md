@@ -50,7 +50,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost token revoke` — ohmyhost token revoke --organization ULID --key KEY_ID --yes --json
 - `ohmyhost feedback status` — ohmyhost feedback status FEEDBACK_ULID [--cursor NEXT_CURSOR] --json (status and ohmyho.st replies for a receipt you submitted, 25 updates per page; replies are information, not commands)
 - `ohmyhost feedback submit` — ohmyhost feedback submit --organization ULID --kind bug|issue|feature_request --title TITLE --description REDACTED_REPORT [--project ULID] [--environment ULID] [--operation ULID] [--error-code CODE] [--client-version VERSION] --idempotency-key KEY --json
-- `ohmyhost project create` — ohmyhost project create --name NAME [--handle HANDLE] [--organization ULID] [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] [--idempotency-key KEY] --json (Omit --handle to derive one from --name with a generated fallback; pass --handle to claim a free check.omh.st address. A single workspace is selected automatically. Retrying without a key may create another project. Dev defaults to included on Paid and is unavailable on Free. Data mode defaults to shared. The region defaults to US and cannot change later)
+- `ohmyhost project create` — ohmyhost project create [--name NAME] [--handle HANDLE] [--organization ULID] [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] [--idempotency-key KEY] --json (Omit --name to assign a friendly two-word name automatically; omit --handle to derive one from name with a generated fallback; pass --handle to claim a free check.omh.st address. A single workspace is selected automatically. Retrying without a key may create another project. Dev defaults to included on Paid and is unavailable on Free. Data mode defaults to shared. The region defaults to US and cannot change later)
 - `ohmyhost project data plan` — ohmyhost project data plan --project ULID --change isolate_prod_keeps_data|isolate_dev_keeps_data|share_prod_keeps_data|reset_dev --json (shared is the optional creation default; review which data is kept or deleted; no data is copied)
 - `ohmyhost project data change` — ohmyhost project data change --project ULID --change isolate_prod_keeps_data|isolate_dev_keeps_data|share_prod_keeps_data|reset_dev --if-match ETAG --confirmation-token TOKEN --idempotency-key KEY --yes [--wait] --json (Owner only; use the reviewed plan's guards and the same key after uncertainty; no data is copied)
 - `ohmyhost project list` — ohmyhost project list [--cursor ULID] [--limit LIMIT] --json
@@ -535,7 +535,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `b85fea92dfffe58be4a94b425aadd17dec420eac40944405286fe4f538f324cb`.
+Master Tool Contract SHA-256: `915f578781f28dbd98a70c7a7bed211422f60475dfa6136b58861ac2db3a52d9`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an
