@@ -4173,7 +4173,7 @@
     },
     {
       "name": "project_create",
-      "description": "Create a project with a managed vite-react starter by default. Use unbound for a local checkout. A single workspace is selected automatically. Omit handle to derive one from name; pass handle to choose a free check.omh.st address. A retry without an idempotency key can create another project. Dev is Paid only. The customer API cannot change region later.",
+      "description": "Create a project with a managed vite-react starter by default. Use unbound for a local checkout. A single workspace is selected automatically. Omit name to assign a friendly two-word name automatically; omit handle to derive one from name or pass handle to choose a free check.omh.st address. A retry without an idempotency key can create another project. Dev is Paid only. The customer API cannot change region later.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4245,10 +4245,7 @@
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
           }
-        },
-        "required": [
-          "name"
-        ]
+        }
       },
       "annotations": {
         "readOnlyHint": false,
