@@ -1,0 +1,12 @@
+---
+title: "Database sql busy"
+description: "What the `database_sql_busy` error means and what to do next."
+---
+
+The API, CLI and MCP return `database_sql_busy` with HTTP 409. Repeating the same request, with the same idempotency key, after a wait can succeed.
+
+## What to do
+
+A concurrent lock, deadlock, or statement timeout interrupted execution and rolled back the transaction cleanly. Wait briefly and retry the SQL request.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

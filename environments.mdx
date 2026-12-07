@@ -84,6 +84,19 @@ Reset/share preserve runtime secrets and Dev access mode and renew a protected s
 
 To copy selected records when explicitly requested, use reviewed portable SQL through separately authorized [time-bound psql access](/database#connect-with-psql-or-a-sql-client) to the source and destination. Preserve tenant/schema checks and verify destination rows. This is a separate task; promotion and assignment changes never perform a data or session copy, and files need a separately authorized transfer.
 
+## Reset Dev or Prod independently
+
+With `0.1.100` or newer, reset either `dev` or `prod` PostgreSQL data and migration state in place without affecting R2 object storage, environment secrets, deployed Workers, or the other isolated environment using `database reset` (MCP `database_reset`, REST `POST /v1/projects/{project_id}/database/reset`):
+
+```sh
+ohmyhost database reset --project "$PROJECT_ID" --environment prod --confirm-environment prod --yes --json
+ohmyhost database reset --project "$PROJECT_ID" --environment dev --confirm-environment dev --delete-webhooks --delete-schedules --yes --json
+```
+
+- **Default clean reset:** Drops all customer-created schemas and customer-owned objects in `public` (tables, views, materialized views, sequences, functions, procedures, aggregates, types, domains), removes customer table `pgcf_watch_*` triggers, truncates `ohmyhost.schema_migrations` (`clear_migration_ledger: true`) so migrations can replay from file zero, and revokes active temporary `database access` credentials (`revoke_access: true`), while keeping platform schemas (`ohmyhost`, `pgcf`), webhooks, and schedules intact by default.
+- **Full clean-slate options:** Add `--delete-webhooks` and `--delete-schedules` (`delete_webhooks: true`, `delete_schedules: true`) to remove webhooks and SQL schedules together with SQL state; keep specific customer schemas with `--preserve-schema <name>`, or retain credentials/ledger with `--keep-access` / `--keep-migration-ledger`.
+- **Shared-data protection:** When `dev` and `prod` share one physical database, `database reset` returns `database_reset_shared_refused` (HTTP 409) by default so resetting one environment cannot wipe the other silently. Pass `--allow-shared` (`allow_shared: true`) when resetting the shared database is explicitly intended, or isolate environments first.
+
 ## Roll back
 
 ```sh

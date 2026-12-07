@@ -145,6 +145,20 @@ ohmyhost operation get "$OPERATION_ID" --json
 
 Retain the exact request and key after a lost response. Repeating a key that already has a receipt observes its existing attempt. For `database_write_outcome_unknown`, first inspect the data and keep the operation ID; never automatically choose a new key or execute a second write. Even an error can mean the original commit result was not received.
 
+## Run full PostgreSQL SQL
+
+Execute arbitrary PostgreSQL SQL (DDL, DML, `DO $$ ... $$` blocks, views, indexes, extensions, `EXPLAIN`, or multi-statement scripts) on either `dev` or `prod` independently with `database sql` (MCP `database_sql`, REST `POST /v1/projects/{project_id}/database/sql`):
+
+```sh
+ohmyhost database sql --project "$PROJECT_ID" --environment prod --mode admin --sql 'ALTER TABLE public.items ADD COLUMN IF NOT EXISTS notes text;' --yes --json
+ohmyhost database sql --project "$PROJECT_ID" --environment dev --mode write --file ./seed.sql --yes --json
+ohmyhost database sql --project "$PROJECT_ID" --environment prod --mode read --sql 'SELECT count(*) AS total FROM public.items;' --json
+```
+
+- **Modes (`--mode`):** `read` (default, read-only role `ohmyho_ro_<env>` inside `BEGIN READ ONLY` + `ROLLBACK`), `write` (application runtime role `ohmyho_rw_<env>`, requires `--yes` / `confirmed: true`), and `admin` (migration/schema-owner role `ohmyho_m_<env>`, requires `--yes` / `confirmed: true`). After `admin` DDL completes, table, sequence, and function privileges for the runtime and read-only roles are synchronized across `public` and customer-created schemas.
+- **Transactions & concurrent statements:** Multi-statement scripts run inside a single atomic transaction by default (`transaction: true`). Pass `--no-transaction` (`transaction: false`) on `write` or `admin` for statements such as `CREATE INDEX CONCURRENTLY` or `VACUUM`.
+- **Input, parameters & diagnostics:** Supply inline SQL (`--sql`), a UTF-8 file (`--file`), or `--stdin` up to 256 KiB; single statements accept up to 100 positional JSON parameters (`--parameters-json`). Up to 1,000 rows per statement (default 200) and 512 KiB response payload are returned, and SQL errors return structured `sql_diagnostic` details (`sqlstate`, `statement_index`, `message`, optional `detail`, `hint`, `position`). Reserved platform schemas (`ohmyhost`, `pgcf`), `pgcf_watch_*` capture triggers, and manual `BEGIN`/`COMMIT` transaction control inside transactional runs are refused before reaching PostgreSQL.
+
 ## Connect with psql or a SQL client
 
 For interactive work you can issue a temporary PostgreSQL login for your own project database. Each credential is time-bound, revocable and returned **exactly once**:
@@ -168,16 +182,16 @@ ohmyhost database psql --project "$PROJECT_ID" --environment dev --mode write
 
 MCP exposes `database_access_create` (`mode: "write"` requires `confirmed: true`), `database_access_list` and `database_access_revoke`; REST uses `POST`/`GET /v1/projects/{project_id}/database/access` and `DELETE /v1/projects/{project_id}/database/access/{access_id}`.
 
-| Setting            | Values                                                                                             |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| Mode               | `read` (default, read-only session) or `write` (the application's own INSERT/UPDATE/DELETE rights) |
-| Lifetime           | `--ttl` 5 minutes to 24 hours, one hour by default                                                 |
-| Active credentials | at most three per project environment                                                              |
-| Database           | The exact 20-character PGCF database identity in the credential, over verified WSS                 |
+| Setting            | Values                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Mode               | `read` (default, read-only session), `write` (application INSERT/UPDATE/DELETE rights), or `admin` (migration/schema-owner session) |
+| Lifetime           | `--ttl` 5 minutes to 24 hours, one hour by default                                                                                   |
+| Active credentials | at most three per project environment                                                                                                |
+| Database           | The exact 20-character PGCF database identity in the credential, over verified WSS                                                   |
 
 Historical entries from before the move to PGCF can still appear in `database access list` as `expired` or `revoked`, with `database: "neondb"`. They cannot be used; every new credential is a PGCF credential over WSS.
 
-No mode can change schema or roles: schema changes remain versioned [GitHub migrations](/migrations), and application row-level security applies to these sessions exactly as it does to `database query` and `database write`. After expiry PostgreSQL refuses new logins and the platform ends remaining sessions and removes the role within 15 minutes. An open session wakes compute and is metered like any other database use, under the same credit grace and project Stop budgets. Revoke as soon as you are finished instead of waiting for expiry.
+`read` and `write` sessions cannot change schema or roles; `admin` sessions connect as the migration/schema-owner role within platform boundaries, while application row-level security applies to `read` and `write` sessions as it does to `database query` and `database write`. After expiry PostgreSQL refuses new logins and the platform ends remaining sessions and removes the role within 15 minutes. An open session wakes compute and is metered like any other database use, under the same credit grace and project Stop budgets. Revoke as soon as you are finished instead of waiting for expiry.
 
 ## Use MCP or an automation platform
 
@@ -365,7 +379,7 @@ The first successful request answers `201` with the table and `created` set to `
 
 Application [row-level security (RLS)](/row-level-security) applies to reads and writes on explicitly protected tables. Hosting Owner permission does not bypass those policies or sign you in as an application user. A filtered or empty query does not prove the database is empty. Keep the policies; use the separate authorized [SQL export](/backups) when a complete archive is required.
 
-Shared Dev/Prod data resolves to one physical database, so a selected-environment write can affect both apps. In isolated mode each environment resolves its own data. Schema changes remain versioned [GitHub migrations](/migrations); roles/grants are unsupported. [Assignment changes/reset](/environments#change-data-assignments) keep files with their data identity and never copy records.
+Shared Dev/Prod data resolves to one physical database, so a selected-environment write or reset can affect both apps unless environments are isolated. In isolated mode each environment resolves its own data independently. Both versioned [GitHub migrations](/migrations) and `database sql --mode admin` enforce platform isolation boundaries (`ohmyhost`, `pgcf`). [Assignment changes and resets](/environments#reset-dev-or-prod-independently) keep files with their data identity and never copy records.
 
 Polling is an explicit query, not a row-change subscription. Keep returned records, SQL parameters, passwords and signed URLs out of project notes and feedback.
 

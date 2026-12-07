@@ -76,7 +76,9 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost database compute get` — ohmyhost database compute get --project ULID [--environment dev|prod] --json
 - `ohmyhost database write` — ohmyhost database write --project ULID --environment dev|prod --statement-file PATH --idempotency-key KEY [--parameters-json JSON] --yes --json
 - `ohmyhost database query` — ohmyhost database query --project ULID --environment dev|prod --statement SQL [--parameters-json JSON] --json
-- `ohmyhost database access create` — ohmyhost database access create --project ULID --environment dev|prod [--mode read|write] [--ttl 5m|1h|24h|SECONDS] [--label TEXT] --yes --json The connection URI is shown once. Use it immediately, never store it in files, notes or source, and revoke it when finished.
+- `ohmyhost database sql` — ohmyhost database sql --project ULID --environment dev|prod (--sql SQL | --file PATH | --stdin) [--mode read|write|admin] [--parameters-json JSON] [--no-transaction] [--max-rows 1..1000] [--yes] --json
+- `ohmyhost database reset` — ohmyhost database reset --project ULID --environment dev|prod --confirm-environment dev|prod [--allow-shared] [--keep-migration-ledger] [--keep-access] [--delete-webhooks] [--delete-schedules] [--preserve-schema NAME ...] --yes --json Resets Dev or Prod in place while preserving R2 storage, secrets, deployments, and the other isolated environment. Add --delete-webhooks --delete-schedules for a full clean-slate reset; requires --allow-shared in shared data mode.
+- `ohmyhost database access create` — ohmyhost database access create --project ULID --environment dev|prod [--mode read|write|admin] [--ttl 5m|1h|24h|SECONDS] [--label TEXT] --yes --json The connection URI is shown once. Use it immediately, never store it in files, notes or source, and revoke it when finished.
 - `ohmyhost database access list` — ohmyhost database access list --project ULID [--environment dev|prod] --json
 - `ohmyhost database access revoke` — ohmyhost database access revoke --project ULID --access ULID --yes --json
 - `ohmyhost database watch create` — ohmyhost database watch create --project ULID --environment dev|prod --table NAME [--schema public] --columns COL[,COL] [--operations insert,update,delete] --idempotency-key KEY --yes --json (publishes only the listed columns, at most 32, of each row change as the event type data.<topic> printed in this answer; the table must exist as an ordinary table of the application; a sleeping database wakes; next, subscribe with 'ohmyhost database webhook create ... --event-types data.<topic>')
@@ -100,7 +102,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost database schedule runs` — ohmyhost database schedule runs --project ULID [--environment dev|prod] --name NAME [--limit 1..50] --json
 - `ohmyhost database schedule run` — ohmyhost database schedule run --project ULID --environment dev|prod --name NAME [--idempotency-key KEY] --yes --json (queues one run now, in addition to the timer; a retry with the same key and request returns the stored answer without a second run; refused with project_budget_exceeded (HTTP 402) while the project's Stop budget is reached)
 - `ohmyhost database executions` — ohmyhost database executions --project ULID [--environment dev|prod] --from ISO --to ISO --granularity hour|day [--limit 1..100] [--cursor CURSOR] --json (UTC timestamps like 2026-10-30T00:00:00.000Z aligned to the granularity, at most 31 days; counts schedule runs, webhook attempts and events per hour or day; these are counters only, executions have no price of their own and the awake compute time of the database is what is billed)
-- `ohmyhost database psql` — ohmyhost database psql --project ULID --environment dev|prod [--mode read|write] [--ttl 5m|1h|24h|SECONDS] [--json] (starts local psql with a temporary credential and revokes it on exit)
+- `ohmyhost database psql` — ohmyhost database psql --project ULID --environment dev|prod [--mode read|write|admin] [--ttl 5m|1h|24h|SECONDS] [--json] (starts local psql with a temporary credential and revokes it on exit)
 - `ohmyhost link` — ohmyhost link --project ULID --repository-owner OWNER --repository-name REPOSITORY --idempotency-key KEY --json (uses the workspace GitHub connection and waits for the source-link operation)
 - `ohmyhost source auto-deploy set` — ohmyhost source auto-deploy set --project ULID --branch BRANCH --enabled true|false --idempotency-key KEY --json
 - `ohmyhost source auto-deploy status` — ohmyhost source auto-deploy status --project ULID --json
@@ -226,6 +228,8 @@ reference describes server support; a host may still be checking a new or change
 - `profile_list` — List the saved ohmyho.st logins on this computer. (local only)
 - `database_query` — Read one owner-authorized Dev or Prod database query (at most 100 rows, five-second timeout).
 - `database_write` — Execute one INSERT, UPDATE or DELETE/upsert in the chosen Dev or Prod database.
+- `database_sql` — Execute full PostgreSQL SQL (DDL, DML, DO blocks, extensions, EXPLAIN, SELECT) on the selected Dev or Prod environment using mode 'read' (read-only role), 'write' (runtime role, requires confirmed: true), or 'admin' (migration/schema-owner role with automatic post-DDL runtime grant sync, requires confirmed: true).
+- `database_reset` — Reset the Dev or Prod PostgreSQL database in place without touching R2 storage, secrets, deployments, or the other isolated environment.
 - `database_access_create` — Issue a time-bound PostgreSQL credential for this project's own Dev or Prod database. (local only)
 - `database_access_list` — List this project's issued database credentials with their state (active, expired or revoked).
 - `database_access_revoke` — Revoke one issued database credential immediately: open sessions end and its PostgreSQL role is removed.
@@ -389,12 +393,14 @@ Current account rights and credential restrictions are checked by the canonical 
 - `database_execution_usage_get` — Read metered database execution usage
 - `database_migrate` — Apply the migration files at commit_sha to the project's selected Dev or Prod database, provisioning it if needed.
 - `database_query` — Read one owner-authorized Dev or Prod database query (at most 100 rows, five-second timeout).
+- `database_reset` — Reset the Dev or Prod PostgreSQL database in place.
 - `database_schedule_delete` — Remove one database schedule so it never runs again.
 - `database_schedule_get` — Read one database schedule or its setup step when the schedule is missing.
 - `database_schedule_list` — List the project's database schedules
 - `database_schedule_run_list` — List the recent runs of one database schedule
 - `database_schedule_run_now` — Queue one immediate run of a database schedule.
 - `database_schedule_set` — Create or replace a named database schedule in the selected Dev or Prod environment.
+- `database_sql` — Execute full PostgreSQL SQL (DDL, DML, DO blocks, extensions, EXPLAIN, SELECT) on the selected Dev or Prod environment using mode 'read' (read-only role), 'write' (runtime role), or 'admin' (migration/schema-owner role with automatic post-DDL runtime grant sync).
 - `database_table_create` — Create one ordinary table in the public schema of a Dev or Prod database, as the migration role with the same access as migration tables, so a row-change watch can attach later.
 - `database_watch_create` — Create or replace the row-change capture watch for one ordinary application table in the selected Dev or Prod database.
 - `database_watch_delete` — Remove the capture trigger of one database watch: its table publishes no more data events.
@@ -529,7 +535,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `472041bedb1e920194f1ff4a0880e41c6622d51419acde354ce2cd9cf90798d4`.
+Master Tool Contract SHA-256: `b85fea92dfffe58be4a94b425aadd17dec420eac40944405286fe4f538f324cb`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

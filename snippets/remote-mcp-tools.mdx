@@ -1,4 +1,4 @@
-Master Tool Contract SHA-256: `472041bedb1e920194f1ff4a0880e41c6622d51419acde354ce2cd9cf90798d4`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
+Master Tool Contract SHA-256: `b85fea92dfffe58be4a94b425aadd17dec420eac40944405286fe4f538f324cb`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
 
 | Tool | Purpose |
 | --- | --- |
@@ -33,12 +33,14 @@ Master Tool Contract SHA-256: `472041bedb1e920194f1ff4a0880e41c6622d51419acde354
 | `database_execution_usage_get` | Read metered database execution usage |
 | `database_migrate` | Apply the migration files at commit_sha to the project's selected Dev or Prod database, provisioning it if needed. |
 | `database_query` | Read one owner-authorized Dev or Prod database query (at most 100 rows, five-second timeout). |
+| `database_reset` | Reset the Dev or Prod PostgreSQL database in place. |
 | `database_schedule_delete` | Remove one database schedule so it never runs again. |
 | `database_schedule_get` | Read one database schedule or its setup step when the schedule is missing. |
 | `database_schedule_list` | List the project's database schedules |
 | `database_schedule_run_list` | List the recent runs of one database schedule |
 | `database_schedule_run_now` | Queue one immediate run of a database schedule. |
 | `database_schedule_set` | Create or replace a named database schedule in the selected Dev or Prod environment. |
+| `database_sql` | Execute full PostgreSQL SQL (DDL, DML, DO blocks, extensions, EXPLAIN, SELECT) on the selected Dev or Prod environment using mode 'read' (read-only role), 'write' (runtime role), or 'admin' (migration/schema-owner role with automatic post-DDL runtime grant sync). |
 | `database_table_create` | Create one ordinary table in the public schema of a Dev or Prod database, as the migration role with the same access as migration tables, so a row-change watch can attach later. |
 | `database_watch_create` | Create or replace the row-change capture watch for one ordinary application table in the selected Dev or Prod database. |
 | `database_watch_delete` | Remove the capture trigger of one database watch: its table publishes no more data events. |

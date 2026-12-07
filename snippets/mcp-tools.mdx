@@ -50,6 +50,8 @@
 | `profile_list` | None | Read |
 | `database_query` | `project_id`, `environment`, `statement` | Read |
 | `database_write` | `project_id`, `environment`, `statement`, `idempotency_key`, `confirmed` | Change or prepare a change |
+| `database_sql` | `project_id`, `environment`, `sql` | Change or prepare a change |
+| `database_reset` | `project_id`, `environment`, `confirm_environment`, `confirmed` | Change or prepare a change |
 | `database_access_create` | `project_id`, `environment` | Change or prepare a change |
 | `database_access_list` | `project_id` | Read |
 | `database_access_revoke` | `project_id`, `access_id` | Change or prepare a change |
