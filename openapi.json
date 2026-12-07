@@ -7695,6 +7695,747 @@
         "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
       }
     },
+    "/v1/projects/{project_id}/prod-share-link": {
+      "post": {
+        "operationId": "ensureProjectProdShareLink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_prod_share_link_get"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_prod_share_link_get",
+            "title": "Get or create Prod default URL share link",
+            "description": "Owner only: read Prod access mode and ensure the persistent share link for the project's default check.omh.st URL. Returns a null link while Prod is public. Repeated calls return the same link until rotated or revoked. Custom domains are unaffected.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Get or create the persistent Prod share link",
+        "description": "Owner-only. Ensures and returns the encrypted persistent share link for the project's default Prod URL when protected; returns null share_url when Prod is public.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current Prod access mode and owner-only share link.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdAccessState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revokeProjectProdShareLink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_prod_share_link_revoke"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_prod_share_link_revoke",
+            "title": "Revoke Prod share link and active sessions",
+            "description": "Owner only: revoke the persistent Prod link and active sessions immediately without changing the Prod access mode. Public Prod stays public; protected Prod needs a new link. Replay the same key after uncertainty to receive the first result without revoking a replacement link.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Revoke the Prod share link and active sessions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prod share link revoked.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdAccessState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/prod-share-link:rotate": {
+      "post": {
+        "operationId": "rotateProjectProdShareLink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_prod_share_link_rotate"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_prod_share_link_rotate",
+            "title": "Rotate the persistent Prod share link",
+            "description": "Owner only: replace the persistent Prod link and immediately revoke old links and sessions. Repeat the same key after uncertainty.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Rotate the persistent Prod share link",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New Prod share link.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdAccessState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/prod-access-mode": {
+      "put": {
+        "operationId": "setProjectProdAccessMode",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_prod_access_mode_set"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_prod_access_mode_set",
+            "title": "Select public or protected Prod default URL access",
+            "description": "Owner only: set whether the project's default check.omh.st Prod URL is public (default) or requires a share link or single-use ticket. Switching to protected issues a share link and invalidates earlier sessions. Custom domains remain unaffected.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": true
+            }
+          }
+        },
+        "summary": "Select public or protected Prod default URL access",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDevAccessModeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated Prod access mode and share link state.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdAccessState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/prod-access-tickets": {
+      "post": {
+        "operationId": "createProjectProdAccessTicket",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_prod_access_create"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_prod_access_create",
+            "title": "Create single-use Prod default URL access ticket",
+            "description": "Owner only: create a one-hour single-use entry link for the project's default check.omh.st Prod URL. redeem_url redeems the ticket; issuing a new ticket revokes its unused predecessor.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": false,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Create a single-use Prod access ticket",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "A single-use Prod access URL returned once.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Pragma": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdAccessTicket"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/preview/share-link": {
+      "post": {
+        "operationId": "ensureProjectPreviewShareLink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_preview_share_link_get"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_preview_share_link_get",
+            "title": "Get or create Live Preview share link",
+            "description": "Owner only: read Live Preview access mode for dev or prod and ensure the persistent share link when protected. Returns null share_url when public or when no preview is currently open.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Get or create the persistent Live Preview share link",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/PreviewEnvironment"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current Live Preview access mode and share link state.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewAccessState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revokeProjectPreviewShareLink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_preview_share_link_revoke"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_preview_share_link_revoke",
+            "title": "Revoke Live Preview share link and active sessions",
+            "description": "Owner only: revoke the persistent Live Preview share link and active sessions immediately without changing the mode. Repeat the same key after uncertainty.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Revoke the Live Preview share link and active sessions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/PreviewEnvironment"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live Preview share link revoked.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewAccessState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/preview/share-link:rotate": {
+      "post": {
+        "operationId": "rotateProjectPreviewShareLink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_preview_share_link_rotate"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_preview_share_link_rotate",
+            "title": "Rotate the persistent Live Preview share link",
+            "description": "Owner only: replace the persistent Live Preview link and immediately revoke old links and sessions. Repeat the same key after uncertainty.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Rotate the persistent Live Preview share link",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/PreviewEnvironment"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New Live Preview share link.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewAccessState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/preview/access-mode": {
+      "put": {
+        "operationId": "setProjectPreviewAccessMode",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_preview_access_mode_set"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_preview_access_mode_set",
+            "title": "Select public or protected Live Preview access",
+            "description": "Owner only: set whether live preview URLs in dev or prod are public (default) or require a share link or single-use ticket. Setting protected before opening a live preview keeps future previews protected immediately.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": true,
+              "openWorldHint": true
+            }
+          }
+        },
+        "summary": "Select public or protected Live Preview access",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/PreviewEnvironment"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDevAccessModeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated Live Preview access mode and share link state.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewAccessState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project_id}/preview/access-tickets": {
+      "post": {
+        "operationId": "createProjectPreviewAccessTicket",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "project_preview_access_create"
+          ],
+          "adapter": "generated",
+          "tool": {
+            "name": "project_preview_access_create",
+            "title": "Create single-use Live Preview access ticket",
+            "description": "Owner only: create a one-hour single-use entry link for an active Live Preview in dev or prod. Fails with preview_not_open (409) when no preview is open.",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": true,
+              "idempotentHint": false,
+              "openWorldHint": false
+            }
+          }
+        },
+        "summary": "Create a single-use Live Preview access ticket",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/PreviewEnvironment"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "A single-use Live Preview access URL returned once.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Pragma": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewAccessTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/v1/projects/{project_id}:delete-plan": {
       "post": {
         "operationId": "planProjectDeletion",
@@ -22589,6 +23330,168 @@
           }
         }
       },
+      "ProdAccessState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "mode",
+          "share_url"
+        ],
+        "properties": {
+          "project_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "protected",
+              "public"
+            ]
+          },
+          "share_url": {
+            "description": "Owner-only persistent bearer link in protected mode; null when public or revoked.",
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[a-z0-9]+(?:-[a-z0-9]+){0,4}\\.(?:dev\\.)?check\\.omh\\.st/\\.ohmyhost/prod-access/redeem\\?stage=prod&ticket=[A-Za-z0-9_-]{43}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ProdAccessTicket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticket_id",
+          "project_id",
+          "environment_id",
+          "origin",
+          "redeem_url",
+          "expires_at"
+        ],
+        "properties": {
+          "ticket_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "environment_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "origin": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[a-z0-9]+(?:-[a-z0-9]+){0,4}\\.(?:dev\\.)?check\\.omh\\.st$"
+          },
+          "redeem_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[a-z0-9]+(?:-[a-z0-9]+){0,4}\\.(?:dev\\.)?check\\.omh\\.st/\\.ohmyhost/prod-access/redeem\\?stage=prod&ticket=[A-Za-z0-9_-]{43}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PreviewAccessState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "environment",
+          "mode",
+          "share_url"
+        ],
+        "properties": {
+          "project_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "protected",
+              "public"
+            ]
+          },
+          "share_url": {
+            "description": "Owner-only persistent bearer link in protected mode while preview is open; null otherwise.",
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://[a-z2-7]{51}[aq]\\.preview(?:\\.dev)?\\.omh\\.st/\\.ohmyhost/preview-access/redeem\\?ticket=[A-Za-z0-9_-]{43}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PreviewAccessTicket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticket_id",
+          "project_id",
+          "environment_id",
+          "environment",
+          "preview_id",
+          "origin",
+          "redeem_url",
+          "expires_at"
+        ],
+        "properties": {
+          "ticket_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "environment_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "preview_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "origin": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[a-z2-7]{51}[aq]\\.preview(?:\\.dev)?\\.omh\\.st$"
+          },
+          "redeem_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[a-z2-7]{51}[aq]\\.preview(?:\\.dev)?\\.omh\\.st/\\.ohmyhost/preview-access/redeem\\?ticket=[A-Za-z0-9_-]{43}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "PlanDeploymentRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -24092,6 +24995,7 @@
               "cutover_pending",
               "project_operation_in_progress",
               "native_user_conflict",
+              "preview_not_open",
               "project_domains_conflict"
             ]
           },

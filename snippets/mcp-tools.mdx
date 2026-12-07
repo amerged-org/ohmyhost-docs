@@ -102,6 +102,16 @@
 | `project_dev_share_link_rotate` | `project_id`, `idempotency_key` | Change or prepare a change |
 | `project_dev_share_link_revoke` | `project_id`, `idempotency_key` | Change or prepare a change |
 | `project_dev_access_create` | `project_id` | Change or prepare a change |
+| `project_prod_share_link_get` | `project_id` | Change or prepare a change |
+| `project_prod_access_mode_set` | `project_id`, `mode`, `idempotency_key` | Change or prepare a change |
+| `project_prod_share_link_rotate` | `project_id`, `idempotency_key` | Change or prepare a change |
+| `project_prod_share_link_revoke` | `project_id`, `idempotency_key` | Change or prepare a change |
+| `project_prod_access_create` | `project_id` | Change or prepare a change |
+| `project_preview_share_link_get` | `project_id`, `environment` | Change or prepare a change |
+| `project_preview_access_mode_set` | `project_id`, `environment`, `mode`, `idempotency_key` | Change or prepare a change |
+| `project_preview_share_link_rotate` | `project_id`, `environment`, `idempotency_key` | Change or prepare a change |
+| `project_preview_share_link_revoke` | `project_id`, `environment`, `idempotency_key` | Change or prepare a change |
+| `project_preview_access_create` | `project_id`, `environment` | Change or prepare a change |
 | `integration_connection_begin` | `organization_id`, `idempotency_key` | Change or prepare a change |
 | `integration_connection_list` | `organization_id` | Read |
 | `integration_connection_status` | `organization_id`, `request_id` | Read |

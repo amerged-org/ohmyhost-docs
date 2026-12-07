@@ -62,11 +62,21 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost project preview open` — ohmyhost project preview open --project ULID --environment dev|prod --json
 - `ohmyhost project preview stop` — ohmyhost project preview stop --project ULID --environment dev|prod --idempotency-key KEY --yes --json
 - `ohmyhost project preview rotate` — ohmyhost project preview rotate --project ULID --environment dev|prod --idempotency-key KEY --yes --json
+- `ohmyhost project preview share-link` — ohmyhost project preview share-link --project ULID --environment dev|prod --json
+- `ohmyhost project preview share-rotate` — ohmyhost project preview share-rotate --project ULID --environment dev|prod --idempotency-key KEY --yes --json
+- `ohmyhost project preview share-revoke` — ohmyhost project preview share-revoke --project ULID --environment dev|prod --idempotency-key KEY --yes --json
+- `ohmyhost project preview access-mode` — ohmyhost project preview access-mode --project ULID --environment dev|prod --mode protected|public --idempotency-key KEY --yes --json
+- `ohmyhost project preview access-create` — ohmyhost project preview access-create --project ULID --environment dev|prod --json
 - `ohmyhost project dev-access create` — ohmyhost project dev-access create --project ULID --json
 - `ohmyhost project dev-share link` — ohmyhost project dev-share link --project ULID --json
 - `ohmyhost project dev-share rotate` — ohmyhost project dev-share rotate --project ULID --idempotency-key KEY --yes --json
 - `ohmyhost project dev-share revoke` — ohmyhost project dev-share revoke --project ULID --idempotency-key KEY --yes --json
 - `ohmyhost project dev-access mode` — ohmyhost project dev-access mode --project ULID --mode protected|public --idempotency-key KEY --yes --json
+- `ohmyhost project prod-access create` — ohmyhost project prod-access create --project ULID --json
+- `ohmyhost project prod-share link` — ohmyhost project prod-share link --project ULID --json
+- `ohmyhost project prod-share rotate` — ohmyhost project prod-share rotate --project ULID --idempotency-key KEY --yes --json
+- `ohmyhost project prod-share revoke` — ohmyhost project prod-share revoke --project ULID --idempotency-key KEY --yes --json
+- `ohmyhost project prod-access mode` — ohmyhost project prod-access mode --project ULID --mode protected|public --idempotency-key KEY --yes --json
 - `ohmyhost project flag status` — ohmyhost project flag status --project ULID --json
 - `ohmyhost project flag set` — ohmyhost project flag set --project ULID --enabled true|false --idempotency-key KEY --json (shows the small Powered by ohmyho.st flag on the production site; while it shows, this project's custom domain uses no domain credits and also works on Free, and each Paid period bought through Stripe adds 250 credits to the workspace, however many projects show the flag)
 - `ohmyhost project handle check` — ohmyhost project handle check --handle HANDLE --json (is this address free? answers with a reason and free alternatives; the address becomes HANDLE.check.omh.st)
@@ -280,6 +290,16 @@ reference describes server support; a host may still be checking a new or change
 - `project_dev_share_link_rotate` — Owner only: replace the persistent Dev link and immediately revoke old links and sessions.
 - `project_dev_share_link_revoke` — Owner only: revoke the persistent Dev link and active sessions immediately without changing the Dev access mode.
 - `project_dev_access_create` — Create an owner-only one-hour single-use access link for the protected Dev site (Paid only).
+- `project_prod_share_link_get` — Owner only: read Prod access mode and ensure the persistent share link for the project's default check.omh.st URL.
+- `project_prod_access_mode_set` — Owner only: set whether the project's default check.omh.st Prod URL is public (default) or requires a share link or single-use ticket.
+- `project_prod_share_link_rotate` — Owner only: replace the persistent Prod link and immediately revoke old links and sessions.
+- `project_prod_share_link_revoke` — Owner only: revoke the persistent Prod link and active sessions immediately without changing the Prod access mode.
+- `project_prod_access_create` — Owner only: create a one-hour single-use entry link for the project's default check.omh.st Prod URL.
+- `project_preview_share_link_get` — Owner only: read Live Preview access mode for dev or prod and ensure the persistent share link when protected.
+- `project_preview_access_mode_set` — Owner only: set whether live preview URLs in dev or prod are public (default) or require a share link or single-use ticket.
+- `project_preview_share_link_rotate` — Owner only: replace the persistent Live Preview link and immediately revoke old links and sessions.
+- `project_preview_share_link_revoke` — Owner only: revoke the persistent Live Preview share link and active sessions immediately without changing the mode.
+- `project_preview_access_create` — Owner only: create a one-hour single-use entry link for an active Live Preview in dev or prod.
 - `integration_connection_begin` — Create a protected Make consent link for the selected workspace and signed-in user.
 - `integration_connection_list` — List the caller's workspace connection grants.
 - `integration_connection_status` — Read a consent request status.
@@ -500,6 +520,16 @@ Current account rights and credential restrictions are checked by the canonical 
 - `project_handle_set` — Move a project to an address the customer chose, after confirming it is available.
 - `project_list` — List projects visible to the current authenticated identity
 - `project_notes_set` — Save shared project notes up to 250 lines or 16,384 UTF-8 bytes.
+- `project_preview_access_create` — Owner only: create a one-hour single-use entry link for an active Live Preview in dev or prod.
+- `project_preview_access_mode_set` — Owner only: set whether live preview URLs in dev or prod are public (default) or require a share link or single-use ticket.
+- `project_preview_share_link_get` — Owner only: read Live Preview access mode for dev or prod and ensure the persistent share link when protected.
+- `project_preview_share_link_revoke` — Owner only: revoke the persistent Live Preview share link and active sessions immediately without changing the mode.
+- `project_preview_share_link_rotate` — Owner only: replace the persistent Live Preview link and immediately revoke old links and sessions.
+- `project_prod_access_create` — Owner only: create a one-hour single-use entry link for the project's default check.omh.st Prod URL.
+- `project_prod_access_mode_set` — Owner only: set whether the project's default check.omh.st Prod URL is public (default) or requires a share link or single-use ticket.
+- `project_prod_share_link_get` — Owner only: read Prod access mode and ensure the persistent share link for the project's default check.omh.st URL.
+- `project_prod_share_link_revoke` — Owner only: revoke the persistent Prod link and active sessions immediately without changing the Prod access mode.
+- `project_prod_share_link_rotate` — Owner only: replace the persistent Prod link and immediately revoke old links and sessions.
 - `project_status` — Get the current project deployment status
 - `promotion_plan` — Plan promotion of the current dev deployment
 - `referral_link_get` — Read the workspace's referral link to share.
@@ -535,7 +565,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `915f578781f28dbd98a70c7a7bed211422f60475dfa6136b58861ac2db3a52d9`.
+Master Tool Contract SHA-256: `57531f51c2ea6d5a8ae1be74f2eec18fe18b852f7e0a7febf7b77625e174508a`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an
