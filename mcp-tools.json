@@ -2228,8 +2228,8 @@
       }
     },
     {
-      "name": "database_access_create",
-      "description": "Issue a time-bound PostgreSQL credential for this project's own Dev or Prod database. The credential URI and password are RETURNED EXACTLY ONCE: never write them into files, notes, source, commit messages or later messages; keep credentials out of command arguments, logs and feedback. PGCF declares transport=wss and websocket_url; its URI is not a public TCP endpoint. The secret-free psql_command uses the local database psql helper. Mode read (default) is read-only; mode write joins the restricted runtime role and requires confirmed: true. Neither mode can change schema, and schema changes stay in GitHub migrations. The login gets no implicit row bypass, but its holder can set ohmyhost.request_claims and so act as any application user: treat a credential as read (or write) access to all application rows. The lifetime is 5 minutes to 24 hours (3600 seconds by default) and at most three credentials are active per environment. Database compute wakes and is metered normally. The credential can be revoked before expiry.",
+      "name": "database_sql",
+      "description": "Execute full PostgreSQL SQL (DDL, DML, DO blocks, extensions, EXPLAIN, SELECT) on the selected Dev or Prod environment using mode 'read' (read-only role), 'write' (runtime role, requires confirmed: true), or 'admin' (migration/schema-owner role with automatic post-DDL runtime grant sync, requires confirmed: true). Supports multi-statement scripts inside one atomic transaction (default) or transaction: false for write/admin statements like CREATE INDEX CONCURRENTLY / VACUUM. Returns per-statement results and structured SQLSTATE diagnostics on errors. Refuses reserved ohmyhost/pgcf modifications.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2251,7 +2251,156 @@
             "type": "string",
             "enum": [
               "read",
-              "write"
+              "write",
+              "admin"
+            ]
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144
+          },
+          "params": {
+            "default": [],
+            "maxItems": 100,
+            "type": "array",
+            "items": {}
+          },
+          "transaction": {
+            "default": true,
+            "type": "boolean"
+          },
+          "max_rows": {
+            "default": 200,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "sql"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "database_reset",
+      "description": "Reset the Dev or Prod PostgreSQL database in place without touching R2 storage, secrets, deployments, or the other isolated environment. By default removes all customer-created schemas and public objects, drops table watches, clears the migration ledger, and revokes active temporary credentials while keeping webhooks and schedules. Set delete_webhooks: true and delete_schedules: true for a full clean-slate reset, or preserve_schemas / clear_migration_ledger: false for selective resets. Refuses shared Dev/Prod databases unless allow_shared: true. Pass confirm_environment equal to environment and confirmed: true.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "confirm_environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "allow_shared": {
+            "default": false,
+            "type": "boolean"
+          },
+          "clear_migration_ledger": {
+            "default": true,
+            "type": "boolean"
+          },
+          "revoke_access": {
+            "default": true,
+            "type": "boolean"
+          },
+          "delete_webhooks": {
+            "default": false,
+            "type": "boolean"
+          },
+          "delete_schedules": {
+            "default": false,
+            "type": "boolean"
+          },
+          "preserve_schemas": {
+            "default": [],
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "confirm_environment",
+          "confirmed"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "database_access_create",
+      "description": "Issue a time-bound PostgreSQL credential for this project's own Dev or Prod database. The credential URI and password are RETURNED EXACTLY ONCE: never write them into files, notes, source, commit messages or later messages; keep credentials out of command arguments, logs and feedback. PGCF declares transport=wss and websocket_url; its URI is not a public TCP endpoint. The secret-free psql_command uses the local database psql helper. Mode read (default) is read-only; mode write joins the restricted runtime role and requires confirmed: true; mode admin joins the migration/schema-owner role with full DDL access and requires confirmed: true (on revoke, owned objects are reassigned to the migration role). The login gets no implicit row bypass, but its holder can set ohmyhost.request_claims and so act as any application user: treat a credential as read (or write) access to all application rows. The lifetime is 5 minutes to 24 hours (3600 seconds by default) and at most three credentials are active per environment. Database compute wakes and is metered normally. The credential can be revoked before expiry.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
+          "mode": {
+            "default": "read",
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "admin"
             ]
           },
           "ttl_seconds": {

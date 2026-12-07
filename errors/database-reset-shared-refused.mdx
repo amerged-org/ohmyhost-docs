@@ -1,0 +1,12 @@
+---
+title: "Database reset shared refused"
+description: "What the `database_reset_shared_refused` error means and what to do next."
+---
+
+The API, CLI and MCP return `database_reset_shared_refused` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+Dev and Prod share one physical database. Isolate the environments before resetting one independently, or pass allow_shared: true with confirm_environment to reset the shared database.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

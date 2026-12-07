@@ -6473,6 +6473,128 @@ paths:
         "429": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
       x-ohmyhost-resource-disclosure: indistinguishable-not-found
+  /v1/projects/{project_id}/database/sql:
+    post:
+      operationId: executeProjectDatabaseSql
+      x-ohmyhost-mcp:
+        disposition: named
+        tool_names:
+          - database_sql
+        adapter: generated
+        tool:
+          name: database_sql
+          title: Execute PostgreSQL statements on Dev or Prod
+          description:
+            "Execute full PostgreSQL SQL (DDL, DML, DO blocks, extensions, EXPLAIN, SELECT) on the
+            selected Dev or Prod environment using mode 'read' (read-only role), 'write' (runtime
+            role), or 'admin' (migration/schema-owner role with automatic post-DDL runtime grant
+            sync). Supports multi-statement scripts inside one atomic transaction (default) or
+            transaction=false for CREATE INDEX CONCURRENTLY / VACUUM. Returns per-statement results
+            and structured SQLSTATE diagnostics on errors. Refuses reserved ohmyhost/pgcf
+            modifications. Requires `confirmed: true`."
+          annotations:
+            readOnlyHint: false
+            destructiveHint: true
+            idempotentHint: false
+            openWorldHint: false
+        extra_inputs:
+          confirmed:
+            type: boolean
+            const: true
+      summary: Execute PostgreSQL SQL on Dev or Prod
+      description:
+        Executes arbitrary PostgreSQL SQL on the selected environment (`dev` or `prod`) under
+        `read`, `write`, or `admin` role privileges. In `admin` mode, successfully executed DDL
+        automatically synchronizes grants for runtime (`ohmyho_rw_`) and read-only (`ohmyho_ro_`)
+        roles across `public` and customer-created schemas. Connection credentials are never
+        returned. Write and admin executions record metadata-only audit events (`sql_sha256` and
+        outcome, never raw SQL or rows).
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/ProjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseSqlRequest" }
+      responses:
+        "200":
+          description: Per-statement execution summary and bounded rows from PostgreSQL.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseSqlResult" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "402": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/ResourceNotFound" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+      x-ohmyhost-resource-disclosure: indistinguishable-not-found
+  /v1/projects/{project_id}/database/reset:
+    post:
+      operationId: resetProjectDatabase
+      x-ohmyhost-mcp:
+        disposition: named
+        tool_names:
+          - database_reset
+        adapter: generated
+        tool:
+          name: database_reset
+          title: Reset Dev or Prod PostgreSQL database in place
+          description: "Reset the Dev or Prod PostgreSQL database in place. By default removes all
+            customer-created schemas and public objects, drops table watches, clears the migration
+            ledger, and revokes active temporary credentials while preserving R2 storage, secrets,
+            deployments, webhooks, schedules, and the other isolated environment. Set
+            delete_webhooks and delete_schedules to true for a full clean-slate reset, use
+            preserve_schemas to keep specific schemas, and pass confirm_environment equal to
+            environment. Refuses shared Dev/Prod databases with database_reset_shared_refused
+            unless allow_shared is true. Requires `confirmed: true`."
+          annotations:
+            readOnlyHint: false
+            destructiveHint: true
+            idempotentHint: false
+            openWorldHint: false
+        extra_inputs:
+          confirmed:
+            type: boolean
+            const: true
+      summary: Reset Dev or Prod PostgreSQL database in place
+      description:
+        "Resets the selected environment's PostgreSQL database (`dev` or `prod`) in place. By default
+        drops all customer-created schemas and customer-owned objects in `public` (and their watch
+        triggers), clears `ohmyhost.schema_migrations` (`clear_migration_ledger: true`), and
+        revokes active temporary `project_database_access` logins (`revoke_access: true`) while
+        preserving R2 storage, environment secrets, deployments, webhooks, schedules, platform
+        schemas (`ohmyhost`, `pgcf`), and the other isolated environment. Set `delete_webhooks:
+        true` and `delete_schedules: true` for a full clean-slate reset. Refuses shared Dev/Prod
+        databases unless `allow_shared: true`."
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/ProjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDatabaseResetRequest" }
+      responses:
+        "200":
+          description: Summary of the in-place PostgreSQL database reset.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDatabaseResetResult" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "402": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/ResourceNotFound" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+      x-ohmyhost-resource-disclosure: indistinguishable-not-found
   /v1/projects/{project_id}/database/access:
     post:
       operationId: createProjectDatabaseAccess
@@ -6485,12 +6607,13 @@ paths:
       summary: Issue one time-bound PostgreSQL credential for Dev or Prod
       description: Owner-authorized direct PostgreSQL login for the project's own database, returned
         exactly once and never retrievable again. Mode read joins the read-only role, mode write
-        joins the same restricted runtime role the application uses; neither can change schema. The
-        login gets no implicit row bypass, but its holder can set ohmyhost.request_claims and so act
-        as any application user; treat a credential as read (or write) access to all application
-        rows. The lifetime is 5 minutes to 24 hours (3600 seconds by default) and PostgreSQL refuses
-        new logins after it; the platform ends remaining sessions within 15 minutes after expiry, at
-        the latest. At most three active
+        joins the same restricted runtime role the application uses, and mode admin joins the
+        migration/schema-owner role with full DDL and ownership reassignment on revocation. The
+        login gets no implicit row bypass in read or write mode, though its holder can set
+        ohmyhost.request_claims and so act as any application user; treat a credential as access to
+        all application rows (and schema in admin mode). The lifetime is 5 minutes to 24 hours
+        (3600 seconds by default) and PostgreSQL refuses new logins after it; the platform ends
+        remaining sessions within 15 minutes after expiry, at the latest. At most three active
         credentials exist per project environment. Database compute wakes and is metered normally,
         and existing credit grace and Stop budgets apply. Revoke the credential as soon as the work
         is finished and never store the connection URI in files, notes or source.
@@ -12149,6 +12272,185 @@ components:
           maximum: 100
         truncated:
           type: boolean
+    ProjectDatabaseSqlRequest:
+      type: object
+      additionalProperties: false
+      required: [environment, sql]
+      properties:
+        environment:
+          type: string
+          enum: [dev, prod]
+        mode:
+          type: string
+          enum: [read, write, admin]
+          default: read
+          description: read runs as the read-only role, write runs as the application runtime role, and admin runs as the migration/schema-owner role with post-DDL grant sync.
+        sql:
+          type: string
+          minLength: 1
+          maxLength: 262144
+          description: One or more PostgreSQL statements (at most 256 KiB UTF-8, LF line endings).
+        params:
+          type: array
+          maxItems: 100
+          description: Positional parameters ($1, $2, ...) for a single parameterized SQL statement.
+          items:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+              - type: "null"
+              - type: array
+                items: {}
+              - type: object
+                additionalProperties: true
+        transaction:
+          type: boolean
+          default: true
+          description: Wrap execution in an explicit transaction (required for read mode; set false only for write/admin statements like CREATE INDEX CONCURRENTLY).
+        max_rows:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 200
+          description: Maximum rows returned per statement.
+    ProjectDatabaseSqlStatementResult:
+      type: object
+      additionalProperties: false
+      required: [index, command, row_count, columns, rows, truncated]
+      properties:
+        index:
+          type: integer
+          minimum: 0
+        command:
+          type: string
+        row_count:
+          type: [integer, "null"]
+          minimum: 0
+        columns:
+          type: array
+          items: { type: string }
+        rows:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            additionalProperties: true
+        truncated:
+          type: boolean
+    ProjectDatabaseSqlResult:
+      type: object
+      additionalProperties: false
+      required: [environment, mode, transaction, statements, duration_ms]
+      properties:
+        environment:
+          type: string
+          enum: [dev, prod]
+        mode:
+          type: string
+          enum: [read, write, admin]
+        transaction:
+          type: boolean
+        statements:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectDatabaseSqlStatementResult"
+        duration_ms:
+          type: integer
+          minimum: 0
+    ProjectDatabaseResetRequest:
+      type: object
+      additionalProperties: false
+      required: [environment, confirm_environment]
+      properties:
+        environment:
+          type: string
+          enum: [dev, prod]
+          description: Target environment whose PostgreSQL database will be reset.
+        confirm_environment:
+          type: string
+          enum: [dev, prod]
+          description: Must match environment exactly to confirm the destructive reset.
+        allow_shared:
+          type: boolean
+          default: false
+          description: Explicit opt-in required when Dev and Prod share one physical database.
+        clear_migration_ledger:
+          type: boolean
+          default: true
+          description: Truncate ohmyhost.schema_migrations so migrations can be re-applied from scratch.
+        revoke_access:
+          type: boolean
+          default: true
+          description: Revoke active temporary direct PostgreSQL credentials in the target scope before resetting.
+        delete_webhooks:
+          type: boolean
+          default: false
+          description: Delete PostgreSQL event webhooks configured on the target database.
+        delete_schedules:
+          type: boolean
+          default: false
+          description: Delete scheduled SQL jobs configured for the environment runtime role.
+        preserve_schemas:
+          type: array
+          maxItems: 16
+          uniqueItems: true
+          default: []
+          description: Customer-owned schemas (for example public or auth) to keep intact during the reset.
+          items:
+            type: string
+            pattern: "^(?!pg_)(?!omh_auth_)(?!ohmyhost$)(?!pgcf$)(?!information_schema$)[a-z_][a-z0-9_]{0,62}$"
+    ProjectDatabaseResetResult:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          environment,
+          data_mode,
+          reset_at,
+          dropped_schemas,
+          dropped_public_objects,
+          dropped_watches,
+          cleared_migrations,
+          revoked_access_count,
+          deleted_webhooks,
+          deleted_schedules,
+          preserved_schemas,
+        ]
+      properties:
+        environment:
+          type: string
+          enum: [dev, prod]
+        data_mode:
+          type: string
+          enum: [shared, isolated]
+        reset_at:
+          type: string
+          format: date-time
+        dropped_schemas:
+          type: array
+          items: { type: string }
+        dropped_public_objects:
+          type: integer
+          minimum: 0
+        dropped_watches:
+          type: integer
+          minimum: 0
+        cleared_migrations:
+          type: integer
+          minimum: 0
+        revoked_access_count:
+          type: integer
+          minimum: 0
+        deleted_webhooks:
+          type: integer
+          minimum: 0
+        deleted_schedules:
+          type: integer
+          minimum: 0
+        preserved_schemas:
+          type: array
+          items: { type: string }
     ProjectDatabaseAccessRequest:
       type: object
       additionalProperties: false
@@ -12159,11 +12461,11 @@ components:
           enum: [dev, prod]
         mode:
           type: string
-          enum: [read, write]
+          enum: [read, write, admin]
           default: read
           description:
-            read joins the read-only role; write joins the restricted runtime role. Neither can
-            change schema.
+            read joins the read-only role, write joins the restricted runtime role, and admin joins
+            the migration/schema-owner role with full DDL access.
         ttl_seconds:
           type: integer
           minimum: 300
@@ -12197,7 +12499,7 @@ components:
       properties:
         access_id: { $ref: "#/components/schemas/Ulid" }
         environment: { type: string, enum: [dev, prod] }
-        mode: { type: string, enum: [read, write] }
+        mode: { type: string, enum: [read, write, admin] }
         role_name:
           type: string
           pattern: ^ohmyho_da_[0-7][0-9a-hjkmnp-tv-z]{25}_[0-9a-z]{8}$
@@ -12244,7 +12546,7 @@ components:
       properties:
         access_id: { $ref: "#/components/schemas/Ulid" }
         environment: { type: string, enum: [dev, prod] }
-        mode: { type: string, enum: [read, write] }
+        mode: { type: string, enum: [read, write, admin] }
         role_name:
           type: string
           pattern: ^ohmyho_da_[0-7][0-9a-hjkmnp-tv-z]{25}_[0-9a-z]{8}$
@@ -13993,6 +14295,9 @@ components:
             - compute_storage_shrink_requires_migration
             - compute_performance_unavailable
             - database_write_pending
+            - database_sql_error
+            - database_sql_busy
+            - database_reset_shared_refused
             - database_access_limit
             - database_webhook_limit
             - database_schedule_limit
@@ -14089,6 +14394,32 @@ components:
           type: string
           maxLength: 512
           description: Complete example ohmyhost.yaml for the detected framework and package manager.
+        sql_diagnostic:
+          $ref: "#/components/schemas/DatabaseSqlDiagnostic"
+    DatabaseSqlDiagnostic:
+      type: object
+      description: PostgreSQL diagnostic fields when a direct SQL statement fails or times out.
+      additionalProperties: false
+      required: [sqlstate, statement_index, message]
+      properties:
+        sqlstate:
+          type: string
+          pattern: "^[0-9A-Z]{5}$"
+        statement_index:
+          type: integer
+          minimum: 0
+        message:
+          type: string
+          maxLength: 512
+        detail:
+          type: string
+          maxLength: 512
+        hint:
+          type: string
+          maxLength: 512
+        position:
+          type: integer
+          minimum: 1
     RepositoryConfigurationDiagnostic:
       type: object
       description: Bounded field facts for a schema-invalid repository-root ohmyhost.yaml.
