@@ -1,6 +1,6 @@
 # Connect and import from Make
 
-A signed-in user can connect Make to a workspace before creating a project. Run
+A signed-in user can connect Make to a workspace before creating a project. Only after the user explicitly asks to connect Make and confirms the target workspace, run
 `ohmyhost connection begin --organization ULID --idempotency-key KEY --json`, or use
 `integration_connection_begin` with the workspace ID and idempotency key (remote MCP `integration_connection_providers` lists available providers). Open the protected
 consent link and complete sign-in and approval. `connection status` and `connection list`, or
@@ -9,14 +9,14 @@ user's workspace grants. Provider credentials stay private.
 
 Use `connection discover --organization ULID --grant ULID --json` or
 `integration_connection_discover` to choose a Make organization, then supply its ID to discover
-teams and both organization and team IDs to discover connections. Confirm the destination project
-and environment with the user, then use `connection import` or `integration_connection_import`
+teams and both organization and team IDs to discover connections. Only after the user selects the Make connection and confirms the destination project
+and environment, use `connection import` or `integration_connection_import`
 with the grant, project, environment and all three selected Make IDs. Each destination requires
 its own import; the same workspace grant can serve multiple authorized projects.
 Older project-bound grants still require their original project and environment for discovery.
 Each import records a reference to the selected Make connection.
 
-If the owner needs a new connection or key for a Make standard app, use
+If the owner explicitly asks for and confirms a new connection or key request for a Make standard app, use
 `integration_credential_request_create` (CLI `ohmyhost connection credential-request-create`) with the workspace grant, verified Make
 organization and team, and concrete module IDs or published Endpoint names for
 the app version. Ask for the Make zone and team only when you cannot identify

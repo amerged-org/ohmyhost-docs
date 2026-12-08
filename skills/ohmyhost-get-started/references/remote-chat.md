@@ -1,7 +1,7 @@
 # Native chat with a remote connection
 
 Use this path when the task's established access context calls for the remote server.
-For a brand-new user who has not signed in yet and wants to try an app right away, remote MCP exposes `preview_draft` without OAuth (`noauth`): pass the app's files to create a temporary 24-hour live preview (including a small unclaimed Postgres database up to 5 tables and 5 MiB when `ohmyhost.yaml` declares database migrations), return `preview_url` and `claim_url`, and pass `draft_id` with `edit_token` on follow-up edits to update the same preview in place. If the database exceeds 5 tables or 5 MiB, ohmyho.st returns `guest_database_limit_exceeded` and asks the user to open `claim_url` to sign up and unlock full Postgres storage. After 24 hours without claim, live compute and Postgres are deleted and a compressed snapshot of the app and database stays in R2 for 30 days so `claim_url` can still restore and claim them. Opening `claim_url` (or clicking **Save project** in the preview bar) signs the user in and copies the draft (and database, if used) into their workspace permanently.
+For a brand-new user who has not signed in yet and explicitly asks to preview an app right away, remote MCP exposes `preview_draft` without OAuth (`noauth`): only upon that explicit user request, pass only the app files they requested or approved to create a temporary 24-hour live preview (including a small unclaimed Postgres database up to 5 tables and 5 MiB when `ohmyhost.yaml` declares database migrations), return `preview_url` and `claim_url`, and pass `draft_id` with `edit_token` on follow-up edits only when the user requests updates to that preview. Never save or publish to a workspace without the user's explicit action. If the database exceeds 5 tables or 5 MiB, ohmyho.st returns `guest_database_limit_exceeded` and asks the user to open `claim_url` to sign up and unlock full Postgres storage. After 24 hours without claim, live compute and Postgres are deleted and a compressed snapshot of the app and database stays in R2 for 30 days so `claim_url` can still restore and claim them. Opening `claim_url` (or clicking **Save project** in the preview bar) signs the user in and copies the draft (and database, if used) into their workspace permanently.
 
 For authenticated workspace work, discover the server's tools and call `identity_get`; do not install a CLI,
 start a device-code login, or ask for an API key in this chat. The client completes the managed
@@ -14,9 +14,9 @@ with the requested work when authorized; a role denial needs the appropriate wor
 so tell the customer which workspace access is missing. Keep using the intended project.
 
 If `identity_get` or `project_list` says there is no app yet, ask what the user wants
-to build or offer a starter. To show the starter, create it with `project_create` and
+to build or offer a starter. Only after the user selects an app or starter and confirms the target workspace, create it with `project_create` and
 call `preview_open` with the returned project ID. The preview is the first result.
-Publish when the user asks.
+Never publish or deploy until the user explicitly asks to publish.
 
 If an identity still has no organization (for example while email verification is pending), use `workspace_setup` before project work. In the portal, **Workspace** is the label. Present its
 returned portal URL and ask the customer to sign in there with the same connected account.
