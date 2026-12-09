@@ -12,6 +12,8 @@ Anyone can read the [ohmyho.st platform source](https://github.com/amerged-org/o
 Read available MCP tool schemas or installed CLI help. Complete access with
 **ohmyhost-get-started**, preserving the user's selected account, workspace and project.
 
+Confirm the signed-in account, workspace, selected project, exact files or commit, and target environment with the user before uploading files, creating a project, switching sources, opening or rotating a live preview, applying database changes, deploying, promoting, rolling back, or deleting a project. Never publish, deploy, or delete a project until the user explicitly asks and confirms that target.
+
 ## Show the app to the user
 
 Follow the [preview workflow](references/preview.md) for every plan, before deploying.
@@ -355,4 +357,4 @@ operation/idempotency key. Read `source_get` after completion before planning th
 
 Rollback (`rollback_plan` / `rollback_execute` / remote `deployment_rollback`; CLI `ohmyhost rollback plan` / `ohmyhost rollback`), deletion (`delete_plan` / `delete_execute`; CLI `ohmyhost delete plan` / `ohmyhost delete`), data-mode changes (`project_data_plan` / `project_data_change`; CLI `ohmyhost project data plan` / `ohmyhost project data change`), Dev share links (`project_dev_share_link_get` / `project_dev_share_link_rotate` / `project_dev_share_link_revoke`; CLI `ohmyhost project dev-share link`), optional Prod default URL and Live Preview access protection (`project_prod_share_link_get` / `project_prod_access_mode_set` / `project_prod_access_create` / `project_preview_share_link_get` / `project_preview_access_mode_set` / `project_preview_access_create`; CLI `ohmyhost project prod-share link` / `ohmyhost project prod-access mode` / `ohmyhost project preview share-link` / `ohmyhost project preview access-mode`), shared notes (`project_notes_set`; CLI `ohmyhost project notes set`) and domain/mail changes retain their own reviewed plans and scopes. Use the existing deployment, database and domains Skills as appropriate; switching source alone authorizes none of them.
 
-Skill release 0.1.104. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.105. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
