@@ -31,17 +31,17 @@ OHMYHOST_PROJECT_ID=01M86PRYGH1168CQPQ2ZV519YZ
 
 # Optional overrides:
 # OHMYHOST_ENVIRONMENT=dev          # dev | prod (default: dev when present, else prod)
-# OHMYHOST_AI_JURISDICTION=any      # any | eu (default: any; active EU-locked deployments stay eu)
+# OHMYHOST_AI_JURISDICTION=eu       # any | eu (default: project region/lock, or fail-safe eu when /resolve is skipped)
 # OHMYHOST_ENVIRONMENT_ID=01...     # optional explicit environment ULID to skip initial /runtime/resolve
 ```
 
-| Variable                   | Required | Default                       | Purpose                                                                                                       |
-| -------------------------- | -------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `OHMYHOST_API_TOKEN`       | Yes      | —                             | Owner API token with `projects:write` or `runtime:use`.                                                       |
-| `OHMYHOST_PROJECT_ID`      | Yes      | —                             | Target project ULID from `ohmyhost project list --json`.                                                      |
-| `OHMYHOST_ENVIRONMENT`     | No       | `dev` if present, else `prod` | Selects `dev` (Paid with Dev environment) or `prod` (Free or Prod-only projects, or explicit Prod targeting). |
-| `OHMYHOST_AI_JURISDICTION` | No       | `any`                         | Selects `any` or `eu` for local AI calls. An active deployment locked to `eu` stays enforced as `eu`.         |
-| `OHMYHOST_ENVIRONMENT_ID`  | No       | Resolved automatically        | Optional environment ULID; skips the cached `GET .../runtime/resolve` lookup.                                 |
+| Variable                   | Required | Default                         | Purpose                                                                                                                                |
+| -------------------------- | -------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `OHMYHOST_API_TOKEN`       | Yes      | —                               | Owner API token with `projects:write` or `runtime:use`.                                                                                |
+| `OHMYHOST_PROJECT_ID`      | Yes      | —                               | Target project ULID from `ohmyhost project list --json`.                                                                               |
+| `OHMYHOST_ENVIRONMENT`     | No       | `dev` if present, else `prod`   | Selects `dev` (Paid with Dev environment) or `prod` (Free or Prod-only projects, or explicit Prod targeting).                          |
+| `OHMYHOST_AI_JURISDICTION` | No       | Project region/lock (else `eu`) | Selects `any` or `eu` for local AI calls. Active EU-locked deployments stay `eu`; skipping `/resolve` defaults to `eu`.                |
+| `OHMYHOST_ENVIRONMENT_ID`  | No       | Resolved automatically          | Optional environment ULID; skips the cached `GET .../runtime/resolve` lookup (disables capability-token scoping and regional default). |
 
 **Environment safety:** On Free workspaces or Prod-only projects, omitting `OHMYHOST_ENVIRONMENT` targets `prod`. When working against `prod` or a project using shared Dev/Prod data, local writes modify real live data.
 
@@ -52,7 +52,7 @@ Install `@amerged/ohmyhost-runtime` under the `@ohmyhost/customer-runtime` impor
 ```json
 {
   "dependencies": {
-    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.104"
+    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.107"
   }
 }
 ```
@@ -64,7 +64,7 @@ Both `@ohmyhost/customer-runtime` (the alias required for hosted builds) and `@a
 Call `resolveOhMyHostEnv(workerEnv)` in server code only (it throws `runtime_env_invalid` in a browser):
 
 - **Hosted (Cloudflare Workers Dev/Prod):** detects real hosted bindings on `workerEnv` and returns `workerEnv` untouched with zero network overhead.
-- **Local (`pnpm dev`, Vitest, Node scripts):** reads `.env.local` / `process.env` and returns an identical frozen `env` object (`OHMYHOST_PROJECT_ID`, `OHMYHOST_ENVIRONMENT_ID`, `OHMYHOST_DATABASE`, `OHMYHOST_STORAGE_GATEWAY_URL`, `OHMYHOST_STORAGE_KEY`, `OHMYHOST_MAIL_GATEWAY_URL`, `OHMYHOST_MAIL_KEY`, `OHMYHOST_AI_BASE_URL`, `OHMYHOST_AI_KEY`, `OHMYHOST_BROWSER_BASE_URL`, `OHMYHOST_BROWSER_GATEWAY_URL`, `OHMYHOST_BROWSER_KEY`, `OHMYHOST_JOBS_BASE_URL`, `OHMYHOST_JOBS_TOKEN`, `OHMYHOST_AUTH`) backed by the Owner-authenticated Cloud Runtime Bridge on `https://app.ohmyho.st`.
+- **Local (`pnpm dev`, Vitest, Node scripts):** reads `.env.local` / `process.env` and returns an identical frozen `env` object (`OHMYHOST_PROJECT_ID`, `OHMYHOST_ENVIRONMENT_ID`, `OHMYHOST_DATABASE`, `OHMYHOST_STORAGE_GATEWAY_URL`, `OHMYHOST_STORAGE_KEY`, `OHMYHOST_MAIL_GATEWAY_URL`, `OHMYHOST_MAIL_KEY`, `OHMYHOST_AI_BASE_URL`, `OHMYHOST_AI_KEY`, `OHMYHOST_BROWSER_BASE_URL`, `OHMYHOST_BROWSER_GATEWAY_URL`, `OHMYHOST_BROWSER_KEY`, `OHMYHOST_JOBS_BASE_URL`, `OHMYHOST_JOBS_TOKEN`, `OHMYHOST_AUTH`) backed by the Owner-authenticated Cloud Runtime Bridge on `https://app.ohmyho.st`. When `GET .../runtime/resolve` runs, each capability key (`OHMYHOST_STORAGE_KEY`, `OHMYHOST_MAIL_KEY`, `OHMYHOST_AI_KEY`, `OHMYHOST_BROWSER_KEY`, `OHMYHOST_JOBS_TOKEN`) receives a short-lived (1 hour, auto-refreshed at 45 minutes) capability-scoped bridge token (`omh_br1.*`) rather than your raw Owner API token, and `OHMYHOST_DATABASE` exposes `hashPassword`/`verifyPassword` (`CustomerPasswordBinding`) alongside SQL methods.
 
 ### Next.js App Router (OpenNext)
 
@@ -195,7 +195,7 @@ Sending mail requires Paid access, credits, and a verified sender domain on the 
 
 ### AI gateway (`OHMYHOST_AI_*`) and Browser PDF (`OHMYHOST_BROWSER_*`)
 
-- **AI gateway:** works immediately from local dev on Paid workspaces with credits — even before enabling `ai` in `ohmyhost.yaml` and deploying. Local AI defaults to `OHMYHOST_AI_JURISDICTION=any` unless overridden to `eu` or locked by an active `eu` deployment. Every non-WebSocket AI gateway response carries `x-request-id` (a valid caller-supplied id is echoed; realtime `101` upgrades are skipped), and `GET /v1/models` returns `x-ohmyhost-ai-jurisdiction` (`eu` or `any`).
+- **AI gateway:** works immediately from local dev on Paid workspaces with credits — even before enabling `ai` in `ohmyhost.yaml` and deploying. Local AI defaults to the project's region/lock (`eu` for EU projects or locked `eu` deployments, `any` for unlocked US projects, or fail-safe `eu` if `/runtime/resolve` is skipped) unless overridden with `OHMYHOST_AI_JURISDICTION=any|eu`. Every non-WebSocket AI gateway response carries `x-request-id` (a valid caller-supplied id is echoed; realtime `101` upgrades are skipped), and `GET /v1/models` returns `x-ohmyhost-ai-jurisdiction` (`eu` or `any`).
 - **Browser PDF:** requires Paid access, credits, and an active deployment whose `ohmyhost.yaml` enables `browser.enabled: true` (otherwise the bridge returns `403 gateway_not_enabled`).
 
 ```ts
