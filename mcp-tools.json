@@ -1492,7 +1492,7 @@
     },
     {
       "name": "billing_checkout_create",
-      "description": "Owner-only. Create or resume a hosted Checkout and return its payment URL. Paid is USD 10 per month. Each top-up pack costs USD 10 before tax. A purchase grants 100 credits per dollar through USD 100 and 125 per dollar above it. Monthly Paid credits expire at period end and top-up credits have no expiry. An existing active, overdue, unpaid or paused subscription cannot be replaced here. Top-ups require active Paid access. The same offer, pack count and idempotency key identify the original checkout. Available at zero credits.",
+      "description": "Owner-only. Create or resume a hosted Checkout and return its payment URL. Paid is USD 10 per month. Each top-up pack costs USD 10 before tax and is available on both Free and Paid workspaces. A purchase grants 100 credits per dollar through USD 100 and 125 per dollar above it. Monthly Paid credits expire at period end; top-up credits never expire and do not activate Paid features. An existing active, overdue, unpaid or paused subscription cannot be replaced here. The same offer, pack count and idempotency key identify the original checkout. Available at zero credits.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
