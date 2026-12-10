@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-migrate-supabase-postgres
 description: Migrate customer-selected Supabase capabilities in a TypeScript application to portable PostgreSQL and the ohmyho.st runtime. Use when real Supabase database, Auth, Storage, Functions or Realtime usage needs conversion; not merely because an SDK is installed.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Migrate a Supabase application
@@ -39,4 +42,4 @@ Check real login, data reads/writes, constraints and any required files, email o
 
 For an unsupported operation or suspected platform bug, use `feedback_submit` with a minimal redacted reproduction and the safe operation/error ID. Keep the unresolved capability visible; do not claim the migration complete until the requested application behavior works.
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-migrate-supabase-postgres` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-migrate-supabase-postgres/SKILL.md`.

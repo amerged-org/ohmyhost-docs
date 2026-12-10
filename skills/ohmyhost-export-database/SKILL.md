@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-export-database
 description: Request and download an on-demand password-encrypted SQL ZIP from ohmyho.st; its download link is requested separately. Use for a customer database backup or export; does not restore or overwrite another database.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Export a database
@@ -24,4 +27,4 @@ This workflow needs the separately selected local CLI/MCP password-input path. A
 
 The plaintext SQL limit is 256 MiB. The platform stores the encrypted export in Cloudflare R2. A customer-selected S3, R2 or Drive destination is not currently available. This on-demand SQL export is separate from the database size's included seven-day operational backups. Restoring is a separate requested action: choose the destination explicitly and do not overwrite the existing production database to test a backup.
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-export-database` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-export-database/SKILL.md`.

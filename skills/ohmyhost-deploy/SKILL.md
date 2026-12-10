@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-deploy
 description: Develop and version an application with ohmyho.st, open a private live preview, apply the app's database changes where the user chooses, and deploy or publish on request from a local checkout or a connected native chat. Reuse the saved project and source; an unbound local checkout is published as it is, without GitHub, and GitHub is the later step for deployment on every push. Switch an existing project only on request. Set private application secrets with a 24-hour link that needs no sign-in, from a native chat or from a local agent whose customer has no terminal. Use troubleshooting for a stuck deployment.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Develop and deploy an app
@@ -83,7 +86,7 @@ ohmyhost source publish --project PROJECT_ULID --mode initialize --expected-sour
 ohmyhost project status --project PROJECT_ULID --json
 ```
 
-- `project create` answers `accepted`; read its operation until it succeeds. By default the server derives the `check.omh.st` handle from `--name` (with a generated three-word fallback on unusable/exhausted names), or pass `--handle HANDLE` (MCP `handle`) to claim a specific free handle. Check or change it anytime with `ohmyhost project handle check` / `ohmyhost project handle set` (`project_handle_check` / `project_handle_set`); a replaced handle is held for 30 days against other organizations.
+- `project create` answers `accepted`; read its operation until it succeeds. `--name` is optional (if omitted, ohmyho.st generates a two-word name). By default the server derives the `check.omh.st` handle from `--name` (with a generated three-word fallback on unusable/exhausted names), or pass `--handle HANDLE` (MCP `handle`) to claim a specific free handle. Check or change it anytime with `ohmyhost project handle check` / `ohmyhost project handle set` (`project_handle_check` / `project_handle_set`); a replaced handle is held for 30 days against other organizations.
 - `--organization` may be omitted when exactly one workspace is visible. Set it when choosing among several workspaces.
 - `--idempotency-key` on project creation is optional. Keep a key for safe retries. A retry without one may create another project.
 - An existing `ohmyhost.yaml` is kept: only analyse it with `--dry-run`, and run the second `init` only when there is none.
@@ -182,7 +185,7 @@ This workflow needs the authenticated remote tools; it has no local filesystem o
 dependency. Verify the connected account and workspace using the get-started Skill before project actions.
 
 1. Reuse the chosen project via `project_list`/`project_get` and read `project_context_get`. For a new
-   app, use `project_create` with a name, `source_provider: "managed"` and the intended `template`.
+   app, use `project_create` with an optional name (if omitted, ohmyho.st generates a two-word name), `source_provider: "managed"` and the intended `template`.
    Omit `organization_id` when exactly one workspace is visible, or use the chosen workspace's ID.
    Keep an `idempotency_key` for safe retries. A retry without a key may create another project.
    Choose `vite-react` for a starter (it supplies a finished lockfile; add packages by editing `package.json` only.
@@ -357,4 +360,4 @@ operation/idempotency key. Read `source_get` after completion before planning th
 
 Rollback (`rollback_plan` / `rollback_execute` / remote `deployment_rollback`; CLI `ohmyhost rollback plan` / `ohmyhost rollback`), deletion (`delete_plan` / `delete_execute`; CLI `ohmyhost delete plan` / `ohmyhost delete`), data-mode changes (`project_data_plan` / `project_data_change`; CLI `ohmyhost project data plan` / `ohmyhost project data change`), Dev share links (`project_dev_share_link_get` / `project_dev_share_link_rotate` / `project_dev_share_link_revoke`; CLI `ohmyhost project dev-share link`), optional Prod default URL and Live Preview access protection (`project_prod_share_link_get` / `project_prod_access_mode_set` / `project_prod_access_create` / `project_preview_share_link_get` / `project_preview_access_mode_set` / `project_preview_access_create`; CLI `ohmyhost project prod-share link` / `ohmyhost project prod-access mode` / `ohmyhost project preview share-link` / `ohmyhost project preview access-mode`), shared notes (`project_notes_set`; CLI `ohmyhost project notes set`) and domain/mail changes retain their own reviewed plans and scopes. Use the existing deployment, database and domains Skills as appropriate; switching source alone authorizes none of them.
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-deploy` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-deploy/SKILL.md`.

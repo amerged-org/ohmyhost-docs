@@ -1,9 +1,24 @@
 # Client versions and what each introduced
 
-Use the CLI and the local MCP server of the same current release together; the oldest release that keeps a login in a container is 0.1.72. Native Auth management commands and tools require version 0.1.50 or newer. Older clients reject the credits and usage
-responses that 0.1.41 and 0.1.43 changed (credits is now only the balance) with
-`response_contract_invalid`, the native `psql` access transport needs 0.1.39 or newer, the
-database webhook, schedule and executions commands and tools need 0.1.42 or newer, the
-`database watch` commands and tools need 0.1.45 or newer, and the `database table` commands and tools need 0.1.46 or newer. The `ai` block in `ohmyhost.yaml` needs 0.1.47 or newer: `ai: {enabled: true, jurisdiction: eu}` (or `any`) declares LLM, image, speech, classifier and OCR use, and `jurisdiction` is required whenever `enabled` is true. A Vite app with `ai` uses `runtime.mode: edge` and a companion Worker, as the init refusal names. Models are served through [orq.ai](https://orq.ai). `ohmyhost whoami` and MCP `identity_get` return the current account's email and the
-credential's organizations with IDs and current names. Compare that email and workspace with the account the customer intended before
-changing resources. Service credentials have `email: null`.
+Use the CLI, local MCP server, and Skills of the same current release together (compare `ohmyhost --version` and Skill `metadata.version` with <https://ohmyho.st/client-release.json> `version` / `skill_version` or MCP `serverInfo.version`):
+
+- `0.1.39`+: Native `psql` access transport.
+- `0.1.41` / `0.1.43`+: Updated credits and usage response contracts (`credits` is balance only; older clients fail with `response_contract_invalid`).
+- `0.1.42`+: Database webhook, schedule, and execution commands/tools.
+- `0.1.45`+: Database `watch` commands and tools.
+- `0.1.46`+: Database `table` inspection commands and tools.
+- `0.1.47`+: `ai: {enabled: true, jurisdiction: eu|any}` in `ohmyhost.yaml` (served via [orq.ai](https://orq.ai); Vite apps with `ai` use `runtime.mode: edge` + companion Worker).
+- `0.1.50`+: Omh Native Auth management commands and tools.
+- `0.1.72`+: Oldest client that reliably preserves interactive logins inside containers.
+- `0.1.85`+: Private R2 storage and mail gateway bindings included by default on supported apps.
+- `0.1.87`+: Local cloud parity CLI (`ohmyhost dev --edge`, `ohmyhost dev cron trigger`, `ohmyhost dev webhook replay`) and live deployment log polling (`ohmyhost deployment logs --project ULID --deployment DEPLOYMENT_ULID --follow --json`).
+- `0.1.91`+: Token permission scoping (`--permissions runtime:use` for `@amerged/ohmyhost-runtime` / `resolveOhMyHostEnv`).
+- `0.1.95`+: Arbitrary SQL queries/DDL (`database sql`, `psql --mode admin`), independent in-place `database reset`, and full PostgreSQL migrations.
+- `0.1.101`+: Automatic friendly two-word project naming when `name` is omitted in `project create` / `project_create`, plus interactive MCP App views (`ui://ohmyho.st/*.html`).
+- `0.1.102`+: Optional access protection and share links on Prod `check.omh.st` default URLs and Live Previews.
+- `0.1.104`+: Automatic `jobs.ohmyho.st` / `jobs.dev.ohmyho.st` transfer egress admission for `container_job_*`.
+- `0.1.106`+: Free workspace one-time top-ups (1–100 packs), `/billing` Paid + Top-up checkout buttons with 1k-credit dropdown steps, `?plan=` / `?organization=` portal deep links, and MCP chat `billing_url` / `billing_plans` guidance.
+- `0.1.107`+: Cloud Runtime Bridge scoped per-capability tokens and local `hashPassword` / `verifyPassword` (`@amerged/ohmyhost-runtime`), Skill `metadata.version` + update-nudge footers, MCP `_meta.version` on `skill://ohmyhost/*`, `X-Ohmyhost-Release` header, and `skill_version` / `skills_index_url` on `/client-release.json`.
+- `0.1.108`+: Stage-2 public cohort publishing `@amerged/ohmyhost-*@0.1.108`, `metadata.version`-stamped Skills & plugins, synchronized Mintlify Docs (including Free one-time top-ups and `/billing` 1k-step packs), and updated PGCF/R2 pricing figures on `ohmyho.st`.
+
+`ohmyhost whoami` and MCP `identity_get` return the current account's email and the credential's organizations with IDs and current names. Compare that email and workspace with the account the customer intended before changing resources. Service credentials have `email: null`.
