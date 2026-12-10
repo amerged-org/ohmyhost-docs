@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-manage-database
 description: Read, update, or execute full PostgreSQL SQL independently on Dev and Prod (`database_query`, `database_write`, `database_sql`), reset Dev or Prod databases independently in place with configurable scope (`database_reset`), open time-bound `psql` sessions (`read`, `write`, or `admin`), change compute or Dev/Prod data assignments, and apply full PostgreSQL migrations (`YYYYMMDDHHMMSS_name.sql`) with `database_migrate` (it creates the database when none exists). Use for SQL operations, direct DDL/DML, independent Dev/Prod resets, database sizing, idle costs, shared data, applying saved migrations or schema promotion. Also sets up database webhooks, schedules and table-change notifications.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Manage project data, compute and migrations
@@ -65,7 +68,7 @@ An invalid file answers exit 2 `statement_file_invalid` (not retryable). Correct
 
 Check receipt `state` and `error`, not only HTTP status: a failed receipt can use HTTP 200. `succeeded` returns the command and `affected_rows`, not records; fetch records separately. `running` means use `operation_get` with the returned ID. A single write permits at most 1,000 directly affected rows and five seconds; triggers/cascades may affect additional rows.
 
-After a network uncertainty, retain the exact request and key. An existing same-key receipt observes the original attempt. On `database_write_outcome_unknown`, inspect the target data and retain the operation ID before deciding on another write; never automatically pick a new key or claim the transaction failed to commit. Do not save SQL parameters or rows in project context/feedback. Schema changes remain reviewed versioned source migrations; role/grant changes are unsupported. The coordinated backend-RLS capability adds a bounded authorization-DDL exception for policy lifecycle and ENABLE/FORCE on owned public/private ordinary tables; read [its runtime and rollout contract](../ohmyhost-build-portable-app/references/row-level-security.md) before adoption. Public SQL tools retain context-free restricted roles and do not bypass application policies.
+After a network uncertainty, retain the exact request and key. An existing same-key receipt observes the original attempt. On `database_write_outcome_unknown`, inspect the target data and retain the operation ID before deciding on another write; never automatically pick a new key or claim the transaction failed to commit. Do not save SQL parameters or rows in project context/feedback. Schema changes remain reviewed versioned source migrations; role/grant changes are unsupported. The coordinated backend-RLS capability adds a bounded authorization-DDL exception for policy lifecycle and ENABLE/FORCE on owned public/private ordinary tables; read [its runtime and rollout contract](../ohmyhost-build-portable-app/references/row-level-security.md) before adoption. Public SQL tools retain context-free restricted roles (`database_sql` accepts `--mode read` or privilege-based read queries) and do not bypass application policies.
 
 [Database API examples](https://docs.ohmyho.st/database) explain CLI, MCP and REST usage.
 
@@ -271,4 +274,4 @@ Review destructive migrations (`DROP`, `TRUNCATE`, `ALTER ... DROP COLUMN`, non-
 
 Use `promotion_plan` to review the artifact and, for isolated Prod, the migration signatures, trigger targets and any source admission refusals. Then use the connected execution tool within the requested scope: local `promotion_execute` or remote `deployment_promote`. Follow its exact reviewed plan/confirmation schema. Verify the new application behavior and preservation of existing Prod records. Use `database_query` for explicitly selected Dev or Prod verification and `database_write` only for an authorized data change; both retain application RLS. Record the selected profile and data decision in project notes with the current version; use live compute for current status.
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-manage-database` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-manage-database/SKILL.md`.

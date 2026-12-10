@@ -160,7 +160,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost mail workspace dns-authorize` — ohmyhost mail workspace dns-authorize --organization ULID --mail-domain ULID --expected-revision N --zone DOMAIN --idempotency-key KEY --json
 - `ohmyhost mail workspace dns-revoke` — ohmyhost mail workspace dns-revoke --organization ULID --mail-domain ULID --expected-revision N --idempotency-key KEY --yes --json
 - `ohmyhost mail workspace dns-status` — ohmyhost mail workspace dns-status --organization ULID --mail-domain ULID --json
-- `ohmyhost mail binding get` — ohmyhost mail binding get --project ULID --environment PROD_ULID --json
+- `ohmyhost mail binding get` — ohmyhost mail binding get --project ULID --environment ENVIRONMENT_ULID --json
 - `ohmyhost mail binding set` — ohmyhost mail binding set --project ULID --environment PROD_ULID --mail-domain ULID --sending true --sender-addresses contact@mail.example.com,contracts@mail.example.com --default-from contracts@mail.example.com [--reply-to owner@example.com] --expected-revision N --idempotency-key KEY --json
 - `ohmyhost mail binding detach` — ohmyhost mail binding detach --project ULID --environment PROD_ULID --expected-revision N --idempotency-key KEY --yes --json
 - `ohmyhost mail identity get` — ohmyhost mail identity get --project ULID --json

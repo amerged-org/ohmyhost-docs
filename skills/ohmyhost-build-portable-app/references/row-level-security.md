@@ -22,7 +22,7 @@ ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notes FORCE ROW LEVEL SECURITY;
 ```
 
-Native v1 policy changes cover CREATE POLICY, ALTER POLICY conditions, DROP POLICY with RESTRICT/default and single ENABLE/FORCE statements. Targets are explicitly qualified, migrator-owned ordinary tables in `public` or `private`, with `TO PUBLIC` or omitted role. The complete migration run must leave every touched table both enabled and forced. No policy means default-deny. Append a new migration for policy changes; do not edit an applied file. Ordinary destructive schema/data operations, role/grant changes, DISABLE/NO FORCE, CASCADE and policy renames remain unsupported.
+Native v1 policy changes cover `CREATE POLICY`, `ALTER POLICY` conditions, `DROP POLICY` with `RESTRICT`/default and single `ENABLE`/`FORCE` statements. Targets are explicitly qualified, migrator-owned ordinary tables in `public` or `private`, with `TO PUBLIC` or omitted role. The complete migration run must leave every touched table both enabled and forced. No policy means default-deny. Append a new migration for policy changes; do not edit an applied file. Ordinary destructive schema/data operations, role/grant changes, `DISABLE`/`NO FORCE`, `CASCADE` and policy renames remain unsupported.
 
 Existing SQL table grants still determine which commands a login may execute. Policies further restrict the rows; they do not create privileges. A missing grant or WITH CHECK violation produces SQLSTATE `42501`; a USING denial can simply return zero rows. Verify that a denied write left its intended target unchanged. Multiple permissive policies combine with OR; restrictive policies add AND requirements and need an applicable permissive policy.
 

@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-get-started
 description: Connect to ohmyho.st, find the right workspace and show a first preview. Use it first from a desktop, a cloud session or a container with a shell (one link, one code, one question, no token, no GitHub), from a chat that has the ohmyho.st remote tools, or from CI with a token. It checks that the account and workspace are the customer's, routes to the right Skill, and holds account selection, support, private automation credentials, the Owner's review of connected MCP clients and the routing of LLM, image, speech, classifier or OCR requests to the app Skill; use ohmyhost-deploy once access is ready.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Start with ohmyho.st
@@ -42,7 +45,7 @@ A `next_action` next to an organization is advice, not a state: it can name publ
 
 ## Install
 
-Skip this when `ohmyhost --version` shows the published release or newer. On a machine without a terminal user (a cloud session, a container, CI), install both clients with Node 22 or newer:
+Skip this when `ohmyhost --version` shows the published release or newer; otherwise update to keep CLI, API, and Skills in sync (`metadata.version` matches `https://ohmyho.st/client-release.json`). On a machine without a terminal user (a cloud session, a container, CI), install or update both clients with Node 22 or newer:
 
 ```sh
 npm install --global @amerged/ohmyhost-cli @amerged/ohmyhost-mcp
@@ -121,7 +124,7 @@ Which Skill to read next (or scan [the complete feature index](references/featur
 
 ## Without a shell, and without a person
 
-- **A chat with the remote tools.** Only when a signed-out user explicitly asks to preview an app right away, use `preview_draft` solely for the app files they requested or approved to show a temporary 24-hour live preview (including a small unclaimed Postgres database up to 5 tables and 5 MiB when `ohmyhost.yaml` declares database migrations; exceeding that returns `guest_database_limit_exceeded` with `claim_url` to sign up and unlock full storage) with a `Save project` link (`/claim/{token}`, archived to R2 after 24 hours and claimable for 30 days); pass `draft_id` and `edit_token` on follow-up edits only when the user asks to update that preview. If the user has no workspace, ohmyho.st creates **My workspace** right after their first verified sign-in. Follow [remote chat](references/remote-chat.md) for `identity_get`, workspace setup, `api_reference` and private setup links. Then save and [show the preview](../ohmyhost-deploy/references/preview.md) after user confirmation.
+- **A chat with the remote tools.** Only when a signed-out user asks to preview an app right away, use `preview_draft` solely for the app files they requested or approved to show a temporary 24-hour live preview (unclaimed drafts run with `runtime.egress.allow: []` and include a small Postgres database up to 5 tables and 5 MiB when `ohmyhost.yaml` declares database migrations; exceeding that returns `guest_database_limit_exceeded` with `claim_url` to sign up and unlock full storage) with a `Save project` link (`/claim/{token}`, archived to R2 after 24 hours and claimable for 30 days); pass `draft_id` and `edit_token` on follow-up edits only when the user asks to update that preview. If the user has no workspace, ohmyho.st creates **My workspace** right after their first verified sign-in. Follow [remote chat](references/remote-chat.md) for `https://app.ohmyho.st/mcp`, `identity_get`, workspace setup, `api_reference`, and private setup links. Then save and [show the preview](../ohmyhost-deploy/references/preview.md).
 - **CI or scheduled automation.** `OHMYHOST_TOKEN` is the credential: verify its identity with `ohmyhost whoami --json` against the task. If it fails, ask the customer to update the private credential source, never to paste a value into chat, and never send them to a sign-in link: `ohmyhost login` refuses to run while the variable is set. [Automation tokens](references/automation-tokens.md) has the whole route, including Native Auth permissions.
 
 After sign-in, confirm the selected app, workspace and requested action with the customer before uploading files, creating a preview or deploying; otherwise ask what they would like to host. Wait for necessary browser input before dependent work. You can inspect the local app while the customer signs in. Verify access when they finish.
@@ -131,4 +134,4 @@ After sign-in, confirm the selected app, workspace and requested action with the
 - [What ohmyho.st is](references/overview.md), [feature index](references/features.md), [Make connections](references/make-connections.md), [domain preparation](references/domain-preparation.md), [Next.js preparation](references/nextjs-preparation.md), [connected MCP clients](references/connected-clients.md).
 - Support runs through this agent. When the customer explicitly asks to get help, report a bug or request a feature, review and confirm the redacted summary with them first, then submit it with `feedback_submit` (CLI `ohmyhost feedback submit`), keep the receipt for follow-up and read replies later with `feedback_status` or `ohmyhost feedback status FEEDBACK_ULID --json`; the **ohmyhost-troubleshoot-deployment** Skill describes a good report. Point the customer to <https://ohmyho.st/contact> only when they cannot sign in, a billing issue names `contact_support`, or they ask about privacy or the DPA. The customer page is <https://docs.ohmyho.st/support>.
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-get-started` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-get-started/SKILL.md`.

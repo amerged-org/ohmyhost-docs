@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-usage-and-budgets
 description: Explain ohmyho.st measured usage, remaining credits and project spending limits, and buy credits or Paid when the owner asks. Use for cost reports, low-credit questions, an app paused with HTTP 402, budget changes, top-ups, Paid, auto-recharge, invoices, referral links or powered-by flag credits.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Explain usage and spending
@@ -39,7 +42,7 @@ Database schedules and webhook deliveries have no meter and no price of their ow
 
 Only start `billing_checkout_create` for the purchase the owner requested. `paid` starts a USD 10/month subscription granting 1,000 credits per paid period. `topup` (available on both Free and Paid workspaces) buys 1–100 USD 10 packs, never expires, and does not extend or activate Paid. In one checkout, dollars up to USD 100 buy 100 credits each, and dollars above buy 125 each: 25% more credits for that portion. Ten packs give 10,000 credits and twenty give 22,500. Prices exclude tax. Complete the returned checkout, then verify `billing_checkout_get` and the wallet. A browser return is not payment confirmation.
 
-In chat, `organization_account_get`, `organization_credits_get`, and credit or Paid-plan errors return `billing_url` and `billing_plans` (`paid`, `topup`, with query parameters such as `/billing?plan=paid` or `/billing?plan=topup&packs=1`) so the owner can open Billing directly for that workspace and jump straight to Stripe Checkout.
+In chat, `organization_account_get`, `organization_credits_get`, `preview_open` / `preview_get` `admission_credits` errors, and credit or Paid-plan errors return `billing_url` and `billing_plans` (`paid`, `topup`, including query parameters such as `/billing?plan=paid&organization=<ULID>` or `/billing?plan=topup&packs=1&organization=<ULID>`). On `/billing`, owners see two checkout buttons (**Subscribe to Paid** or **Manage in Stripe**, and **Buy top-up credits** with a `1..100` pack dropdown selecting 1,000–10,000 credits in 1,000-credit steps or any $10 pack up to 100 packs / 122,500 credits), switch workspaces automatically if prompted for another `organization`, and jump straight into Stripe Checkout on submit (without creating a Stripe session merely by loading `/billing`).
 
 Read `required_action` on the original checkout. For `complete_checkout`, give the checkout URL
 to the human. For `open_billing_portal`, use `billing_portal_create` and give the human the new
@@ -72,4 +75,4 @@ After correction, inspect that same checkout/recharge policy and the actual cred
 
 Browser PDF calls use the same credits and Stop admission policy. The published variable provider browser cost is charged with exactly 100% markup (factor 2), without an additional general margin. At USD 0.09 per browser-hour this is 18 credits/hour, prorated from the provider's measured duration, including fractional milliseconds. Price is pinned when the call is admitted. Missing duration is charged zero; a client timeout is not proof that provider work stopped, and already admitted measured work can settle later. Read current credit usage; never estimate a missing measurement or promise a fixed request charge. [Runtime workflow](../ohmyhost-build-portable-app/references/browser-pdf.md).
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-usage-and-budgets` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-usage-and-budgets/SKILL.md`.

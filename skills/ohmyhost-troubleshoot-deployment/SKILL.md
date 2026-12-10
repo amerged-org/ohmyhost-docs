@@ -1,6 +1,9 @@
 ---
 name: ohmyhost-troubleshoot-deployment
 description: Use when a preview does not start, an app does not open, publishing is stuck, a scheduled job did not run, or mail or files fail. Diagnose the original work, resume it when possible, report a problem or feature request, and check support replies.
+metadata:
+  author: amerged
+  version: "0.1.108"
 ---
 
 # Diagnose a deployment
@@ -60,7 +63,7 @@ that is starting from one that needs a fix. If the result includes a failure, fo
 | `source_refused`                                                                                             | Fix the named file and rule, save, then `preview_open`. `deployment_plan` on the saved commit prints the full sentence.                                                                                                                                                                                                                                                                                                               |
 | `source_configuration_missing`                                                                               | Add `ohmyhost.yaml` at the repository root, save, then `preview_open`.                                                                                                                                                                                                                                                                                                                                                                |
 | `source_unavailable`                                                                                         | Wait 10 seconds and call `preview_open` again; after three failures tell the user the platform could not read the saved source.                                                                                                                                                                                                                                                                                                       |
-| `admission_credits`                                                                                          | Tell the user the workspace needs credits (`organization_credits_get`), then `preview_open`.                                                                                                                                                                                                                                                                                                                                          |
+| `admission_credits`                                                                                          | Tell the user the workspace needs credits (`organization_credits_get`), surface `billing_url` and `billing_plans` (one-time top-ups work on Free and Paid), then `preview_open`.                                                                                                                                                                                                                                                      |
 | `admission_scope`                                                                                            | Use the environment the workspace allows: Dev for Paid with a Dev site, otherwise Prod.                                                                                                                                                                                                                                                                                                                                               |
 | `startup_install_failed`                                                                                     | Follow the returned `next_step`. For `lockfile_outdated`, update the non-pnpm lockfile locally and commit it. For `lockfile_update_refused`, run pnpm locally and commit the lockfile or revert the dependency change. For `lockfile_update_failed`, check the added names and versions in `package.json` and read the Dev deployment logs. For `timeout`, retry `preview_open` once and check the Dev deployment logs if it repeats. |
 | `startup_server_not_ready`, `startup_server_exited`, `startup_failed`                                        | Call `preview_open` once more; if it repeats, `deployment_logs` of a Dev deployment or a new `deployment_plan` shows the build error.                                                                                                                                                                                                                                                                                                 |
@@ -72,16 +75,9 @@ A completed reconciliation receipt is not the application result. Verify the ori
 
 These gateway answers identify a platform check or runtime failure:
 
-- `404` with access guidance and `x-ohmyhost-gateway: shared-v1`: protected Dev without a
-  share-link session, or an address no project answers on, such as the old address after a
-  rename. Both receive the same generic answer. Read project status and use the owner's current
-  Dev share link. An ordinary application `stage` or `ticket` query parameter is allowed.
-- Redirect to <https://ohmyho.st/> on protected Dev: the share link was rotated or revoked.
-  Open the current `share_url` from `project_dev_share_link_get`.
-- `402 Project execution paused`: a Stop budget was reached, credits stayed exhausted past the
-  seven-day grace, or a custom domain lacks both Paid access and the project's powered-by flag.
-  Use the usage-and-budgets Skill; the answer names the cause and remedy. Credit or budget
-  recovery takes about five minutes; a domain-access pause leaves `check.omh.st` serving.
+- `404` with access guidance and `x-ohmyhost-gateway: shared-v1`: protected Dev, protected Prod, or protected Live Preview without an active share-link session, or an address no project answers on (such as an old address after a rename). Read project status (`project_get` / `project_env_overview`) and use the matching active share link (`project_dev_share_link_get`, `project_prod_share_link_get`, or `project_preview_share_link_get`). An ordinary application `stage` or `ticket` query parameter is allowed.
+- Redirect to <https://ohmyho.st/> on a protected environment: the share link was rotated or revoked. Open the current `share_url` from `project_dev_share_link_get`, `project_prod_share_link_get`, or `project_preview_share_link_get`.
+- `402 Project execution paused`: a Stop budget was reached, credits stayed exhausted past the seven-day grace (Free workspaces can buy one-time top-ups directly, or upgrade to Paid), or a custom domain lacks both Paid access and the project's powered-by flag. Use the usage-and-budgets Skill and share `billing_url` and `billing_plans`; credit or budget recovery takes about five minutes, while a domain-access pause leaves `check.omh.st` serving.
 - `403 Forbidden` on a request other than `GET` or `HEAD`: its cross-origin caller is not permitted by the
   app's `runtime.browser.cors.origins`, its cross-origin cookies lack
   `runtime.browser.cors.credentials: true`, or it carries cookies without `Origin`. Use a
@@ -129,4 +125,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.107. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.108. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-troubleshoot-deployment` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-troubleshoot-deployment/SKILL.md`.

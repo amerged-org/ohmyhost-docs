@@ -3,7 +3,7 @@ title: "Purchases, invoices and auto-recharge"
 description: "See the real plan and credit buckets, then manage explicitly authorized payments."
 ---
 
-[Billing](https://app.ohmyho.st/billing) shows effective Free/Paid access, the monthly credit with its expiry and the one-time credit. Monthly credits (200 on Free, 1,000 on Paid) expire at the end of their period and are spent first. Only Paid workspaces can buy top-ups or enable auto-recharge. One-time credits (top-ups, recharges, and signup, referral and bonus credits) never expire: they stay usable after a return to Free, although a Free workspace cannot buy more.
+[Billing](https://app.ohmyho.st/billing) shows effective Free/Paid access, the monthly credit with its expiry and the one-time credit. Monthly credits (200 on Free, 1,000 on Paid) expire at the end of their period and are spent first. Both Free and Paid workspaces can buy one-time credit top-ups (without activating Paid-only features such as auto-recharge, Dev environments, or custom domains), while only Paid workspaces can enable auto-recharge. One-time credits (top-ups, recharges, and signup, referral and bonus credits) never expire and stay usable on Free, including after a downgrade from Paid.
 
 A cancelled Stripe subscription ends Paid at its paid period end. An unpaid renewal keeps Paid features for up to fourteen days after period end. Payment within that window continues coverage; otherwise Paid ends when the window ends and the workspace returns to Free with its one-time credit intact. `paid_until` in `ohmyhost credits account` is the end of the paid coverage and includes those fourteen days; read the effective plan/source too.
 
@@ -15,7 +15,7 @@ A new workspace starts Free. A **Granted** badge means Paid features were grante
 ohmyhost billing checkout --organization "$ORGANIZATION_ID" --offer paid --idempotency-key "$CHECKOUT_REQUEST_KEY" --json
 ```
 
-Use `--offer topup --packs N` to buy one to 100 USD 10 packs in one checkout. Each dollar up to USD 100 grants 100 credits; the portion above grants 125 credits per dollar, 25% more ([Credit prices](/pricing)). Open the returned Checkout URL, review the total and complete payment yourself. The command does not pay automatically. Every successful purchase has an invoice; applicable tax is calculated by Stripe Tax.
+Use `--offer topup --packs N` (from the UI dropdown in 1,000-credit steps for 1–10 packs and larger quantities up to 100 packs, or directly via [Billing](https://app.ohmyho.st/billing) using `/billing?organization=<ULID>` and optional `plan=paid` / `plan=topup`) to buy one to 100 USD 10 packs in one checkout. Remote MCP responses also return `billing_url` and `billing_plans` directly in chat so you can open Stripe Checkout or Billing for the selected workspace. Each dollar up to USD 100 grants 100 credits; the portion above grants 125 credits per dollar, 25% more ([Credit prices](/pricing)). Open the returned Checkout URL, review the total and complete payment yourself. The command does not pay automatically. Every successful purchase has an invoice; applicable tax is calculated by Stripe Tax.
 
 Follow the returned checkout ID with `billing status`. A top-up adds credits that never expire and does not extend a subscription. A purchase is complete only when status shows `payment_confirmed: true`; a Checkout URL or browser return page is not a payment. Then read `ohmyhost credits account --organization "$ORGANIZATION_ID" --json` for the current balance and plan.
 

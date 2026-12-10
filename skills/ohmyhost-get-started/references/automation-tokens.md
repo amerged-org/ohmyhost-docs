@@ -46,6 +46,8 @@ organization: a command that names another (`--profile-name`, `--organization`, 
 linked for another organization) is refused with `environment_token_context_mismatch` before
 anything is sent.
 
-## Native Auth permissions
+## Scoped permissions (`--permissions`) & Native Auth
+
+Pass `--permissions` when creating a token in CLI/MCP to restrict its capabilities — for example `--permissions runtime:use` for local Cloud Runtime Bridge development (`resolveOhMyHostEnv`, `ohmyhost dev --edge`). Deletion of project secrets additionally requires `secrets:delete` on restricted tokens. `api-keys:manage` cannot be delegated to an API token (only interactive logins can manage user API keys).
 
 Native Auth management requires the separate `auth:read` or `auth:manage` permission in addition to current Owner authority. Existing tokens retain their recorded permissions; a token limited to environment secrets does not gain Native Auth access. For a project approved by the existing Native launch allowlist, a current Owner may explicitly authorize creation of a new Native-capable token with the needed permissions. Never revoke or replace an existing token without the customer's scoped authorization.

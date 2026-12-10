@@ -17,6 +17,6 @@ In the [public platform source](https://github.com/amerged-org/ohmyhost), check:
 | A reviewed error and what to do next | [Problem catalog](https://github.com/amerged-org/ohmyhost/blob/main/packages/contracts/src/problem-policy.ts)                |
 
 When the plan names a field or file, read that rule before editing. For managed
-source, list the saved files with `source_files` and read the relevant files one
-at a time with `source_file` at the same version. Keep exact technical details
+source, list the saved files with `source_files` and read the relevant entries
+from its returned file list. Keep exact technical details
 in the implementation. For customer replies, use the [customer voice](../../ohmyhost-get-started/references/customer-voice.md).

@@ -27,6 +27,15 @@ Use another name from the catalogue for a specific task. The CLI packages and Sk
 
 <SkillCatalog />
 
+## Keeping Skills and clients current
+
+Every published `SKILL.md` declares its release version in frontmatter (`metadata.version`) and ends with an update check. Compare that version against [the live release descriptor](https://ohmyho.st/client-release.json) (`version`, `skill_version`, `skills_index_url`) or the connected MCP server's `serverInfo.version` (and `skill://ohmyhost/*` resource `_meta.version`). If your installed Skills or CLI/MCP packages are older, update them before running outdated instructions:
+
+```sh
+npx skills add amerged-org/ohmyhost-docs -s ohmyhost-get-started
+npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest
+```
+
 Skills preserve the customer's selected application, auth provider and Dev/Prod decision. They call the public CLI/MCP contract, inspect actual status and report missing behavior through feedback. Installation alone does not authenticate the agent.
 
 [Machine-readable catalogue](https://ohmyho.st/.well-known/agent-skills/index.json) · [Connect MCP](/agents/mcp).

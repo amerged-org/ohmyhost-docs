@@ -126,9 +126,9 @@ fields follow orq's API. JSON request bytes are forwarded unchanged after checki
 duplicate top-level JSON keys are refused as `invalid_request`. Multipart forms are
 rebuilt with a fresh boundary.
 
-A request body must arrive within 30 seconds. The upstream response headers have a
+A request body must arrive within 30 seconds, with a 10-second idle limit (if no byte arrives for 10 seconds, the request returns 400). The upstream response headers have a
 120-second deadline; response streams end after 60 seconds without a chunk or ten
-minutes overall. Address and project rate limits also apply. A workspace may have
+minutes overall. Address and project rate limits also apply (3,000 requests/min per IP and 600 requests/min per verified project). A workspace may have
 at most eight unresolved AI calls; a ninth answers `429 ai_rate_limited` with
 `Retry-After: 5`. Other rate limits carry their own `Retry-After`.
 
@@ -151,7 +151,7 @@ audio output and closure through the hosted application.
 
 ## Credit and failures
 
-Calls need sufficient available credit for a temporary hold before forwarding.
+Calls need sufficient available credit for a temporary hold before forwarding (minimum hold floor USD 0.50 on multipart/realtime and on chat/responses JSON, or requested output tokens × USD 0.0001 above that).
 They settle against the cost orq records using the active `ai.cost` rate card and
 count toward the project's Stop budget. Recorded zero is charged zero. A call whose
 cost cannot be read after bounded retries uses a **USD 0.01 cost fallback only for
@@ -168,8 +168,8 @@ Gateway failures use `{ "error": { "message", "type", "code" } }`. Branch on
 | Code                                | HTTP                             | Action                                                                               |
 | ----------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
 | `invalid_api_key`                   | 401                              | Redeploy the enabled capability; report a persistent failure with `feedback_submit`. |
-| `paid_plan_required`                | 402                              | Start a Paid workspace.                                                              |
-| `insufficient_organization_credits` | 402                              | Add enough credit for the call's hold.                                               |
+| `paid_plan_required`                | 402                              | Share `billing_url` / `billing_plans.paid` (AI gateway requires a Paid workspace).   |
+| `insufficient_organization_credits` | 402                              | Share `billing_url` / `billing_plans.topup` (`$10`+ packs) for enough credit hold.   |
 | `model_outside_jurisdiction`        | 403                              | Choose an allowed model from `/models`.                                              |
 | `model_not_found`                   | 404                              | Check the model id and its route.                                                    |
 | `not_found`                         | 404                              | Use a route from the table.                                                          |
