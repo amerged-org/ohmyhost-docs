@@ -4361,7 +4361,7 @@
     },
     {
       "name": "preview_get",
-      "description": "Read the private live preview for the specified project and environment. Returns its private link, state, saved and applied versions, expiry, failure details, database readiness and ready_to_show. Links last at most 24 hours. Database readiness is reported independently of ready_to_show. Preview does not persist application data.",
+      "description": "Read the private live preview for the specified project and environment, returning HTTP 409 preview_not_open if no preview is open yet. When open, returns its private link, state, saved and applied versions, expiry, failure details, database readiness and ready_to_show. Links last at most 24 hours. Database readiness is reported independently of ready_to_show. Preview does not persist application data.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",

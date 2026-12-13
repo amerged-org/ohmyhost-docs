@@ -279,7 +279,7 @@ reference describes server support; a host may still be checking a new or change
 - `project_get` — Get one project
 - `project_status` — Get the project's source, existing environment IDs, deployment URLs, custom production domains, Dev access mode, latest operation and cleanup status.
 - `project_development_add` — Add Dev to an existing Paid project.
-- `preview_get` — Read the private live preview for the specified project and environment.
+- `preview_get` — Read the private live preview for the specified project and environment, returning HTTP 409 preview_not_open if no preview is open yet.
 - `preview_open` — Open a private live preview on Free or Paid.
 - `preview_stop` — Stop the preview and remove backups while preserving its URL until its 24-hour deadline.
 - `preview_rotate` — Rotate the preview URL and close old connections; the preview keeps its 24-hour deadline.
@@ -565,7 +565,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `d4f49cf937a637088d372667838857019a713767da93092cbf25e2af685b4703`.
+Master Tool Contract SHA-256: `f6c3d5abc870e7a37df1214be01047ef41dea918d70a5130b5091cd1cdfdb280`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

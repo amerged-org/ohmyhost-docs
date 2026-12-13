@@ -731,7 +731,7 @@
           "adapter": "existing"
         },
         "summary": "Read the preview for a project environment",
-        "description": "Requires project write permission to retrieve the private capability URL. Free projects have Prod; Paid projects can also have Dev.",
+        "description": "Requires project write permission to retrieve the private capability URL. Free projects have Prod; Paid projects can also have Dev. Returns 409 preview_not_open when no preview is open in the selected environment.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ProjectId"
@@ -755,6 +755,9 @@
           },
           "404": {
             "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
           },
           "429": {
             "$ref": "#/components/responses/Problem"
@@ -24996,6 +24999,7 @@
               "project_operation_in_progress",
               "native_user_conflict",
               "preview_not_open",
+              "managed_source_pending",
               "project_domains_conflict"
             ]
           },

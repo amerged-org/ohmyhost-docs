@@ -3,7 +3,7 @@ name: ohmyhost-domains-and-mail
 description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
 metadata:
   author: amerged
-  version: "0.1.109"
+  version: "0.1.110"
 ---
 
 # Connect domains and email
@@ -137,4 +137,4 @@ A cancelled subscription loses Paid at its period end; an unpaid renewal retains
 
 Record the hostname, pending action, last observation and next check in project notes using the current version. Keep reading the original deployment operation while mail verification waits; do not start another build. Report a suspected product failure using the troubleshooting Skill.
 
-Skill release 0.1.109. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-domains-and-mail` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-domains-and-mail/SKILL.md`.
+Skill release 0.1.110. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-domains-and-mail` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-domains-and-mail/SKILL.md`.

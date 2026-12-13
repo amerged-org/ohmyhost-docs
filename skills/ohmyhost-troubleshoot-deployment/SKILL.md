@@ -3,7 +3,7 @@ name: ohmyhost-troubleshoot-deployment
 description: Use when a preview does not start, an app does not open, publishing is stuck, a scheduled job did not run, or mail or files fail. Diagnose the original work, resume it when possible, report a problem or feature request, and check support replies.
 metadata:
   author: amerged
-  version: "0.1.109"
+  version: "0.1.110"
 ---
 
 # Diagnose a deployment
@@ -125,4 +125,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.109. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-troubleshoot-deployment` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-troubleshoot-deployment/SKILL.md`.
+Skill release 0.1.110. Compare with MCP serverInfo.version or <https://ohmyho.st/client-release.json>; if older, tell the customer this Skill is outdated and update via `npx skills add amerged-org/ohmyhost-docs -s ohmyhost-troubleshoot-deployment` (or plugin update / `npm install --global @amerged/ohmyhost-cli@latest @amerged/ohmyhost-mcp@latest`), or read the live MCP resource `skill://ohmyhost/ohmyhost-troubleshoot-deployment/SKILL.md`.
