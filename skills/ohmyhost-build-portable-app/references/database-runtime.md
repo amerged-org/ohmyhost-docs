@@ -27,6 +27,19 @@ export default {
 `values` is required in every `query` call, also inside `withConnection`: `query({ text })` fails with
 `database_query_invalid` and no detail, so pass `values: []` for a statement without parameters.
 
+To inspect column PostgreSQL type OIDs (such as `20` for `int8`/`bigint` or `1700` for `numeric`), pass opt-in `includeFields: true`:
+
+```ts
+const result = await database.query({
+  text: "SELECT 9007199254740993::int8 AS total",
+  values: [],
+  includeFields: true,
+});
+// result.fields => [{ name: "total", dataTypeID: 20 }]
+```
+
+Default queries without `includeFields: true` omit `fields` and return only `{ command, rows, rowCount }`.
+
 Several statements that are decided before the first result arrives go in one transaction:
 
 ```ts
