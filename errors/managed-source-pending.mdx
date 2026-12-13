@@ -1,0 +1,12 @@
+---
+title: "Managed source pending"
+description: "What the `managed_source_pending` error means and what to do next."
+---
+
+The API, CLI and MCP return `managed_source_pending` with HTTP 409. Repeating the same request, with the same idempotency key, after a wait can succeed.
+
+## What to do
+
+This project's managed source is still initializing. Check status with 'ohmyhost source status --project ULID --json' until status is ready, or run 'ohmyhost source initialize --project ULID --template empty|vite-react --expected-source-generation N --idempotency-key KEY --json' if no source initialization is running.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.
