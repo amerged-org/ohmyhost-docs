@@ -27,9 +27,12 @@ These commands need the interactive login and refuse a token: `login`, `logout`,
 Run inside the repository:
 
 ```sh
+ohmyhost doctor --json
 ohmyhost init --dry-run --json
 ohmyhost project list --json
 ```
+
+`ohmyhost doctor --json` (CLI `0.1.112`+; optional `--project ULID` and `--environment dev|prod|ULID`) runs strictly read-only diagnostics across release version parity, stored credentials, resolved identity, local `.ohmyhost` project link integrity, and live project context without printing secrets or modifying state.
 
 Resolve actual hosted blockers. Without a root `ohmyhost.yaml`, run `ohmyhost init --json` once blockers are resolved; `--root DIR` selects a nested app and `--region eu` prepares EU storage. Save the file in your managed version, or commit and push it for a GitHub source. Init never overwrites an existing configuration. Reuse an existing project, or create one after choosing isolated or shared data, protected or public Dev access, and setting `HOSTING_REGION` to the chosen `us` or `eu`:
 
