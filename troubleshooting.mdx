@@ -7,9 +7,10 @@ import ErrorCodes from "/snippets/error-codes.mdx";
 
 Trace a stalled deployment in the [public platform source](https://github.com/amerged-org/ohmyhost). For database infrastructure, use the [public PostgreSQL repository](https://github.com/amerged-org/cloudflare-postgres). A provider check such as `verifying_build` refers to the last recorded observation. Read [operation status](/status) to interpret it.
 
-Start with the current project and original operation:
+Start with read-only workstation diagnostics (when using the CLI locally), the current project, and the original operation:
 
 ```sh
+ohmyhost doctor --json
 ohmyhost project context --project "$PROJECT_ID" --json
 ohmyhost operation get "$OPERATION_ID" --json
 ohmyhost logs "$OPERATION_ID" --follow --json

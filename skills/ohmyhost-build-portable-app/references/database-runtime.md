@@ -40,6 +40,8 @@ const result = await database.query({
 
 Default queries without `includeFields: true` omit `fields` and return only `{ command, rows, rowCount }`.
 
+To distinguish an archived database still waking up from archive after the 18-second lease expires (without sacrificing duplicate-write safety inside the 30-second caller deadline), pass opt-in `reportRestoring: true` on `query()` or inside `transaction([...])`: the caller catches a retryable `CustomerRuntimeError` with `code: "database_restoring"` and `retryAfterSeconds` (15 seconds) while the database continues warming in the background. Un-opted callers preserve the backwards-compatible `database_unavailable` error.
+
 Several statements that are decided before the first result arrives go in one transaction:
 
 ```ts
