@@ -83,7 +83,7 @@ capability and redeploy, or use the current client's supported routes. Do not ad
 to the egress allow-list. `gateway_rate_limited` (429) and `gateway_unavailable` (503) are
 retryable; wait and preserve the original message and idempotency key. A malformed/non-JSON
 response is `gateway_response_invalid`, retaining the received status without upstream text.
-Do not call mail or storage from the health route; the deploy-time probe runs under the same limits and egress policy as live traffic (50 ms CPU, 10 subrequests), and a health check must not send mail.
+Do not call mail or storage from the health route; the deploy-time probe runs under the default limits and egress policy (50 ms CPU, 50 subrequests), and a health check must not send mail.
 
 ## Shared sender settings
 

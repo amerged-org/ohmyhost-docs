@@ -3,7 +3,7 @@ name: ohmyhost-troubleshoot-deployment
 description: Use when a preview does not start, an app does not open, publishing is stuck, a scheduled job did not run, or mail or files fail. Diagnose the original work, resume it when possible, report a problem or feature request, and check support replies.
 metadata:
   author: amerged
-  version: "0.1.112"
+  version: "0.1.113"
 ---
 
 # Diagnose a deployment
@@ -83,7 +83,10 @@ These gateway answers identify a platform check or runtime failure:
   `runtime.browser.cors.credentials: true`, or it carries cookies without `Origin`. Use a
   same-origin route or declare the exact authorized browser origins and application CORS;
   see the portable-app Skill's [runtime contracts](../ohmyhost-build-portable-app/references/stack-contracts.md).
-- For `503 Runtime resource limit exceeded` with `x-ohmyhost-error: runtime_resource_limit_exceeded`, look for `CPU_LIMIT_EXCEEDED` or `RUNTIME_RESOURCE_LIMIT_EXCEEDED` in `deployment_logs`. The Tail records the CPU-specific code when Cloudflare reports a matching `exceededCpu` outcome for the dispatched customer Worker. The generic code reports a possible CPU or memory limit. A known literal route path appears when available, with no query string. If hashing inside the customer Worker triggered the failure, use [the private password hashing binding](../ohmyhost-build-portable-app/references/stack-contracts.md#app-owned-password-hashing) or choose Native Auth for a new login flow. A compute failure in the private password Worker yields `503 password_hash_unavailable` with a 60-second backoff through that binding and its Better Auth example. Ordinary application 503 responses keep their original status and meaning.
+- For `503 Runtime resource limit exceeded` with `x-ohmyhost-error: runtime_resource_limit_exceeded`, inspect whether the failure came from CPU or HTTP subrequests:
+  - In `deployment_logs`, `CPU_LIMIT_EXCEEDED` confirms a trusted `exceededCpu` outcome for the dispatched Worker; `RUNTIME_RESOURCE_LIMIT_EXCEEDED` reports a CPU, memory, or Worker subrequest limit (`Too many subrequests` / `Too many API requests by single worker invocation`), with a literal route path when available and no query string.
+  - When a request exceeds its subrequest budget (default `50` per HTTP request), `@ohmyhost/customer-runtime` surfaces non-retryable `database_subrequest_limit_exceeded` (for `OHMYHOST_DATABASE`) or `gateway_subrequest_limit_exceeded` (for gateway calls) instead of `database_unavailable` / `gateway_unavailable`. Raise `runtime.subrequests` in `ohmyhost.yaml` (up to `250` for `edge` and `functions` runtimes), and batch/consolidate queries in one statement or `transaction()` because Cloudflare also enforces a 32 Service Binding invocations per request ceiling.
+  - If hashing inside the customer Worker triggered a CPU failure, use [the private password hashing binding](../ohmyhost-build-portable-app/references/stack-contracts.md#app-owned-password-hashing) or choose Native Auth for a new login flow. A compute failure in the private password Worker yields `503 password_hash_unavailable` with a 60-second backoff through that binding and its Better Auth example. Ordinary application 503 responses keep their original status and meaning.
 - `502 Upstream unavailable`: the app threw or did not answer. Read that deployment's runtime
   diagnostics with `deployment_logs`. The diagnostics are sampled to about six per environment per minute per location, so
   their count is not the number of failures.
@@ -105,7 +108,7 @@ key; their origins are added by the platform. A gateway 403 or 503 is not repair
 `runtime.egress.allow`. For `gateway_not_enabled`, enable the capability in `ohmyhost.yaml`
 and redeploy; for `gateway_route_denied`, use the current client's supported route and method.
 Wait after `gateway_rate_limited` (429); mail and storage share a project-keyed limit of
-1,200 calls a minute per Cloudflare location, with approximate enforcement. Retry `gateway_unavailable` (503) with the original idempotency
+1,200 calls a minute per Cloudflare location, with approximate enforcement. For non-retryable `gateway_subrequest_limit_exceeded` or `database_subrequest_limit_exceeded`, raise `runtime.subrequests` in `ohmyhost.yaml` (default `50`, max `250`) and batch/consolidate calls (Cloudflare also caps Service Binding calls such as `OHMYHOST_DATABASE` at 32 Worker invocations per request) instead of retrying. Retry `gateway_unavailable` (503) with the original idempotency
 keys; report persistent faults through `feedback_submit`. With status `null`, `gateway_unavailable`
 means the supplied fetch threw before a response was received. `gateway_timeout` means its
 configured wait expired. Keep raw upstream text and runtime keys out of reports. The database
@@ -125,4 +128,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.112. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.113. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

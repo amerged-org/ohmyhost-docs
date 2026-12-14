@@ -100,7 +100,12 @@ not exercise object serialization or prove that the application's database repos
   100 parameters; each JSON parameter is at most 64 KiB, with a 1 MiB aggregate parameter budget. JSON depth is at most eight. Results are at most 1,000 rows, 10,000 values/nodes and 1 MiB.
 - **Bundle reads instead of many small calls.** Every call is a network round trip of tens of
   milliseconds, while the statement itself takes about one; twenty sequential `query()` calls cost
-  about two seconds. Load one view with one statement (joins, scalar subqueries or `json_agg`),
+  about two seconds. Each `OHMYHOST_DATABASE` RPC also consumes one Worker HTTP subrequest (default
+  50 per request; raise up to 250 with `runtime.subrequests` in `ohmyhost.yaml` for `edge` and
+  `functions` runtimes) and counts against Cloudflare's 32 Service Binding invocations per request
+  ceiling; overflowing either throws non-retryable `CustomerRuntimeError`
+  (`code: "database_subrequest_limit_exceeded"`) instead of masking the overflow as
+  `database_unavailable`. Load one view with one statement (joins, scalar subqueries or `json_agg`),
   avoid loading the same data twice in one request, and do not start a plain read with `WITH`,
   which adds a `BEGIN`/`COMMIT` round trip. Independent reads run in parallel with `Promise.all`
   over `query()`; where the platform enables its HTTP path, plain statements beyond the query
