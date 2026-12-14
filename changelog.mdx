@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.113
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.113 @amerged/ohmyhost-mcp@0.1.113
+```
+
+- **Default HTTP / Free-cron subrequest limit raised to 50 and configurable `runtime.subrequests` (`1..250`).** Raises the default per-request subrequest dispatch budget from 10 to 50 and adds `runtime.subrequests` (`1..250`) in `ohmyhost.yaml` for `edge` and `functions` apps (refused on `static`), with Cloudflare's 32 Service Binding invocations per request ceiling documented across `OHMYHOST_DATABASE`, limits, and Skills.
+- **Explicit subrequest limit errors (`503 RUNTIME_RESOURCE_LIMIT_EXCEEDED`, `database_subrequest_limit_exceeded`, `gateway_subrequest_limit_exceeded`).** Surfacing Worker subrequest and invocation limits explicitly as non-retryable limit errors instead of masking them as `database_unavailable` or `gateway_unavailable`.
+
 ## Client release 0.1.100
 
 Install the matching CLI, MCP, and runtime:
