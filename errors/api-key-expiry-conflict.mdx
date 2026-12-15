@@ -1,0 +1,12 @@
+---
+title: "Api key expiry conflict"
+description: "What the `api_key_expiry_conflict` error means and what to do next."
+---
+
+The API, CLI and MCP return `api_key_expiry_conflict` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+A token's expiry can only move earlier: an expired token stays expired and a later time would extend it. Repeating the same time is safe. Create a new token with the expiry you need instead.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

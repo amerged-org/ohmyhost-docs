@@ -3697,7 +3697,7 @@
     },
     {
       "name": "token_create",
-      "description": "Create your own non-expiring API token after interactive login and save it to the selected private env file. Optionally pass permissions (a non-empty unique subset of grantable product permissions, such as ['runtime:use'] for local development; api-keys:manage is never grantable). Returns metadata and file path only. Existing tokens are never overwritten. Configure the MCP process to load this file; never copy the token into a prompt. Reuse the original Idempotency-Key after uncertain creation. Requires `confirmed: true`.",
+      "description": "Create your own API token after interactive login and save it to the selected private env file. It never expires unless you pass expires_at, an RFC 3339 instant in the future with an explicit Z or UTC offset; after an uncertain result repeat the exact same expires_at. Optionally pass permissions (a non-empty unique subset of grantable product permissions, such as ['runtime:use'] for local development; api-keys:manage is never grantable). Returns metadata and file path only. Existing tokens are never overwritten. Configure the MCP process to load this file; never copy the token into a prompt. Reuse the original Idempotency-Key after uncertain creation. Requires `confirmed: true`.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3732,6 +3732,11 @@
               "minLength": 1,
               "maxLength": 64
             }
+          },
+          "expires_at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
           },
           "confirmed": {
             "type": "boolean",
@@ -3818,6 +3823,50 @@
         "required": [
           "organization_id",
           "key_id",
+          "confirmed"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "token_expire",
+      "description": "Schedule an earlier expiry for one of your own API tokens with `confirmed: true` after interactive login. expires_at is an RFC 3339 instant in the future with an explicit Z or UTC offset. An expiry only ever moves earlier: an expired token or a later time is refused (api_key_expiry_conflict) and repeating the same time is safe. To end a token immediately, revoke it directly instead. Other tokens, the login session and env files are unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^api_key_[A-Za-z0-9_]{1,120}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "organization_id",
+          "key_id",
+          "expires_at",
           "confirmed"
         ]
       },
@@ -4402,7 +4451,7 @@
     },
     {
       "name": "preview_open",
-      "description": "Open a private live preview on Free or Paid. Waits briefly for a managed starter. If it is still pending, retry preview_open after retry_after_seconds. Share the link when ready_to_show is true. Links last up to 24 hours. Preview does not save app data.",
+      "description": "Open or wake the private live preview for the specified project and environment, waiting briefly when managed starter files are still being prepared. Returns the private link, state, saved and applied versions, expiry, failure details, database readiness, ready_to_show, and retry_after_seconds when source preparation is still pending. Links last at most 24 hours. Preview does not persist application data.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
