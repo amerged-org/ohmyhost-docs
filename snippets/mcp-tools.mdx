@@ -79,6 +79,7 @@
 | `token_create` | `organization_id`, `name`, `idempotency_key`, `out_file`, `confirmed` | Change or prepare a change |
 | `tokens_list` | `organization_id` | Read |
 | `token_revoke` | `organization_id`, `key_id`, `confirmed` | Change or prepare a change |
+| `token_expire` | `organization_id`, `key_id`, `expires_at`, `confirmed` | Change or prepare a change |
 | `identity_get` | None | Read |
 | `project_handle_check` | `handle` | Read |
 | `project_handle_set` | `project_id`, `handle`, `if_match`, `idempotency_key` | Change or prepare a change |

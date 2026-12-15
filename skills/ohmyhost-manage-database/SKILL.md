@@ -3,7 +3,7 @@ name: ohmyhost-manage-database
 description: Read, update, or execute full PostgreSQL SQL independently on Dev and Prod (`database_query`, `database_write`, `database_sql`), reset Dev or Prod databases independently in place with configurable scope (`database_reset`), open time-bound `psql` sessions (`read`, `write`, or `admin`), change compute or Dev/Prod data assignments, and apply full PostgreSQL migrations (`YYYYMMDDHHMMSS_name.sql`) with `database_migrate` (it creates the database when none exists). Use for SQL operations, direct DDL/DML, independent Dev/Prod resets, database sizing, idle costs, shared data, applying saved migrations or schema promotion. Also sets up database webhooks, schedules and table-change notifications.
 metadata:
   author: amerged
-  version: "0.1.113"
+  version: "0.1.114"
 ---
 
 # Manage project data, compute and migrations
@@ -44,7 +44,7 @@ the selected environment has no database. For a read request, wait for the custo
 to request setup separately. Use the [saved database changes workflow](../ohmyhost-deploy/references/database-setup.md)
 for the customer's environment choice and `database_migrate`.
 
-Use the customer's existing CLI login or API token; new user tokens remain valid until revoked. Confirm the intended organization/project and explicitly select `dev` or `prod`. `OHMYHOST_ENVIRONMENT` selects the independent platform, while the tool's `environment` selects this project's data.
+Use the customer's existing CLI login or API token; new user tokens remain valid until revoked unless created with an expiry. Confirm the intended organization/project and explicitly select `dev` or `prod`. `OHMYHOST_ENVIRONMENT` selects the independent platform, while the tool's `environment` selects this project's data.
 
 Read with `database_query` using `project_id`, `environment`, one SELECT or WITH statement in any letter case and at most 32 scalar parameters. Discover an unfamiliar schema first and prefer aggregates or the necessary selected rows over personal records. The limit is 100 rows and five seconds. Application RLS can filter results; an empty query is not proof that the database is empty. Use the authorized export workflow when the customer requests a full archive.
 
@@ -274,4 +274,4 @@ Review destructive migrations (`DROP`, `TRUNCATE`, `ALTER ... DROP COLUMN`, non-
 
 Use `promotion_plan` to review the artifact and, for isolated Prod, the migration signatures, trigger targets and any source admission refusals. Then use the connected execution tool within the requested scope: local `promotion_execute` or remote `deployment_promote`. Follow its exact reviewed plan/confirmation schema. Verify the new application behavior and preservation of existing Prod records. Use `database_query` for explicitly selected Dev or Prod verification and `database_write` only for an authorized data change; both retain application RLS. Record the selected profile and data decision in project notes with the current version; use live compute for current status.
 
-Skill release 0.1.113. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.114. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

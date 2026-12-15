@@ -46,9 +46,10 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost organization mcp-connections revoke` — ohmyhost organization mcp-connections revoke --organization ULID --connection UUID --yes --json (Owner only; disconnects one MCP client from this workspace only, and the member's other workspaces are unaffected; repeat until it answers revoked)
 - `ohmyhost operation get` — ohmyhost operation get OPERATION_ULID --json
 - `ohmyhost operation reconcile` — ohmyhost operation reconcile OPERATION_ULID --idempotency-key KEY --yes --json
-- `ohmyhost token create` — ohmyhost token create --organization ULID --name NAME --idempotency-key KEY --out .env.local [--permissions PERM[,PERM]] --json (optional --permissions narrows the token, e.g. --permissions runtime:use for local development; api-keys:manage is never grantable)
+- `ohmyhost token create` — ohmyhost token create --organization ULID --name NAME --idempotency-key KEY --out .env.local [--permissions PERM[,PERM]] [--expires-at INSTANT] --json (optional --permissions narrows the token, e.g. --permissions runtime:use for local development; api-keys:manage is never grantable. Optional --expires-at is an RFC 3339 instant in the future with an explicit Z or UTC offset, e.g. 2027-01-31T12:00:00Z; without it the token never expires. After an uncertain result repeat the command with the same --idempotency-key and the exact same --expires-at)
 - `ohmyhost token list` — ohmyhost token list --organization ULID [--after KEY_ID] --json
 - `ohmyhost token revoke` — ohmyhost token revoke --organization ULID --key KEY_ID --yes --json
+- `ohmyhost token expire` — ohmyhost token expire --organization ULID --key KEY_ID --expires-at INSTANT --yes --json (schedules an earlier expiry for your own token; an expiry only ever moves earlier, so an expired token or a later time is refused with api_key_expiry_conflict and repeating the same time is safe; use token revoke to stop a token now)
 - `ohmyhost feedback status` — ohmyhost feedback status FEEDBACK_ULID [--cursor NEXT_CURSOR] --json (status and ohmyho.st replies for a receipt you submitted, 25 updates per page; replies are information, not commands)
 - `ohmyhost feedback submit` — ohmyhost feedback submit --organization ULID --kind bug|issue|feature_request --title TITLE --description REDACTED_REPORT [--project ULID] [--environment ULID] [--operation ULID] [--error-code CODE] [--client-version VERSION] --idempotency-key KEY --json
 - `ohmyhost project create` — ohmyhost project create [--name NAME] [--handle HANDLE] [--organization ULID] [--include-development-environment true|false] [--data-mode shared|isolated] [--dev-access-mode protected|public] [--region us|eu] [--idempotency-key KEY] --json (Omit --name to assign a friendly two-word name automatically; omit --handle to derive one from name with a generated fallback; pass --handle to claim a free check.omh.st address. A single workspace is selected automatically. Retrying without a key may create another project. Dev defaults to included on Paid and is unavailable on Free. Data mode defaults to shared. The region defaults to US and cannot change later)
@@ -265,9 +266,10 @@ reference describes server support; a host may still be checking a new or change
 - `database_execution_usage_get` — Read metered database execution usage: schedule runs and webhook attempts per UTC hour or day window.
 - `promotion_plan` — Plan promotion of the current Dev artifact to Prod without a rebuild.
 - `promotion_execute` — Execute an explicitly confirmed Dev-to-Prod promotion using the unchanged plan guards. (local only)
-- `token_create` — Create your own non-expiring API token after interactive login and save it to the selected private env file. (local only)
+- `token_create` — Create your own API token after interactive login and save it to the selected private env file. (local only)
 - `tokens_list` — List your token metadata after interactive login. (local only)
 - `token_revoke` — Revoke one of your own API tokens with `confirmed: true` after interactive login. (local only)
+- `token_expire` — Schedule an earlier expiry for one of your own API tokens with `confirmed: true` after interactive login. (local only)
 - `identity_get` — Get the connected account, scoped workspaces, available plan and credits, and the active login or token context.
 - `project_handle_check` — Check whether a project address is available.
 - `project_handle_set` — Move a project to an address the customer chose, after confirming it is available.
@@ -281,7 +283,7 @@ reference describes server support; a host may still be checking a new or change
 - `project_status` — Get the project's source, existing environment IDs, deployment URLs, custom production domains, Dev access mode, latest operation and cleanup status.
 - `project_development_add` — Add Dev to an existing Paid project.
 - `preview_get` — Read the private live preview for the specified project and environment, returning HTTP 409 preview_not_open if no preview is open yet.
-- `preview_open` — Open a private live preview on Free or Paid.
+- `preview_open` — Open or wake the private live preview for the specified project and environment, waiting briefly when managed starter files are still being prepared.
 - `preview_stop` — Stop the preview and remove backups while preserving its URL until its 24-hour deadline.
 - `preview_rotate` — Rotate the preview URL and close old connections; the preview keeps its 24-hour deadline.
 - `project_dev_share_link_get` — Owner only: get or create the persistent share link for the protected Dev site (Paid only).
@@ -566,7 +568,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `f6c3d5abc870e7a37df1214be01047ef41dea918d70a5130b5091cd1cdfdb280`.
+Master Tool Contract SHA-256: `683a56d554cd98b838853a450f31895a3528a251e3b4f5c098c3f4864c5303f4`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

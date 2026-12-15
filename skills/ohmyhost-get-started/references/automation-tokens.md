@@ -20,8 +20,9 @@ only metadata; the value is never shown in the client result and cannot be read 
 name must start or end with `.env`, be ignored by Git or lie outside the repository
 (`token_file_not_ignored`), and not already hold `OHMYHOST_TOKEN` (`token_file_has_token`).
 Configure the process to load it. Preserve existing credentials and never put the value in chat,
-source or a command argument. New user tokens remain valid until revoked; a general hosting
-request is not consent for that lasting access. On replay, reuse the original private file.
+source or a command argument. New user tokens remain valid until revoked unless you pass an expiry (`--expires-at` or `expires_at`, an
+instant with an explicit UTC offset); a general hosting request is not consent for lasting access, so
+prefer a short expiry and, with the customer's consent, move one earlier with `ohmyhost token expire` (MCP `token_expire`). On replay, reuse the original private file.
 If `token_file_changed` names an issued key that could not be saved, or
 `token_value_unavailable` means the original file is unavailable, do not revoke or replace an
 existing key automatically. Revoke or replace only the exact key covered by scoped customer
