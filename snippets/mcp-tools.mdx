@@ -133,6 +133,13 @@
 | `deployments_list` | `project_id` | Read |
 | `deployment_get` | `project_id`, `deployment_id` | Read |
 | `deployment_logs` | `project_id`, `deployment_id` | Read |
+| `telemetry_events_list` | `project_id` | Read |
+| `telemetry_sinks_list` | `project_id` | Read |
+| `telemetry_sink_set` | `project_id`, `environment`, `name`, `format`, `idempotency_key`, `confirmed` | Change or prepare a change |
+| `telemetry_sink_delete` | `project_id`, `environment`, `name`, `confirmed` | Change or prepare a change |
+| `telemetry_sink_test` | `project_id`, `environment`, `name` | Change or prepare a change |
+| `telemetry_monitor_get` | `project_id` | Read |
+| `telemetry_monitor_set` | `project_id`, `enabled`, `confirmed` | Change or prepare a change |
 | `operation_get` | `operation_id` | Read |
 | `operation_logs` | `operation_id` | Read |
 | `function_runs_list` | `project_id`, `environment_id` | Read |

@@ -15404,6 +15404,477 @@
           }
         }
       }
+    },
+    "/v1/projects/{project_id}/telemetry/events": {
+      "get": {
+        "operationId": "listTelemetryEvents",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "telemetry_events_list"
+          ],
+          "adapter": "existing"
+        },
+        "summary": "List project telemetry events",
+        "description": "Returns scrubbed operational, deployment, diagnostic, and outage-monitor events for a project, newest-first when cursor is omitted (with next_cursor advancing to newer events) or ascending after cursor. Diagnostic items contain catalog metadata without raw excerpts or unvalidated request paths. Returns 410 cursor_expired when the requested cursor precedes the active retention watermark.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryEnvironmentRead"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Filter by one or more closed telemetry event types.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/components/schemas/TelemetryEventType"
+              }
+            }
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryCursor"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryLimit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded telemetry event page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryEventPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      }
+    },
+    "/v1/projects/{project_id}/telemetry/sinks": {
+      "get": {
+        "operationId": "listTelemetrySinks",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "telemetry_sinks_list"
+          ],
+          "adapter": "existing"
+        },
+        "summary": "List configured telemetry sinks",
+        "description": "Lists outbound telemetry sinks configured for the project without returning stored bearer tokens or signing secrets. Receiver URLs are redacted to origin only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryEnvironmentRead"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configured telemetry sinks for the project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetrySinkPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      }
+    },
+    "/v1/projects/{project_id}/telemetry/sinks/{name}": {
+      "put": {
+        "operationId": "putTelemetrySink",
+        "x-ohmyhost-mcp": {
+          "disposition": "protected-handoff",
+          "tool_names": [],
+          "reason": "Creating or rotating a telemetry sink returns a one-time signing secret and accepts an outbound auth token that require local file custody; use Local MCP telemetry_sink_set, the CLI, or the REST API."
+        },
+        "summary": "Create, update, or pause an outbound telemetry sink",
+        "description": "Creates or updates one named telemetry sink (up to 3 per project across dev and prod). Requires Paid access, both projects:write and logs:read permissions, and an Idempotency-Key. A new or rotated webhook sink returns its Standard Webhooks whsec_ signing secret once and never stores it in plaintext.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetrySinkName"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryEnvironmentRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetrySinkPutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved telemetry sink and, when created or rotated for webhook format, its one-time signing secret.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Pragma": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-cache"
+                }
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetrySinkPutResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "402": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-idempotency": {
+          "canonicalRequestVersion": "v1",
+          "identicalRequest": "replay-stored-response",
+          "changedRequest": "409-idempotency-key-reused"
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      },
+      "delete": {
+        "operationId": "deleteTelemetrySink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "telemetry_sink_delete"
+          ],
+          "adapter": "existing"
+        },
+        "summary": "Delete an outbound telemetry sink",
+        "description": "Permanently removes one telemetry sink and stops deliveries to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetrySinkName"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryEnvironmentRequired"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Telemetry sink deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetrySinkDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      }
+    },
+    "/v1/projects/{project_id}/telemetry/sinks/{name}/test": {
+      "post": {
+        "operationId": "testTelemetrySink",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "telemetry_sink_test"
+          ],
+          "adapter": "existing"
+        },
+        "summary": "Send one synthetic test delivery to a telemetry sink",
+        "description": "Dispatches one synthetic diagnostic test payload synchronously to the selected sink via the isolated delivery worker. Rate limited per sink.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetrySinkName"
+          },
+          {
+            "$ref": "#/components/parameters/TelemetryEnvironmentRequired"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result of the synchronous synthetic test delivery.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetrySinkTestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "402": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      }
+    },
+    "/v1/projects/{project_id}/telemetry/monitor": {
+      "get": {
+        "operationId": "getTelemetryMonitor",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "telemetry_monitor_get"
+          ],
+          "adapter": "existing"
+        },
+        "summary": "Read production availability monitor configuration and state",
+        "description": "Returns the project's opt-in production uptime/outage monitor state.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Production availability monitor state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryMonitor"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      },
+      "put": {
+        "operationId": "putTelemetryMonitor",
+        "x-ohmyhost-mcp": {
+          "disposition": "named",
+          "tool_names": [
+            "telemetry_monitor_set"
+          ],
+          "adapter": "existing"
+        },
+        "summary": "Configure production availability monitor",
+        "description": "Enables, disables, or updates the project's opt-in production availability monitor (requires Paid access and public Prod runtime access).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryMonitorPutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated production availability monitor configuration and state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryMonitor"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "402": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found"
+      }
     }
   },
   "components": {
@@ -15771,6 +16242,56 @@
         "required": false,
         "schema": {
           "$ref": "#/components/schemas/Ulid"
+        }
+      },
+      "TelemetrySinkName": {
+        "name": "name",
+        "in": "path",
+        "description": "Unique slug identifying the telemetry sink within the environment.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$"
+        }
+      },
+      "TelemetryEnvironmentRead": {
+        "name": "environment",
+        "in": "query",
+        "description": "Optional application environment filter.",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/TelemetryEnvironment"
+        }
+      },
+      "TelemetryEnvironmentRequired": {
+        "name": "environment",
+        "in": "query",
+        "description": "Target application environment for the sink operation.",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/TelemetryEnvironment"
+        }
+      },
+      "TelemetryCursor": {
+        "name": "cursor",
+        "in": "query",
+        "description": "Opaque continuation cursor returned by the preceding telemetry event page.",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "TelemetryLimit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Maximum number of telemetry events to return.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
         }
       }
     },
@@ -25101,7 +25622,11 @@
               "native_user_conflict",
               "preview_not_open",
               "managed_source_pending",
-              "project_domains_conflict"
+              "project_domains_conflict",
+              "cursor_expired",
+              "telemetry_sink_limit",
+              "telemetry_sink_conflict",
+              "prod_access_protected"
             ]
           },
           "request_id": {
@@ -26501,6 +27026,449 @@
           }
         },
         "description": "An action-bound ten-minute plan naming retained, retired and lazily created data areas. The workspace Owner confirms its destructive effects before execution."
+      },
+      "TelemetryEnvironment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "prod"
+        ]
+      },
+      "TelemetryFormat": {
+        "type": "string",
+        "enum": [
+          "webhook",
+          "otlp_http"
+        ]
+      },
+      "TelemetryEventCategory": {
+        "type": "string",
+        "enum": [
+          "diagnostics",
+          "deployments",
+          "operations",
+          "availability"
+        ]
+      },
+      "TelemetryEventType": {
+        "type": "string",
+        "enum": [
+          "diagnostic.recorded",
+          "deployment.live",
+          "deployment.failed",
+          "deployment.rolled_back",
+          "operation.failed",
+          "service.down",
+          "service.degraded",
+          "service.recovered"
+        ]
+      },
+      "TelemetryAuthScheme": {
+        "type": "string",
+        "enum": [
+          "none",
+          "bearer",
+          "basic",
+          "dd_api_key",
+          "honeycomb_team",
+          "x_api_key"
+        ]
+      },
+      "TelemetryMonitorState": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "healthy",
+          "degraded",
+          "down"
+        ]
+      },
+      "TelemetryEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "category",
+          "timestamp",
+          "project_id",
+          "environment",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TelemetryEventType"
+          },
+          "category": {
+            "$ref": "#/components/schemas/TelemetryEventCategory"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/TelemetryEnvironment"
+          },
+          "deployment_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "incident_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "TelemetryEventPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/TelemetryEvent"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetrySink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "environment",
+          "format",
+          "url",
+          "event_categories",
+          "auth_scheme",
+          "enabled",
+          "generation",
+          "consecutive_failures",
+          "dropped_count",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/TelemetryEnvironment"
+          },
+          "format": {
+            "$ref": "#/components/schemas/TelemetryFormat"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Redacted HTTPS origin of the receiver URL."
+          },
+          "event_categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/TelemetryEventCategory"
+            }
+          },
+          "auth_scheme": {
+            "$ref": "#/components/schemas/TelemetryAuthScheme"
+          },
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,128}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "paused_reason": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_delivered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_status_code": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "last_error_code": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "dropped_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TelemetrySinkPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/TelemetrySink"
+            }
+          }
+        }
+      },
+      "TelemetrySinkPutRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "url"
+        ],
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/TelemetryFormat"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048
+          },
+          "event_categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/TelemetryEventCategory"
+            }
+          },
+          "auth_scheme": {
+            "$ref": "#/components/schemas/TelemetryAuthScheme"
+          },
+          "auth_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,128}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetrySinkPutResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sink"
+        ],
+        "properties": {
+          "sink": {
+            "$ref": "#/components/schemas/TelemetrySink"
+          },
+          "signing_secret": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Standard Webhooks whsec_ signing secret returned once on creation or webhook rotation."
+          }
+        }
+      },
+      "TelemetrySinkDeleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "environment",
+          "deleted"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/TelemetryEnvironment"
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "TelemetrySinkTestResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "delivered",
+          "status_code",
+          "error_code"
+        ],
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "status_code": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 100,
+            "maximum": 599
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          }
+        }
+      },
+      "TelemetryMonitor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "environment",
+          "enabled",
+          "interval_minutes",
+          "path",
+          "state",
+          "consecutive_failures",
+          "consecutive_slow",
+          "updated_at"
+        ],
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "prod"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "interval_minutes": {
+            "type": "integer",
+            "enum": [
+              1,
+              5,
+              15
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "state": {
+            "$ref": "#/components/schemas/TelemetryMonitorState"
+          },
+          "incident_id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consecutive_slow": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_status_code": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "last_latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_reason": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TelemetryMonitorPutRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "interval_minutes": {
+            "type": "integer",
+            "enum": [
+              1,
+              5,
+              15
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^/"
+          }
+        }
       }
     }
   },

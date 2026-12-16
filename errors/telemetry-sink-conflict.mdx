@@ -1,0 +1,12 @@
+---
+title: "Telemetry sink conflict"
+description: "What the `telemetry_sink_conflict` error means and what to do next."
+---
+
+The API, CLI and MCP return `telemetry_sink_conflict` with HTTP 409. Repeating the same request, with the same idempotency key, after a wait can succeed.
+
+## What to do
+
+The telemetry sink changed concurrently or conflicted with the project billing state. Read 'ohmyhost telemetry sinks list --project ULID --json' and retry with a new idempotency key.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

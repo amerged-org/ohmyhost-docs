@@ -1,0 +1,12 @@
+---
+title: "Cursor expired"
+description: "What the `cursor_expired` error means and what to do next."
+---
+
+The API, CLI and MCP return `cursor_expired` with HTTP 410. Repeating the same request unchanged does not help.
+
+## What to do
+
+The requested cursor is older than the active telemetry retention watermark. Call 'ohmyhost telemetry events --project ULID --json' without --cursor to start from the retained window.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

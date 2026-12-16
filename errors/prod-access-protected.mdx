@@ -1,0 +1,12 @@
+---
+title: "Prod access protected"
+description: "What the `prod_access_protected` error means and what to do next."
+---
+
+The API, CLI and MCP return `prod_access_protected` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+External availability probing requires public Prod access mode. Switch Prod access to public or disable the availability monitor before retrying.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

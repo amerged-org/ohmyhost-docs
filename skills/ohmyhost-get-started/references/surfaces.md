@@ -187,6 +187,14 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost dev edge` — ohmyhost dev --edge [--directory PATH] [--entry PATH] [--port 8787] [--environment dev|prod] --json (runs local Worker bundle against the W57 Cloud Runtime Bridge with runtime.egress.allow enforced)
 - `ohmyhost dev cron trigger` — ohmyhost dev cron trigger (--cron EXPR | --all) [--url http://127.0.0.1:8787 | --entry PATH] [--directory PATH] [--environment dev|prod] --json
 - `ohmyhost dev webhook replay` — ohmyhost dev webhook replay --url http://127.0.0.1:PORT/PATH [--kind database|mail] [--event TYPE] [--secret-env VAR | --stdin] [--payload-file PATH] --json
+- `ohmyhost telemetry events` — ohmyhost telemetry events --project ULID [--environment dev|prod] [--type TYPE[,TYPE...]] [--cursor CURSOR] [--limit 1-100] --json
+- `ohmyhost telemetry tail` — ohmyhost telemetry tail --project ULID [--environment dev|prod] [--type TYPE[,TYPE...]] --json (streams matching telemetry events as NDJSON lines until interrupted)
+- `ohmyhost telemetry sinks list` — ohmyhost telemetry sinks list --project ULID [--environment dev|prod] --json
+- `ohmyhost telemetry sinks set` — ohmyhost telemetry sinks set NAME --project ULID --environment dev|prod --format FORMAT --url HTTPS_URL [--categories CAT[,CAT...]] [--auth-scheme SCHEME] [--auth-token-stdin | --auth-file PATH] [--dataset NAME] [--enabled true|false] --idempotency-key KEY --json (webhook signing secret is returned once)
+- `ohmyhost telemetry sinks delete` — ohmyhost telemetry sinks delete NAME --project ULID --environment dev|prod --json
+- `ohmyhost telemetry sinks test` — ohmyhost telemetry sinks test NAME --project ULID --environment dev|prod --json
+- `ohmyhost telemetry monitor get` — ohmyhost telemetry monitor get --project ULID --json
+- `ohmyhost telemetry monitor set` — ohmyhost telemetry monitor set --project ULID --enabled true|false [--interval 1|5|15] [--path /...] --json
 
 ## Local MCP tools
 
@@ -323,6 +331,13 @@ reference describes server support; a host may still be checking a new or change
 - `deployments_list` — List project deployments (local only)
 - `deployment_get` — Get deployment status and the public URL of an active Prod deployment.
 - `deployment_logs` — List the newest normalized diagnostics of one deployment (build, control, runtime and function failures with catalog codes).
+- `telemetry_events_list` — List bounded, scrubbed telemetry events (diagnostics, deployments, operations, availability transitions) for a project.
+- `telemetry_sinks_list` — List configured outbound telemetry sinks (webhook or OTLP/HTTP) for the project without returning stored auth tokens or signing secrets.
+- `telemetry_sink_set` — Create, update, or pause one outbound telemetry sink (webhook or OTLP/HTTP). (local only)
+- `telemetry_sink_delete` — Permanently delete one named telemetry sink from the selected Dev or Prod environment and stop deliveries to it.
+- `telemetry_sink_test` — Send one synthetic diagnostic test payload synchronously to an existing telemetry sink and return delivery status.
+- `telemetry_monitor_get` — Read the project's opt-in production availability monitor state and last probe outcome.
+- `telemetry_monitor_set` — Configure the project's opt-in production availability monitor (Paid plans only, requires public Prod runtime access).
 - `operation_get` — Read an operation by ID, including the last recorded provider verification step when available.
 - `operation_logs` — Read a bounded snapshot of available operation events for at most ten seconds, stopping at max_events or a terminal event. (local only)
 - `function_runs_list` — List the newest scheduled function runs for one environment.
@@ -555,6 +570,12 @@ Current account rights and credential restrictions are checked by the canonical 
 - `source_upload_commit` — Commit one complete uploaded source snapshot
 - `source_upload_prepare` — Start a stable managed source snapshot upload
 - `source_versions` — Read managed source version history
+- `telemetry_events_list` — List project telemetry events
+- `telemetry_monitor_get` — Read production availability monitor configuration and state
+- `telemetry_monitor_set` — Configure production availability monitor
+- `telemetry_sink_delete` — Delete an outbound telemetry sink
+- `telemetry_sink_test` — Send one synthetic test delivery to a telemetry sink
+- `telemetry_sinks_list` — List configured telemetry sinks
 - `workspace_connection_revoke` — Owner only. Disconnects the client's consent from this workspace only; the member's other workspaces are unaffected.
 - `workspace_connections_list` — Owner only. Lists each connected MCP client and the member who connected it, once per member, client and consent.
 - `workspace_mail_domain_create` — Create a workspace sending domain
@@ -568,7 +589,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `df4e5050e0fd5ad24ebe2b3c7e2a9ba3a8dead9390652c4b85a3faad9344ae93`.
+Master Tool Contract SHA-256: `551ef750bafe0bbb15800b1c05f9cd4d6d20b6d01719780e2b103b2160e3ab7a`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an
