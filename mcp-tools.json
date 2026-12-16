@@ -546,7 +546,7 @@
     },
     {
       "name": "container_job_version_publish",
-      "description": "Publish one project job from its immutable saved source revision. Supply its build context, Dockerfile, argv and maximum accepted build charge in microcredits. Returns a queued build. Reuse the idempotency key only for this request.",
+      "description": "Publish one project job from its immutable saved source revision. Supply its build context, Dockerfile, argv and maximum accepted build charge in microcredits (image builds reserve the 480-second maximum build charge, currently 9639498 microcredits / ~9.64 credits). Returns a queued build. Reuse the idempotency key only for this request.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -616,7 +616,7 @@
           "max_build_credit_micros": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,15})$",
-            "description": "Integer microcredits. One credit equals 1000000 microcredits."
+            "description": "Maximum accepted build credit reserve in microcredits (1 credit = 1,000,000 microcredits). Image builds currently reserve 9639498 microcredits (~9.64 credits for the 480-second build window)."
           },
           "profile_name": {
             "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
@@ -4410,7 +4410,7 @@
     },
     {
       "name": "preview_get",
-      "description": "Read the private live preview for the specified project and environment, returning HTTP 409 preview_not_open if no preview is open yet. When open, returns its private link, state, saved and applied versions, expiry, failure details, database readiness and ready_to_show. Links last at most 24 hours. Database readiness is reported independently of ready_to_show. Preview does not persist application data.",
+      "description": "Read the private live preview for a saved project and environment, returning HTTP 409 preview_not_open if no preview is open yet. Omitting environment selects dev when present on a Paid workspace and prod otherwise (Free projects have prod only). When open, returns its private link, state, saved and applied versions, expiry, failure details, database readiness and ready_to_show. Links last at most 24 hours. Database readiness is reported independently of ready_to_show. Preview does not persist application data.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4434,8 +4434,7 @@
           }
         },
         "required": [
-          "project_id",
-          "environment"
+          "project_id"
         ]
       },
       "annotations": {
@@ -4451,7 +4450,7 @@
     },
     {
       "name": "preview_open",
-      "description": "Open or wake the private live preview for the specified project and environment, waiting briefly when managed starter files are still being prepared. Returns the private link, state, saved and applied versions, expiry, failure details, database readiness, ready_to_show, and retry_after_seconds when source preparation is still pending. Links last at most 24 hours. Preview does not persist application data.",
+      "description": "Open or wake the private live preview for a saved project and environment, waiting briefly when managed starter files are still being prepared. Omitting environment selects dev when present on a Paid workspace and prod otherwise (Free projects have prod only). Returns the private link, state, saved and applied versions, expiry, failure details, database readiness, ready_to_show, and retry_after_seconds when source preparation is still pending. Links last at most 24 hours. Preview does not persist application data.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4475,8 +4474,7 @@
           }
         },
         "required": [
-          "project_id",
-          "environment"
+          "project_id"
         ]
       },
       "annotations": {
@@ -8267,7 +8265,7 @@
     },
     {
       "name": "secrets_list",
-      "description": "List secret metadata without values",
+      "description": "Returns secret names and revisions for a project environment (accepts environment_id ULID or environment dev/prod; omitting both selects dev when present on a Paid workspace and prod otherwise). Values are write-only and never returned.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -8282,6 +8280,13 @@
             "minLength": 1,
             "maxLength": 256
           },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ]
+          },
           "profile_name": {
             "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
             "type": "string",
@@ -8289,8 +8294,7 @@
           }
         },
         "required": [
-          "project_id",
-          "environment_id"
+          "project_id"
         ]
       },
       "annotations": {

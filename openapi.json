@@ -34,7 +34,7 @@
           "tool": {
             "name": "container_job_version_publish",
             "title": "Publish a finite job version",
-            "description": "Publish one project job from its immutable saved source revision. Supply its build context, Dockerfile, argv and maximum accepted build charge in microcredits. Returns a queued build. Reuse the idempotency key only for this request.",
+            "description": "Publish one project job from its immutable saved source revision. Supply its build context, Dockerfile, argv and maximum accepted build charge in microcredits (image builds reserve the 480-second maximum build charge, currently 9639498 microcredits / ~9.64 credits). Returns a queued build. Reuse the idempotency key only for this request.",
             "annotations": {
               "readOnlyHint": false,
               "destructiveHint": false,
@@ -44,7 +44,7 @@
           }
         },
         "summary": "Publish a finite job version",
-        "description": "Publish one project job from its immutable saved source revision. Supply its build context, Dockerfile, argv and maximum accepted build charge in microcredits. Returns a queued build. Reuse the idempotency key only for this request.",
+        "description": "Publish one project job from its immutable saved source revision. Supply its build context, Dockerfile, argv and maximum accepted build charge in microcredits (image builds reserve the 480-second maximum build charge, currently 9639498 microcredits / ~9.64 credits). Returns a queued build. Reuse the idempotency key only for this request.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ProjectId"
@@ -740,7 +740,7 @@
             "$ref": "#/components/parameters/RequestId"
           },
           {
-            "$ref": "#/components/parameters/PreviewEnvironment"
+            "$ref": "#/components/parameters/OptionalPreviewEnvironment"
           }
         ],
         "responses": {
@@ -787,7 +787,7 @@
             "$ref": "#/components/parameters/RequestId"
           },
           {
-            "$ref": "#/components/parameters/PreviewEnvironment"
+            "$ref": "#/components/parameters/OptionalPreviewEnvironment"
           }
         ],
         "responses": {
@@ -15441,6 +15441,19 @@
           ]
         }
       },
+      "OptionalPreviewEnvironment": {
+        "name": "environment",
+        "in": "query",
+        "required": false,
+        "description": "Optional project environment to preview. Omitting environment selects dev when present on a Paid workspace and prod otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "prod"
+          ]
+        }
+      },
       "AuditCursor": {
         "name": "cursor",
         "in": "query",
@@ -15960,7 +15973,7 @@
           "max_build_credit_micros": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,15})$",
-            "description": "Integer microcredits. One credit equals 1000000 microcredits."
+            "description": "Maximum accepted build credit reserve in microcredits (1 credit = 1,000,000 microcredits). Image builds currently reserve 9639498 microcredits (~9.64 credits for the 480-second build window)."
           }
         }
       },
@@ -15990,7 +16003,7 @@
           "max_build_credit_micros": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,15})$",
-            "description": "Integer microcredits. One credit equals 1000000 microcredits."
+            "description": "Maximum accepted build credit reserve in microcredits (1 credit = 1,000,000 microcredits). Image builds currently reserve 9639498 microcredits (~9.64 credits for the 480-second build window)."
           }
         }
       },
@@ -24092,14 +24105,6 @@
           "title",
           "description"
         ],
-        "dependentRequired": {
-          "environment_id": [
-            "project_id"
-          ],
-          "operation_id": [
-            "project_id"
-          ]
-        },
         "properties": {
           "organization_id": {
             "$ref": "#/components/schemas/Ulid"
