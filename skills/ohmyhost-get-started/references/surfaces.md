@@ -282,8 +282,8 @@ reference describes server support; a host may still be checking a new or change
 - `project_get` — Get one project
 - `project_status` — Get the project's source, existing environment IDs, deployment URLs, custom production domains, Dev access mode, latest operation and cleanup status.
 - `project_development_add` — Add Dev to an existing Paid project.
-- `preview_get` — Read the private live preview for the specified project and environment, returning HTTP 409 preview_not_open if no preview is open yet.
-- `preview_open` — Open or wake the private live preview for the specified project and environment, waiting briefly when managed starter files are still being prepared.
+- `preview_get` — Read the private live preview for a saved project and environment, returning HTTP 409 preview_not_open if no preview is open yet.
+- `preview_open` — Open or wake the private live preview for a saved project and environment, waiting briefly when managed starter files are still being prepared.
 - `preview_stop` — Stop the preview and remove backups while preserving its URL until its 24-hour deadline.
 - `preview_rotate` — Rotate the preview URL and close old connections; the preview keeps its 24-hour deadline.
 - `project_dev_share_link_get` — Owner only: get or create the persistent share link for the protected Dev site (Paid only).
@@ -369,7 +369,7 @@ reference describes server support; a host may still be checking a new or change
 - `native_auth_user_reactivate` — Reactivate an Owner-authorized Native Auth user.
 - `native_auth_user_revoke_sessions` — Revoke an Owner-authorized Native Auth user's sessions.
 - `native_auth_provider_secret_input_request` — Return an account-bound stdin-only command; never place a provider secret in MCP arguments.
-- `secrets_list` — List secret metadata without values
+- `secrets_list` — Returns secret names and revisions for a project environment (accepts environment_id ULID or environment dev/prod; omitting both selects dev when present on a Paid workspace and prod otherwise).
 - `secret_delete` — Delete an environment secret
 - `secret_form_request` — Create a protected form for one to ten secret names of one environment and return its link (request_id, url, expires_at). (local only)
 - `secret_form_status` — Read the outcome of a protected secret form for this environment and request_id: pending, expired, saved or incomplete, and once the form was submitted or expired each requested name as saved, failed or unconfirmed. (local only)
@@ -568,7 +568,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `683a56d554cd98b838853a450f31895a3528a251e3b4f5c098c3f4864c5303f4`.
+Master Tool Contract SHA-256: `df4e5050e0fd5ad24ebe2b3c7e2a9ba3a8dead9390652c4b85a3faad9344ae93`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

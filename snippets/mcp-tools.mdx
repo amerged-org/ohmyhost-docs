@@ -92,8 +92,8 @@
 | `project_get` | `project_id` | Read |
 | `project_status` | `project_id` | Read |
 | `project_development_add` | `project_id`, `idempotency_key` | Change or prepare a change |
-| `preview_get` | `project_id`, `environment` | Read |
-| `preview_open` | `project_id`, `environment` | Change or prepare a change |
+| `preview_get` | `project_id` | Read |
+| `preview_open` | `project_id` | Change or prepare a change |
 | `preview_stop` | `project_id`, `environment`, `idempotency_key` | Change or prepare a change |
 | `preview_rotate` | `project_id`, `environment`, `idempotency_key` | Change or prepare a change |
 | `project_dev_share_link_get` | `project_id` | Change or prepare a change |
@@ -179,7 +179,7 @@
 | `native_auth_user_reactivate` | `project_id`, `environment_id`, `user_id`, `idempotency_key`, `confirm` | Change or prepare a change |
 | `native_auth_user_revoke_sessions` | `project_id`, `environment_id`, `user_id`, `idempotency_key`, `confirm` | Change or prepare a change |
 | `native_auth_provider_secret_input_request` | `project_id`, `environment_id`, `provider`, `configuration_revision`, `enabled`, `idempotency_key` | Read |
-| `secrets_list` | `project_id`, `environment_id` | Read |
+| `secrets_list` | `project_id` | Read |
 | `secret_delete` | `project_id`, `environment_id`, `name`, `idempotency_key` | Change or prepare a change |
 | `secret_form_request` | `project_id`, `environment_id`, `names` | Change or prepare a change |
 | `secret_form_status` | `project_id`, `environment_id`, `request_id` | Read |
