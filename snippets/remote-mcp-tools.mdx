@@ -1,4 +1,4 @@
-Master Tool Contract SHA-256: `df4e5050e0fd5ad24ebe2b3c7e2a9ba3a8dead9390652c4b85a3faad9344ae93`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
+Master Tool Contract SHA-256: `551ef750bafe0bbb15800b1c05f9cd4d6d20b6d01719780e2b103b2160e3ab7a`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
 
 | Tool | Purpose |
 | --- | --- |
@@ -172,6 +172,12 @@ Master Tool Contract SHA-256: `df4e5050e0fd5ad24ebe2b3c7e2a9ba3a8dead9390652c4b8
 | `source_upload_commit` | Commit one complete uploaded source snapshot |
 | `source_upload_prepare` | Start a stable managed source snapshot upload |
 | `source_versions` | Read managed source version history |
+| `telemetry_events_list` | List project telemetry events |
+| `telemetry_monitor_get` | Read production availability monitor configuration and state |
+| `telemetry_monitor_set` | Configure production availability monitor |
+| `telemetry_sink_delete` | Delete an outbound telemetry sink |
+| `telemetry_sink_test` | Send one synthetic test delivery to a telemetry sink |
+| `telemetry_sinks_list` | List configured telemetry sinks |
 | `workspace_connection_revoke` | Owner only. Disconnects the client's consent from this workspace only; the member's other workspaces are unaffected. |
 | `workspace_connections_list` | Owner only. Lists each connected MCP client and the member who connected it, once per member, client and consent. |
 | `workspace_mail_domain_create` | Create a workspace sending domain |

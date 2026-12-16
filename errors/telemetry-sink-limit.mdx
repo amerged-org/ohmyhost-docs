@@ -1,0 +1,12 @@
+---
+title: "Telemetry sink limit"
+description: "What the `telemetry_sink_limit` error means and what to do next."
+---
+
+The API, CLI and MCP return `telemetry_sink_limit` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+At most 3 outbound telemetry sinks are allowed per project across dev and prod. List existing sinks with 'ohmyhost telemetry sinks list --project ULID --json' and delete an unused one before adding another.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.
