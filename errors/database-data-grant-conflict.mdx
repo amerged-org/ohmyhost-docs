@@ -1,0 +1,12 @@
+---
+title: "Database data grant conflict"
+description: "What the `database_data_grant_conflict` error means and what to do next."
+---
+
+The API, CLI and MCP return `database_data_grant_conflict` with HTTP 409. Repeating the same request, with the same idempotency key, after a wait can succeed.
+
+## What to do
+
+The requested scoped database data grant conflicts with existing grant names, schema permissions, or PostgreSQL identifiers. Inspect 'ohmyhost database grant list --project ULID --environment dev --json' first.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

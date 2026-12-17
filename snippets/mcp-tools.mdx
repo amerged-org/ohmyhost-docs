@@ -140,6 +140,38 @@
 | `telemetry_sink_test` | `project_id`, `environment`, `name` | Change or prepare a change |
 | `telemetry_monitor_get` | `project_id` | Read |
 | `telemetry_monitor_set` | `project_id`, `enabled`, `confirmed` | Change or prepare a change |
+| `company_access_provider_get` | `organization_id` | Read |
+| `company_access_provider_set` | `organization_id`, `mode` | Change or prepare a change |
+| `company_access_matrix_get` | `organization_id` | Read |
+| `company_access_group_create` | `organization_id`, `slug`, `name` | Change or prepare a change |
+| `company_access_group_delete` | `organization_id`, `group_id`, `confirmed` | Change or prepare a change |
+| `company_access_group_member_add` | `organization_id`, `group_id`, `member_id` | Change or prepare a change |
+| `company_access_group_member_remove` | `organization_id`, `group_id`, `member_id` | Change or prepare a change |
+| `company_access_member_upsert` | `organization_id`, `issuer`, `subject` | Change or prepare a change |
+| `company_access_member_revoke` | `organization_id`, `member_id`, `confirmed` | Change or prepare a change |
+| `company_access_bundle_create` | `organization_id`, `slug`, `name`, `match_rule_type`, `items` | Change or prepare a change |
+| `company_access_bundle_delete` | `organization_id`, `bundle_id`, `confirmed` | Change or prepare a change |
+| `project_company_access_get` | `project_id`, `environment` | Read |
+| `project_company_access_policy_set` | `project_id`, `environment`, `mode` | Change or prepare a change |
+| `project_company_access_grant_set` | `project_id`, `environment`, `subject_kind`, `subject_id`, `role` | Change or prepare a change |
+| `project_company_access_grant_delete` | `project_id`, `environment`, `grant_id`, `confirmed` | Change or prepare a change |
+| `company_access_webhook_list` | `organization_id` | Read |
+| `company_access_webhook_revoke` | `organization_id`, `webhook_id`, `confirmed` | Change or prepare a change |
+| `company_access_onboarding_deliveries_list` | `organization_id` | Read |
+| `workspace_portal_session_get` | `organization_id` | Read |
+| `workspace_portal_apps_list` | `organization_id` | Read |
+| `workspace_portal_templates_list` | `organization_id` | Read |
+| `database_grant_list` | `project_id`, `environment` | Read |
+| `database_grant_create` | `project_id`, `environment`, `name`, `policy` | Change or prepare a change |
+| `database_grant_get` | `project_id`, `environment`, `grant_id` | Read |
+| `database_grant_update` | `project_id`, `environment`, `grant_id` | Change or prepare a change |
+| `database_grant_revoke` | `project_id`, `environment`, `grant_id`, `confirmed` | Change or prepare a change |
+| `database_grant_schema` | `project_id`, `environment`, `grant_id` | Read |
+| `database_grant_binding_get` | `project_id`, `environment` | Read |
+| `database_grant_bind` | `project_id`, `environment`, `grant_id` | Change or prepare a change |
+| `database_grant_unbind` | `project_id`, `environment`, `confirmed` | Change or prepare a change |
+| `database_grant_key_list` | `project_id`, `environment`, `grant_id` | Read |
+| `database_grant_key_revoke` | `project_id`, `environment`, `grant_id`, `key_id`, `confirmed` | Change or prepare a change |
 | `operation_get` | `operation_id` | Read |
 | `operation_logs` | `operation_id` | Read |
 | `function_runs_list` | `project_id`, `environment_id` | Read |
@@ -163,6 +195,7 @@
 | `application_domain_identity_authorization_status` | `project_id` | Read |
 | `mail_setup` | `project_id`, `environment_id`, `domain`, `sending`, `receiving`, `idempotency_key` | Change or prepare a change |
 | `mail_status` | `project_id`, `environment_id` | Read |
+| `mail_reputation_get` | `project_id` | Read |
 | `mail_webhook_set` | `project_id`, `environment_id`, `url`, `idempotency_key` | Change or prepare a change |
 | `mail_webhook_verify` | `project_id`, `environment_id`, `idempotency_key` | Change or prepare a change |
 | `mail_webhook_disable` | `project_id`, `environment_id`, `idempotency_key` | Change or prepare a change |

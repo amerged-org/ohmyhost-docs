@@ -56,7 +56,17 @@ Sending works only once status reports sending as `ready`. An explicit From must
 
 `accepted` means the mail provider accepted the message for sending; it does not establish inbox delivery. After `uncertain` or a network error, keep the idempotency key and message unchanged when checking or retrying. Each send has one recipient, a single-line subject up to 200 characters, required text up to 64 KiB and optional HTML up to 128 KiB. Recipients/replyTo accept provider syntax including apostrophes, trailing underscores and mixed case. Invalid input is `gateway_request_invalid`. An uncertain send whose provider call started can recover under the same key within 23 hours; a claim that never reached authorization may remain uncertain, so observe/report that request rather than inventing recovery or another send. A different message under the same key is `mail_send_conflict`.
 
-Daily limits are 10 sends during the first 24 hours of mail-enabled deployment,25 until day three,50 until day seven and 100 thereafter, Dev/Prod combined. `mail_send_limit_exceeded` waits until the next UTC day. Hard bounces above 5% or complaints above 0.1% over 30 days suspend sending as `mail_reputation_suspended`; report through feedback rather than assuming automatic recovery. Non-retryable 402 codes are `paid_plan_required`, `insufficient_organization_credits` or `project_budget_exceeded`, requiring Paid, credits or a budget change; `mail_rejected` means the provider refused that message. Send one real message through your application and confirm it arrived before claiming email works.
+Daily limits are 10 sends during the first 24 hours of mail-enabled deployment, 25 until day three, 50 until day seven and 100 thereafter, Dev/Prod combined. `mail_send_limit_exceeded` waits until the next UTC day. Hard bounces above 15% or complaints above 0.1% over the active 30-day evaluation window (reset on operator reinstatement) suspend sending and answer HTTP 423 `mail_reputation_suspended` on send while keeping Cloud Runtime env resolution isolated. Sanitized bounce types and failure reasons (with email addresses redacted as `[redacted-email]`) are retained alongside up to 25 recent delivery events so you can diagnose list or template issues before requesting reactivation. Non-retryable 402 codes are `paid_plan_required`, `insufficient_organization_credits` or `project_budget_exceeded`, requiring Paid, credits or a budget change; `mail_rejected` means the provider refused that message. Send one real message through your application and confirm it arrived before claiming email works.
+
+### Inspect mail reputation and request reactivation
+
+Check current reputation state, window metrics, thresholds, and sanitized recent bounce/failure reasons with the CLI, REST API (`GET /v1/projects/{project_id}/mail/reputation`), or MCP (`mail_reputation_get`):
+
+```sh
+ohmyhost mail reputation --project "$PROJECT_ID" --json
+```
+
+When sending is suspended (`423 mail_reputation_suspended`), inspect `recent_events` for the root bounce/failure reasons, clean your recipient list or sender configuration, and open a support ticket via [feedback](/feedback) (`feedback_submit`) or at [https://ohmyho.st/contact](https://ohmyho.st/contact) with your `project_id` to request reactivation. Reinstatement resets the rolling 30-day evaluation window so pre-reactivation bounces do not block new traffic.
 
 ## Receive mail
 

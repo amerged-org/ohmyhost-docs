@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Read the current client contract and published service updates."
 ---
 
+## Client release 0.1.117
+
+Install the matching CLI, MCP, and runtime:
+
+```sh
+npm install --global @amerged/ohmyhost-cli@0.1.117 @amerged/ohmyhost-mcp@0.1.117
+```
+
+- **Mail reputation threshold (15%), sanitized bounce reasons, and customer inspection (`mail reputation` / `mail_reputation_get`).** Raises the 30-day hard-bounce suspension threshold from 5% to 15%, resets the evaluation window upon operator reinstatement, persists sanitized bounce/failure diagnostics, isolates `MailReputationSuspended` from Cloud Runtime `/runtime/resolve` (answering HTTP 423 `mail_reputation_suspended` on bridge send), and exposes `GET /v1/projects/{project_id}/mail/reputation` across REST, SDK, CLI, and MCP.
+- **Enterprise BYO Cloudflare Access Team Login & PGCF Scoped Data Grants.** Adds workspace Identity Provider sync, groups/members/bundles, gateway enforcement, consolidated onboarding webhooks, Workspace Portal (`/portal/:org_id`), and 6-tier PGCF least-privilege Data Grants.
+
 ## Client release 0.1.113
 
 Install the matching CLI, MCP, and runtime:

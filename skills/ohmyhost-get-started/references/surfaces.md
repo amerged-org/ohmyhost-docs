@@ -174,6 +174,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost mail identity authorization-status` — ohmyhost mail identity authorization-status --project ULID --json
 - `ohmyhost mail setup` — ohmyhost mail setup --project ULID --environment ULID --domain DOMAIN --sending true --receiving false --idempotency-key KEY --json
 - `ohmyhost mail status` — ohmyhost mail status --project ULID --environment ULID --json
+- `ohmyhost mail reputation` — ohmyhost mail reputation --project ULID --json (reads 30-day mail reputation metrics, suspension status, and sanitized bounce/complaint reasons)
 - `ohmyhost mail webhook set` — ohmyhost mail webhook set --project ULID --environment ULID --url HTTPS_URL --idempotency-key KEY --json
 - `ohmyhost mail webhook verify` — ohmyhost mail webhook verify --project ULID --environment ULID --idempotency-key KEY --json
 - `ohmyhost mail webhook disable` — ohmyhost mail webhook disable --project ULID --environment ULID --idempotency-key KEY --json
@@ -195,6 +196,42 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost telemetry sinks test` — ohmyhost telemetry sinks test NAME --project ULID --environment dev|prod --json
 - `ohmyhost telemetry monitor get` — ohmyhost telemetry monitor get --project ULID --json
 - `ohmyhost telemetry monitor set` — ohmyhost telemetry monitor set --project ULID --enabled true|false [--interval 1|5|15] [--path /...] --json
+- `ohmyhost company-access provider get` — ohmyhost company-access provider get --org ULID --json
+- `ohmyhost company-access provider set` — ohmyhost company-access provider set --org ULID --mode cloudflare_access|none [--team-domain SLUG_OR_URL] --json
+- `ohmyhost company-access matrix` — ohmyhost company-access matrix --org ULID --json
+- `ohmyhost company-access group create` — ohmyhost company-access group create --org ULID --slug SLUG --name NAME [--description TEXT] [--external-ref REF] --json
+- `ohmyhost company-access group delete` — ohmyhost company-access group delete --org ULID --group ULID --yes --json
+- `ohmyhost company-access group member-add` — ohmyhost company-access group member-add --org ULID --group ULID --member ULID --json
+- `ohmyhost company-access group member-remove` — ohmyhost company-access group member-remove --org ULID --group ULID --member ULID --json
+- `ohmyhost company-access member upsert` — ohmyhost company-access member upsert --org ULID --issuer URL --subject SUB [--type user|service_token] [--email EMAIL] [--name NAME] [--groups ULID[,ULID...]] --json
+- `ohmyhost company-access member revoke` — ohmyhost company-access member revoke --org ULID --member ULID --yes --json
+- `ohmyhost company-access bundle create` — ohmyhost company-access bundle create --org ULID --slug SLUG --name NAME --match all_active_members|group|manual [--match-group ULID] --items-json JSON --json
+- `ohmyhost company-access bundle delete` — ohmyhost company-access bundle delete --org ULID --bundle ULID --yes --json
+- `ohmyhost company-access project get` — ohmyhost company-access project get --project ULID --environment dev|prod --json
+- `ohmyhost company-access project policy-set` — ohmyhost company-access project policy-set --project ULID --environment dev|prod --mode public|cloudflare_access [--aud TAG] [--block-default-host true|false] [--allow-all-members true|false] [--public-paths PATH[,PATH...]] --json
+- `ohmyhost company-access project grant-set` — ohmyhost company-access project grant-set --project ULID --environment dev|prod --subject-kind group|member --subject-id ULID --role viewer|editor|admin --json
+- `ohmyhost company-access project grant-delete` — ohmyhost company-access project grant-delete --project ULID --environment dev|prod --grant ULID --yes --json
+- `ohmyhost company-access sync-cloudflare` — ohmyhost company-access sync-cloudflare --project ULID --environment dev|prod --account HEX32 --cf-token TOKEN --domain HOST --name NAME [--session-duration 24h] [--app-id ID] [--apply-policy true|false] --json
+- `ohmyhost company-access webhook list` — ohmyhost company-access webhook list --org ULID --json
+- `ohmyhost company-access webhook create` — ohmyhost company-access webhook create --org ULID --url HTTPS_URL [--events CSV] [--description TEXT] --json
+- `ohmyhost company-access webhook revoke` — ohmyhost company-access webhook revoke --org ULID --webhook ULID --yes --json
+- `ohmyhost company-access onboarding-deliveries` — ohmyhost company-access onboarding-deliveries --org ULID --json
+- `ohmyhost portal session` — ohmyhost portal session --org ULID --json
+- `ohmyhost portal apps` — ohmyhost portal apps --org ULID [--member ULID] [--email EMAIL] --json
+- `ohmyhost portal templates` — ohmyhost portal templates --org ULID [--category CATEGORY] --json
+- `ohmyhost database grant list` — ohmyhost database grant list --project ULID --environment dev|prod --json
+- `ohmyhost database grant create` — ohmyhost database grant create --project ULID --environment dev|prod --name NAME [--owned-schema SCHEMA] --policy-json JSON [--allow-direct-sql true|false] [--allow-sql-export true|false] --json
+- `ohmyhost database grant get` — ohmyhost database grant get --project ULID --environment dev|prod --grant ULID --json
+- `ohmyhost database grant update` — ohmyhost database grant update --project ULID --environment dev|prod --grant ULID [--policy-json JSON] [--allow-direct-sql true|false] [--allow-sql-export true|false] --json
+- `ohmyhost database grant revoke` — ohmyhost database grant revoke --project ULID --environment dev|prod --grant ULID --yes --json
+- `ohmyhost database grant schema` — ohmyhost database grant schema --project ULID --environment dev|prod --grant ULID [--include-synthetic true|false] --json
+- `ohmyhost database grant binding` — ohmyhost database grant binding --project ULID --environment dev|prod --json
+- `ohmyhost database grant bind` — ohmyhost database grant bind --project ULID --environment dev|prod --grant ULID --json
+- `ohmyhost database grant unbind` — ohmyhost database grant unbind --project ULID --environment dev|prod --yes --json
+- `ohmyhost database grant key-list` — ohmyhost database grant key-list --project ULID --environment dev|prod --grant ULID --json
+- `ohmyhost database grant key-create` — ohmyhost database grant key-create --project ULID --environment dev|prod --grant ULID --name NAME --expires-at ISO --json
+- `ohmyhost database grant key-revoke` — ohmyhost database grant key-revoke --project ULID --environment dev|prod --grant ULID --key ULID --yes --json
+- `ohmyhost database grant query` — ohmyhost database grant query --sql SQL [--mode query|migrate] [--grant-key TOKEN] --json
 
 ## Local MCP tools
 
@@ -338,6 +375,38 @@ reference describes server support; a host may still be checking a new or change
 - `telemetry_sink_test` — Send one synthetic diagnostic test payload synchronously to an existing telemetry sink and return delivery status.
 - `telemetry_monitor_get` — Read the project's opt-in production availability monitor state and last probe outcome.
 - `telemetry_monitor_set` — Configure the project's opt-in production availability monitor (Paid plans only, requires public Prod runtime access).
+- `company_access_provider_get` — Owner-only. Reads the workspace Cloudflare Zero Trust Access provider configuration.
+- `company_access_provider_set` — Owner-only. Configures or disables BYO Cloudflare Zero Trust Access for the workspace.
+- `company_access_matrix_get` — Owner-only. Returns the complete workspace Company Login matrix (provider, groups, members, onboarding bundles, policies, and grants).
+- `company_access_group_create` — Owner-only. Creates a workspace Company Login access group.
+- `company_access_group_delete` — Owner-only. Deletes a workspace Company Login access group not referenced by an active bundle.
+- `company_access_group_member_add` — Owner-only. Enrolls an existing workspace Company Login member into a group.
+- `company_access_group_member_remove` — Owner-only. Removes a workspace Company Login member from a group immediately.
+- `company_access_member_upsert` — Owner-only. Upserts a workspace Company Login employee or service-token principal keyed by issuer and subject.
+- `company_access_member_revoke` — Owner-only. Immediately revokes a workspace Company Login member across all bundled and granted apps.
+- `company_access_bundle_create` — Owner-only. Creates an onboarding access bundle mapping all active members or a group across apps and roles.
+- `company_access_bundle_delete` — Owner-only. Deletes a workspace onboarding access bundle.
+- `project_company_access_get` — Owner-only. Reads the Company Login enforcement policy and direct grants for a project environment.
+- `project_company_access_policy_set` — Owner-only. Configures Company Login mode (public or cloudflare_access), default-host anti-bypass, and public path exemptions for a project environment.
+- `project_company_access_grant_set` — Owner-only. Assigns viewer, editor, or admin access on a project environment to a group or member.
+- `project_company_access_grant_delete` — Owner-only. Removes a direct Company Login grant from a project environment.
+- `company_access_webhook_list` — Owner-only. Lists registered workspace onboarding/offboarding webhook endpoints without signing secrets.
+- `company_access_webhook_revoke` — Owner-only. Revokes an active onboarding webhook endpoint.
+- `company_access_onboarding_deliveries_list` — Owner-only. Lists recent consolidated welcome email and signed webhook delivery audit rows.
+- `workspace_portal_session_get` — Reads workspace portal session metadata, provider status, and counts.
+- `workspace_portal_apps_list` — Lists workspace apps and effective roles for an optional member_id or email.
+- `workspace_portal_templates_list` — Lists the 25 verified OSS SaaS replacement templates with default roles, public_paths, and ohmyhost.yaml snippets.
+- `database_grant_list` — Lists scoped PostgreSQL database data grants for a project environment.
+- `database_grant_create` — Creates a least-privilege PostgreSQL data grant (hidden, schema_only, read_filtered SECURITY BARRIER views, append_only, write_scoped RPC, schema_owner).
+- `database_grant_get` — Reads a scoped PostgreSQL database data grant.
+- `database_grant_update` — Updates policy tiers or SQL toggles on a scoped PostgreSQL database data grant.
+- `database_grant_revoke` — Revokes a scoped database grant and drops its PostgreSQL grant role and BARRIER views.
+- `database_grant_schema` — Introspects visible schema columns, SECURITY BARRIER views, RPCs, and optional synthetic fixtures for a grant without exposing real protected data.
+- `database_grant_binding_get` — Reads the scoped database grant bound to a consumer app environment.
+- `database_grant_bind` — Binds an organization database data grant to a consumer project environment.
+- `database_grant_unbind` — Unbinds a scoped database grant from a consumer project environment.
+- `database_grant_key_list` — Lists scoped database grant API key metadata without secrets.
+- `database_grant_key_revoke` — Revokes a scoped database grant API key immediately.
 - `operation_get` — Read an operation by ID, including the last recorded provider verification step when available.
 - `operation_logs` — Read a bounded snapshot of available operation events for at most ten seconds, stopping at max_events or a terminal event. (local only)
 - `function_runs_list` — List the newest scheduled function runs for one environment.
@@ -361,6 +430,7 @@ reference describes server support; a host may still be checking a new or change
 - `application_domain_identity_authorization_status` — Read the selected project application-domain identity DNS authorization status.
 - `mail_setup` — Configure the project's one production mail domain using its Prod environment ID. (local only)
 - `mail_status` — Read sending and receiving readiness and exact DNS records for the project’s one production mail domain. (local only)
+- `mail_reputation_get` — Read the project's 30-day rolling transactional mail reputation status, thresholds (15% hard bounces, 0.1% complaints), metrics (reset on operator reinstatement), and sanitized recent bounce, complaint, and rejection reasons.
 - `mail_webhook_set` — Set the project's Prod mail webhook to the specified HTTPS endpoint and return its server-only signing secret. (local only)
 - `mail_webhook_verify` — Send a signed test to the Prod application endpoint and enable receiving after it accepts the event.
 - `mail_webhook_disable` — Disable receiving on the project's Prod mail domain and remove its webhook; existing message content becomes inaccessible.
@@ -414,6 +484,20 @@ Current account rights and credential restrictions are checked by the canonical 
 - `billing_portal_create` — Owner-only: return a short-lived Stripe portal URL to the human for invoices, payment methods or cancellation at period end.
 - `billing_recharge_configure` — Owner-only: enable or disable automatic off-session payments.
 - `billing_recharge_get` — Owner-only. Read auto-recharge consent, spending limit and payment status without initiating a charge.
+- `company_access_bundle_create` — Create workspace onboarding access bundle
+- `company_access_bundle_delete` — Delete workspace onboarding access bundle
+- `company_access_group_create` — Create workspace Company Login group
+- `company_access_group_delete` — Delete workspace Company Login group
+- `company_access_group_member_add` — Add member to Company Login group
+- `company_access_group_member_remove` — Remove member from Company Login group
+- `company_access_matrix_get` — Read workspace Company Login access matrix
+- `company_access_member_revoke` — Revoke workspace Company Login member
+- `company_access_member_upsert` — Create or update workspace Company Login member
+- `company_access_onboarding_deliveries_list` — List workspace onboarding email and webhook deliveries
+- `company_access_provider_get` — Read workspace Company Login provider
+- `company_access_provider_set` — Configure workspace Company Login provider
+- `company_access_webhook_list` — List workspace member onboarding webhooks
+- `company_access_webhook_revoke` — Revoke workspace member onboarding webhook
 - `connection_revoke` — Revoke only the current remote connection through its existing consent workflow.
 - `connection_status` — Read protected secret or GitHub handoff status without credentials. For secrets, copy the exact request_id from secret_input_request.
 - `container_job_cancel` — Request cancellation of exactly one run.
@@ -429,6 +513,17 @@ Current account rights and credential restrictions are checked by the canonical 
 - `database_compute_get` — Read current managed database memory, total storage, region and observed state without running SQL or waking the database.
 - `database_compute_set` — Choose fixed database RAM: 256, 512, 1024, 2048 or 4096 MiB.
 - `database_execution_usage_get` — Read metered database execution usage
+- `database_grant_bind` — Bind a scoped database grant to a consumer project environment
+- `database_grant_binding_get` — Read consumer project scoped grant binding
+- `database_grant_create` — Create scoped PostgreSQL database data grant
+- `database_grant_get` — Get scoped PostgreSQL database data grant
+- `database_grant_key_list` — List scoped database grant API keys
+- `database_grant_key_revoke` — Revoke scoped database grant API key
+- `database_grant_list` — List scoped PostgreSQL database data grants
+- `database_grant_revoke` — Revoke scoped PostgreSQL database data grant
+- `database_grant_schema` — Introspect scoped PostgreSQL grant schema and synthetic fixtures
+- `database_grant_unbind` — Unbind scoped database grant from consumer project
+- `database_grant_update` — Update scoped PostgreSQL database data grant
 - `database_migrate` — Apply the migration files at commit_sha to the project's selected Dev or Prod database, provisioning it if needed.
 - `database_query` — Read one owner-authorized Dev or Prod database query (at most 100 rows, five-second timeout).
 - `database_reset` — Reset the Dev or Prod PostgreSQL database in place.
@@ -492,6 +587,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `mail_message_get` — Read only this project's Prod-received message before the hard 72-hour expiry.
 - `mail_message_retry` — Retry the Prod customer webhook within its shared budget: initial attempt plus at most three retries, all before 72 hours from receipt.
 - `mail_messages_list` — List the Prod environment's owned handoff metadata younger than 72 hours.
+- `mail_reputation_get` — Read the project's 30-day rolling transactional mail reputation status, thresholds (15% hard bounces, 0.1% complaints), metrics (reset on operator reinstatement), and sanitized recent bounce, complaint, and rejection reasons.
 - `mail_webhook_disable` — Disable receiving on the project's Prod mail domain and remove its webhook; existing message content becomes inaccessible.
 - `mail_webhook_verify` — Send a signed test to the Prod application endpoint and enable receiving after it accepts the event.
 - `native_auth_config_get` — Read Native Auth configuration
@@ -521,6 +617,10 @@ Current account rights and credential restrictions are checked by the canonical 
 - `preview_stop` — Stop a project environment preview
 - `project_budget_get` — Read the owner's project UTC-month budget, this month's use and open reservations.
 - `project_budget_set` — Set an owner's optional monthly project budget in microcredits (1000000 = one credit).
+- `project_company_access_get` — Read project environment Company Login policy and grants
+- `project_company_access_grant_delete` — Delete project Company Login grant
+- `project_company_access_grant_set` — Grant group or member access to project environment
+- `project_company_access_policy_set` — Set project environment Company Login policy
 - `project_context_get` — Read current project context for an agent
 - `project_create` — Create a project
 - `project_data_change` — Owner-only. Apply a Dev or Prod data assignment change using change, if_match, confirmation_token, confirmed: true and an idempotency key.
@@ -585,11 +685,14 @@ Current account rights and credential restrictions are checked by the canonical 
 - `workspace_mail_domain_get` — Read one authorized workspace sending domain
 - `workspace_mail_domain_retire` — Retire an unused workspace mail domain
 - `workspace_mail_domains_list` — List authorized workspace sending domains
+- `workspace_portal_apps_list` — List workspace portal apps and effective member roles
+- `workspace_portal_session_get` — Get workspace portal session and counts
+- `workspace_portal_templates_list` — List the 25 verified OSS SaaS replacement templates
 - `workspace_setup` — Workspace creation/selection uses the existing portal setup workflow. Follow tools/list for this workflow's exact MCP arguments; never submit secret values in chat or tool arguments.
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `551ef750bafe0bbb15800b1c05f9cd4d6d20b6d01719780e2b103b2160e3ab7a`.
+Master Tool Contract SHA-256: `1e14a6cb70949544bb89bd06eeeb953e2b41291b3d94fab9733aeec5835dd3ec`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

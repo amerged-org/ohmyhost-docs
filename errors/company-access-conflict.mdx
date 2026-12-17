@@ -1,0 +1,12 @@
+---
+title: "Company access conflict"
+description: "What the `company_access_conflict` error means and what to do next."
+---
+
+The API, CLI and MCP return `company_access_conflict` with HTTP 409. Repeating the same request, with the same idempotency key, after a wait can succeed.
+
+## What to do
+
+The requested Company Login change conflicts with the workspace provider, existing slug, or bundle reference. Inspect 'ohmyhost company-access matrix --org ULID --json' first.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.
