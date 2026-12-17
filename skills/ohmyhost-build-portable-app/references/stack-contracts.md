@@ -132,12 +132,26 @@ The runtime does not inject a public app URL or an environment-name variable. De
 
 Same-origin and `blob:` audio/video playback (`media-src 'self' blob:`) is allowed by default across all runtimes (static, edge, and `functions`); stream stored media through an authorized application route instead of embedding a signed R2 URL.
 
-Microphone access stays blocked by default. Server-rendered HTML can opt in with `Permissions-Policy: microphone=(self)` in `public/_headers` (or as a response header from a `functions` Worker) and a redeployment; static asset pages cannot opt in. Anything broader is ignored, and camera and geolocation stay blocked.
+Microphone access stays blocked by default. Server-rendered HTML can opt in with `Permissions-Policy: microphone=(self)` in `public/_headers` (or as a response header from a `functions` Worker) and a redeployment; static asset pages cannot opt in. Anything broader is ignored. Camera access stays blocked.
 
 ```text
 /*
   Permissions-Policy: microphone=(self)
 ```
+
+## Browser geolocation
+
+For an app that needs the user's location, merge this setting into the existing `ohmyhost.yaml` and preserve the other runtime options.
+
+```yaml
+runtime:
+  browser:
+    geolocation: true
+```
+
+With `runtime.browser.geolocation` enabled, a project Live Preview on the current saved source and a deployed site on its default or custom domain serve HTML with `geolocation=(self)` in `Permissions-Policy`. Guest drafts stay blocked. Omit the setting or use `false` to block access. A response header or `public/_headers` alone cannot grant it.
+
+Wait for the saved version to appear in Preview and redeploy to change a deployed site. Open the HTTPS app directly. Request location with `navigator.geolocation` after a user action and handle denial. The browser and operating system still control permission. Check each origin and any installed app separately.
 
 ## Browser security (CSP)
 

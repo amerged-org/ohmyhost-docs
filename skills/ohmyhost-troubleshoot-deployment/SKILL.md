@@ -3,7 +3,7 @@ name: ohmyhost-troubleshoot-deployment
 description: Use when a preview does not start, an app does not open, publishing is stuck, a scheduled job did not run, or mail or files fail. Diagnose the original work, resume it when possible, report a problem or feature request, and check support replies.
 metadata:
   author: amerged
-  version: "0.1.117"
+  version: "0.1.118"
 ---
 
 # Diagnose a deployment
@@ -115,6 +115,8 @@ means the supplied fetch threw before a response was received. `gateway_timeout`
 configured wait expired. Keep raw upstream text and runtime keys out of reports. The database
 continues to use its separate `OHMYHOST_DATABASE` service binding.
 
+For a location error, check `runtime.browser.geolocation` in the saved `ohmyhost.yaml`. Only `true` enables location requests on the app’s own HTTPS origin. Check for `geolocation=(self)` in the current HTML response and verify the browser’s site permission. Guest drafts cannot opt in.
+
 Same-origin and `blob:` audio/video playback (`media-src 'self' blob:`) is allowed by default on all runtimes (including `functions`). A denied microphone is not a platform bug: add the `Permissions-Policy: microphone=(self)` opt-in from the portable-app Skill's [runtime contracts](../ohmyhost-build-portable-app/references/stack-contracts.md) and redeploy. If planning or `ohmyhost init --dry-run` reports `runtime_source_file_too_large`, split the named server/Worker module under 1 MiB or move static files to `public/` or private storage.
 
 If `connection_status` returns `secret_request_not_found` (404), copy the exact `request_id` returned by `secret_input_request` into `connection_status`. Check `secrets_list` and create a new request only if the secret is missing.
@@ -129,4 +131,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.117. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.118. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
