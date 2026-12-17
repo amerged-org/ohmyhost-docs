@@ -30,6 +30,7 @@ These are examples: remove unused groups and use the exact origins your app need
 | `scripts`, `styles`, `images`, `fonts` | External resources in the matching CSP directive.                   |
 | `frames`                               | Origins the application may embed.                                  |
 | `frameAncestors`                       | Origins allowed to embed the application.                           |
+| `geolocation`                          | Allow the app's own HTTPS origin to request the user's location.    |
 | `workers.self`, `workers.blob`         | Opt in to workers from the app origin or blob URLs.                 |
 | `cors.origins`                         | Origins permitted to call the application's HTTP API.               |
 | `cors.credentials`                     | Additional explicit consent for cross-origin requests with cookies. |
@@ -53,6 +54,22 @@ Microphone access stays blocked by default. Server HTML runtimes can opt in via 
   Permissions-Policy: microphone=(self)
 ```
 
-Redeploy after changing it. Static pages cannot opt in to microphone access; camera and geolocation stay blocked. Eval, browser WASM and service-worker behavior have no general support promise.
+Redeploy after changing it. Static pages cannot opt in to microphone access. Camera access stays blocked. Eval, browser WASM and service-worker behavior have no general support promise.
+
+## Browser geolocation
+
+Location access is blocked by default. To let a static or server-rendered app request location, merge this setting into your project's `ohmyhost.yaml`.
+
+```yaml
+runtime:
+  browser:
+    geolocation: true
+```
+
+Save the change and wait for the [live preview](/previews) to apply that version. Guest drafts and previews running an older version stay blocked. Redeploy to update the site on its default or custom domain.
+
+Open the app directly over HTTPS and check the page's `Permissions-Policy` response header. For HTTP 200 responses with `Content-Type: text/html` served as pages, the gateway sends `geolocation=(self)`. Only the page's own origin can request location. Downloads stay blocked. Neither `public/_headers` nor app response headers can override `runtime.browser.geolocation`. Set it to `false` or remove it to restore `geolocation=()`.
+
+The browser and operating system still control permission. Request location with `navigator.geolocation` after a user action. If the user declines, offer an alternative such as entering a location manually. Test each origin separately. For an iPhone PWA, test both in Safari and from the Home Screen.
 
 [Frameworks](/frameworks/vite) · [Application auth](/application-auth) · [Private files](/files) · [Runtime limits](/limits).
