@@ -22,7 +22,7 @@ Each grant creates a dedicated non-superuser PostgreSQL role (`omh_grant_<suffix
 | `read_filtered` | Restricted view definition + allowlisted columns | Read-only through `WITH (security_barrier = true)` view in `omh_grant_views` enforcing `row_filter_sql` |
 | `append_only` | Allowlisted columns for target table | `INSERT` only (`columns` allowlist if configured), zero `SELECT`/`UPDATE`/`DELETE` |
 | `write_scoped` | Exposed parameter/return types of allowlisted RPC functions | `EXECUTE` on allowlisted `rpc_functions` only |
-| `schema_owner` | Full metadata for the grant's isolated `owned_schema` (e.g. `marketing`) | Full `SELECT`/`INSERT`/`UPDATE`/`DELETE` on owned tables + AST-guarded DDL via `mode: "migrate"` |
+| `schema_owner` | Full metadata for the grant's isolated `owned_schema` (e.g. `marketing`) | Full `SELECT`/`INSERT`/`UPDATE`/`DELETE` on owned tables; apply DDL through reviewed workspace migrations (`mode: "migrate"` on scoped keys is disabled) |
 
 Because `omh_grant_*` holds usage/DML privileges rather than object ownership, revoking a grant always runs `DROP ROLE` cleanly without leaving orphan tables behind.
 
@@ -152,7 +152,7 @@ ohmyhost database grant unbind \
 
 In MCP, use `database_grant_bind`, `database_grant_binding_get`, and `database_grant_unbind`.
 
-## Step 4: Mint scoped API keys (`omh_dgk_*`) and run queries or migrations
+## Step 4: Mint scoped API keys (`omh_dgk_*`) and run queries
 
 Issue a SHA-256-hashed scoped bearer key tied strictly to that grant (`database grant key-create`, returning the `key` starting with `omh_dgk_` once at creation; inspect keys with `database grant key-list` / `database_grant_key_list`):
 
@@ -166,9 +166,7 @@ ohmyhost database grant key-create \
   --json
 ```
 
-Use that scoped key with `POST /v1/database-grants/query` (or CLI `ohmyhost database grant query`) in two modes:
-
-1. **`mode: "query"`** (executes strictly as `omh_grant_<suffix>` — `hidden` and `schema_only` tables fail with `42501`):
+Use that scoped key with `POST /v1/database-grants/query` (or CLI `ohmyhost database grant query`) in **`mode: "query"`**, which executes strictly as `omh_grant_<suffix>` so `hidden` and `schema_only` tables fail with `42501`:
 
 ```sh
 ohmyhost database grant query \
@@ -178,18 +176,8 @@ ohmyhost database grant query \
   --json
 ```
 
-2. **`mode: "migrate"`** (requires `owned_schema` on the grant; validates pure DDL through the migration AST guard, permits only `CREATE/ALTER/DROP` inside `owned_schema` plus `REFERENCES` on `schema_only` tables where `allow_references: true` is set, and rejects `SELECT`, `LIKE`, `INHERITS`, `VIEW`, `SECURITY DEFINER`, `pg_stats`, or `SET ROLE`):
-
-```sh
-ohmyhost database grant query \
-  --mode migrate \
-  --grant-key "$OMH_DGK_KEY" \
-  --sql 'CREATE TABLE marketing.campaigns (id bigserial PRIMARY KEY, customer_id bigint REFERENCES core.customers(id), name text NOT NULL)' \
-  --json
-```
-
 <Note>
-  Key creation (`database grant key-create`) and direct `omh_dgk_*` execution (`database grant query`) stay in the Owner CLI / REST workflow so secret scoped keys never need to enter unprivileged prompts.
+  `mode: "migrate"` is disabled for scoped `omh_dgk_*` keys. Apply DDL for your `owned_schema` through reviewed workspace migrations (`ohmyhost deploy` or `database_migrate`). Key creation (`database grant key-create`) and direct `omh_dgk_*` execution (`database grant query`) stay in the Owner CLI / REST workflow so secret scoped keys never need to enter unprivileged prompts.
 </Note>
 
 ## Step 5: Revoke keys and drop grants cleanly

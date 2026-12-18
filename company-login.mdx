@@ -104,7 +104,7 @@ Matching rules are `all_active_members`, `group` (requires `--match-group`), or 
 
 ## Step 4: Protect each app and block default-host bypass
 
-Enable `cloudflare_access` per project environment (`dev` or `prod`) and grant groups or members explicit app roles (`viewer`, `editor`, or `admin`):
+Enable `cloudflare_access` on your **`prod`** environment custom hostname and grant groups or members explicit app roles (`viewer`, `editor`, or `admin`). Keep `dev` on OhMyHost's protected Dev access flow—setting `block_default_host: true` on `dev` blocks Dev's only `*.check.omh.st` URL.
 
 1. **Sync directly with Cloudflare Access** (recommended — uses your one-shot Cloudflare API token without storing it, writes the allowlist of active member emails to Cloudflare Access, and optionally applies the returned `aud` directly onto the environment):
 
@@ -136,7 +136,7 @@ ohmyhost company-access project policy-set \
 ```
 
 <Warning>
-  Keep `block_default_host: true` (the default) on protected environments. When enabled, direct requests to your project's platform hosting hostname (`*.check.omh.st`) are rejected with HTTP `403`, preventing anyone from bypassing Cloudflare Zero Trust in front of your custom domain. Path exemptions in `public_paths` (for health checks or verified provider webhooks) are normalized against path traversal (`..` and encoded segments) before matching.
+  Keep `block_default_host: true` (the default) on protected `prod` environments. When enabled, direct requests to your project's platform hosting hostname (`*.check.omh.st`) are rejected with HTTP `403`, preventing anyone from bypassing Cloudflare Zero Trust in front of your custom domain. Live Preview URLs (`*.preview.omh.st` and `*.preview.dev.omh.st`) are also refused on environments protected by Company Login so preview links cannot bypass Cloudflare Access. Path exemptions in `public_paths` (for health checks or verified provider webhooks) are normalized against path traversal (`..` and encoded segments) before matching.
 </Warning>
 
 3. **Grant per-app roles** directly beyond onboarding bundles when needed (`project_company_access_grant_set`, removed via `project_company_access_grant_delete`):
@@ -153,7 +153,15 @@ ohmyhost company-access project grant-set \
 
 ## Step 5: Read company user identity and roles in your app
 
-Before any request reaches your application Worker on a protected target, the ohmyho.st Shared Gateway verifies the RS256 Cloudflare Access JWT (`Cf-Access-Jwt-Assertion` or `CF_Authorization` cookie) against `<team_domain>/cdn-cgi/access/certs`, checks live Core member state (`revocation_epoch`, group grants, and bundles), enforces `Cache-Control: private, no-store`, strips any client-supplied `cf-access-*` and `x-ohmyhost-*` headers, and injects verified identity headers.
+Before routing a request to your application Worker on a protected target, the ohmyho.st Shared Gateway verifies the RS256 Cloudflare Access JWT in the `Cf-Access-Jwt-Assertion` header against `<team_domain>/cdn-cgi/access/certs`, checks live Core member state (`revocation_epoch`, group grants, and bundles), enforces `Cache-Control: private, no-store`, strips any client-supplied `cf-access-*` and `x-ohmyhost-*` headers, and injects verified identity headers:
+
+- `X-OhMyHost-User-Email` (when present in the verified JWT)
+- `X-OhMyHost-User-Sub`
+- `X-OhMyHost-User-Groups` (comma-separated authorized group IDs)
+- `X-OhMyHost-User-Roles` (resolved role: `viewer`, `editor`, or `admin`)
+- `X-OhMyHost-Company-Member-Id`
+
+Live Preview URLs are refused on environments protected by Company Login instead of serving previews without Cloudflare Access verification.
 
 Install `@ohmyhost/customer-runtime` and enforce roles in your route handlers with `requireWorkspaceUser` or inspect them with `readCompanyAccessUser`:
 
@@ -206,7 +214,7 @@ Store the one-time returned `signing_secret` (`whsec_...`) securely and verify e
 
 ## Step 7: Use the Workspace Portal
 
-Every organization includes a unified **Workspace Portal** combining an Employee App Launcher, IT governance matrix summary, and the 25 verified OSS SaaS templates catalog:
+Every organization includes a unified **Workspace Portal** combining an Employee App Launcher, IT governance matrix summary, and the Workspace Portal starter templates catalog:
 
 - **Browser UI:** open `/portal/{organization_id}` on your API origin (`https://api.ohmyho.st/portal/{organization_id}`) and load your workspace session.
 - **CLI & MCP:**
