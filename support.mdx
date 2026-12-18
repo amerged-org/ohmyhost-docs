@@ -25,7 +25,11 @@ Keep the receipt ID and ask for the status whenever you want an update:
 What is the status of my ohmyho.st report <receipt ID>?
 ```
 
-The agent reads `feedback_status`: `received`, `in_review`, `planned`, `in_progress`, `resolved` with the release that contains the fix, or `closed` with an explanation. Replies from ohmyho.st appear there. You are not notified by email, and there is no list of past reports. [Report fields and status details](/feedback).
+Your agent checks `feedback_status` for the latest status and replies from ohmyho.st. A report can be `received`, `in_review`, `planned`, `in_progress`, `resolved` with the release that contains the fix or feature, or `closed` with an explanation. There is no list of past reports. [Report fields and status details](/feedback).
+
+When a fix or requested feature goes live in Production and we mark the ticket `resolved`, we also send one email per ticket and release. It includes the activation steps from our approved reply. We send it only to the original reporter's verified email address if they are still an active member of the workspace.
+
+Other statuses do not trigger email. We do not send emails for past resolutions. Delivery is not guaranteed, so use `feedback_status` to confirm the outcome.
 
 ## When your agent cannot report
 
