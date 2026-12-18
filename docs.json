@@ -55,6 +55,7 @@
               "frameworks/tanstack",
               "functions",
               "application-auth",
+              "company-login",
               "browser-security",
               "post-quantum-security",
               "secrets",
@@ -67,6 +68,7 @@
             "pages": [
               "database",
               "row-level-security",
+              "database-grants",
               "files",
               "domains",
               "email",

@@ -1,0 +1,214 @@
+---
+title: "Scoped database grants & multi-app data sharing"
+description: "Share one managed PostgreSQL database safely across internal apps, departments, and AI coding agents with six least-privilege tiers, schema-only introspection, and scoped API keys (Free & Paid)."
+---
+
+Share one managed PostgreSQL database (`PGCF`) safely across multiple apps, teams, or AI coding agents—without giving new features or external builders access to sensitive tables like salaries, time tracking, or invoices.
+
+Scoped Database Data Grants are available on both **Free and Paid** workspaces. You can test schemas with synthetic data, isolate departments, bind grants across workspace projects, and revoke credentials cleanly on any plan.
+
+<Note>
+  **Typical multi-app scenario:** Your core internal app stores payroll (`hr.salaries`), time tracking (`ops.hours`), and orders (`core.customers`, `core.orders`) in one PostgreSQL database. You want a marketing team or an AI coding assistant to build a marketing analytics app with its own `marketing` tables—and link campaigns to `core.customers(id)` or read non-PII paid order stats—without ever seeing `hr.salaries` rows or creating a second isolated database that duplicates customer records.
+</Note>
+
+## How scoped grants work
+
+Each grant creates a dedicated non-superuser PostgreSQL role (`omh_grant_<suffix>`) plus schema/table rules stored in the control plane:
+
+| Tier | Introspection (`GET .../schema`) | Runtime SQL permissions (`POST /v1/database-grants/query`) |
+| --- | --- | --- |
+| `hidden` | Completely omitted from schema output | Denied by PostgreSQL (`42501`) |
+| `schema_only` | Columns, types, constraints, and optional deterministic synthetic rows (`synthetic_rows`) | Zero `SELECT`/DML; optional `allow_references: true` grants `REFERENCES` only for foreign keys |
+| `read_filtered` | Restricted view definition + allowlisted columns | Read-only through `WITH (security_barrier = true)` view in `omh_grant_views` enforcing `row_filter_sql` |
+| `append_only` | Allowlisted columns for target table | `INSERT` only (`columns` allowlist if configured), zero `SELECT`/`UPDATE`/`DELETE` |
+| `write_scoped` | Exposed parameter/return types of allowlisted RPC functions | `EXECUTE` on allowlisted `rpc_functions` only |
+| `schema_owner` | Full metadata for the grant's isolated `owned_schema` (e.g. `marketing`) | Full `SELECT`/`INSERT`/`UPDATE`/`DELETE` on owned tables + AST-guarded DDL via `mode: "migrate"` |
+
+Because `omh_grant_*` holds usage/DML privileges rather than object ownership, revoking a grant always runs `DROP ROLE` cleanly without leaving orphan tables behind.
+
+## Step 1: Create a scoped database grant
+
+Define a `policy` listing rules per schema/table and, optionally, declare an `owned_schema` (such as `marketing`) where the consumer app or AI agent can create its own tables.
+
+<CodeGroup>
+```sh CLI
+ohmyhost database grant create \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --name marketing-app \
+  --owned-schema marketing \
+  --policy-json '{
+    "rules": [
+      { "schema": "hr", "table": null, "tier": "hidden" },
+      { "schema": "core", "table": "customers", "tier": "schema_only", "allow_references": true },
+      {
+        "schema": "core",
+        "table": "orders",
+        "tier": "read_filtered",
+        "columns": ["id", "status", "total_cents"],
+        "row_filter_sql": "status = '\''paid'\''",
+        "view_name": "paid_orders"
+      },
+      { "schema": "marketing", "table": null, "tier": "schema_owner" }
+    ]
+  }' \
+  --json
+```
+
+```json MCP (database_grant_create)
+{
+  "project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "environment": "prod",
+  "name": "marketing-app",
+  "owned_schema": "marketing",
+  "policy": {
+    "rules": [
+      { "schema": "hr", "table": null, "tier": "hidden" },
+      { "schema": "core", "table": "customers", "tier": "schema_only", "allow_references": true },
+      {
+        "schema": "core",
+        "table": "orders",
+        "tier": "read_filtered",
+        "columns": ["id", "status", "total_cents"],
+        "row_filter_sql": "status = 'paid'",
+        "view_name": "paid_orders"
+      },
+      { "schema": "marketing", "table": null, "tier": "schema_owner" }
+    ]
+  }
+}
+```
+
+```http REST
+POST /v1/projects/{project_id}/environments/{environment}/database/grants
+Authorization: Bearer <OHMYHOST_TOKEN>
+Content-Type: application/json
+
+{
+  "name": "marketing-app",
+  "owned_schema": "marketing",
+  "policy": {
+    "rules": [
+      { "schema": "hr", "table": null, "tier": "hidden" },
+      { "schema": "core", "table": "customers", "tier": "schema_only", "allow_references": true },
+      { "schema": "marketing", "table": null, "tier": "schema_owner" }
+    ]
+  }
+}
+```
+</CodeGroup>
+
+<Warning>
+  `read_filtered` views run inside `omh_grant_views` with `WITH (security_barrier = true)`. This blocks PostgreSQL side-channel probes (such as division-by-zero `CASE` predicates designed to leak filtered rows) from running before your `row_filter_sql` predicate filters out unauthorized rows.
+</Warning>
+
+Other lifecycle operations:
+- **List grants:** `ohmyhost database grant list --project "$PROJECT_ID" --environment prod --json` (`database_grant_list`)
+- **Read a grant:** `ohmyhost database grant get --project "$PROJECT_ID" --environment prod --grant "$GRANT_ID" --json` (`database_grant_get`)
+- **Update policy:** `ohmyhost database grant update --project "$PROJECT_ID" --environment prod --grant "$GRANT_ID" --policy-json '...' --json` (`database_grant_update`)
+
+## Step 2: Introspect schemas safely for AI builders (`schema_only`)
+
+Let developers or AI coding tools inspect the schema they are allowed to build against—without ever exposing production records from `schema_only` tables or revealing `hidden` schemas:
+
+```sh
+ohmyhost database grant schema \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --grant "$GRANT_ID" \
+  --include-synthetic true \
+  --json
+```
+
+MCP callers use `database_grant_schema`. The response returns:
+- `objects`: column names, types, nullable flags, primary keys, foreign key references, and enum values for non-`hidden` objects.
+- `synthetic_rows` (for `schema_only` objects when `include_synthetic` is enabled): deterministic fake sample rows generated from column types so an AI agent understands table shapes without reading real rows.
+
+## Step 3: Bind a grant to another project (`bind-grant`)
+
+If you deploy the marketing frontend as its own ohmyho.st project within the same workspace, bind the database grant directly to that consumer project without provisioning another database slot:
+
+```sh
+# Bind grant to the consumer project's environment
+ohmyhost database grant bind \
+  --project "$MARKETING_PROJECT_ID" \
+  --environment prod \
+  --grant "$GRANT_ID" \
+  --json
+
+# Inspect active binding on a project environment
+ohmyhost database grant binding \
+  --project "$MARKETING_PROJECT_ID" \
+  --environment prod \
+  --json
+
+# Remove binding later
+ohmyhost database grant unbind \
+  --project "$MARKETING_PROJECT_ID" \
+  --environment prod \
+  --yes \
+  --json
+```
+
+In MCP, use `database_grant_bind`, `database_grant_binding_get`, and `database_grant_unbind`.
+
+## Step 4: Mint scoped API keys (`omh_dgk_*`) and run queries or migrations
+
+Issue a SHA-256-hashed scoped bearer key tied strictly to that grant (`database grant key-create`, returning the `key` starting with `omh_dgk_` once at creation; inspect keys with `database grant key-list` / `database_grant_key_list`):
+
+```sh
+ohmyhost database grant key-create \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --grant "$GRANT_ID" \
+  --name marketing-runtime \
+  --expires-at 2027-01-01T00:00:00Z \
+  --json
+```
+
+Use that scoped key with `POST /v1/database-grants/query` (or CLI `ohmyhost database grant query`) in two modes:
+
+1. **`mode: "query"`** (executes strictly as `omh_grant_<suffix>` — `hidden` and `schema_only` tables fail with `42501`):
+
+```sh
+ohmyhost database grant query \
+  --mode query \
+  --grant-key "$OMH_DGK_KEY" \
+  --sql 'SELECT id, status, total_cents FROM omh_grant_views.paid_orders LIMIT 20' \
+  --json
+```
+
+2. **`mode: "migrate"`** (requires `owned_schema` on the grant; validates pure DDL through the migration AST guard, permits only `CREATE/ALTER/DROP` inside `owned_schema` plus `REFERENCES` on `schema_only` tables where `allow_references: true` is set, and rejects `SELECT`, `LIKE`, `INHERITS`, `VIEW`, `SECURITY DEFINER`, `pg_stats`, or `SET ROLE`):
+
+```sh
+ohmyhost database grant query \
+  --mode migrate \
+  --grant-key "$OMH_DGK_KEY" \
+  --sql 'CREATE TABLE marketing.campaigns (id bigserial PRIMARY KEY, customer_id bigint REFERENCES core.customers(id), name text NOT NULL)' \
+  --json
+```
+
+<Note>
+  Key creation (`database grant key-create`) and direct `omh_dgk_*` execution (`database grant query`) stay in the Owner CLI / REST workflow so secret scoped keys never need to enter unprivileged prompts.
+</Note>
+
+## Step 5: Revoke keys and drop grants cleanly
+
+Revoke individual keys immediately via `ohmyhost database grant key-revoke` (`database_grant_key_revoke`), or revoke the entire grant so all associated API keys, consumer bindings, views, and the PostgreSQL `omh_grant_*` role are dropped atomically:
+
+```sh
+ohmyhost database grant revoke \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --grant "$GRANT_ID" \
+  --yes \
+  --json
+```
+
+The response reports `role_dropped_at` once PostgreSQL has cleanly dropped the role.
+
+## Related guides
+
+- [Postgres queries, writes and compute](/database) for general database bindings, migrations, and SQL limits.
+- [Row-level security](/row-level-security) for end-user row isolation inside a single application using `database.withRls()`.
+- [Company login with Cloudflare Zero Trust](/company-login) to put multiple internal apps behind one company SSO login and role matrix (Paid).

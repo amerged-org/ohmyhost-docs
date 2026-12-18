@@ -1,0 +1,221 @@
+---
+title: "Company login with Cloudflare Zero Trust"
+description: "Give your internal apps your company login and company SSO through Cloudflare Zero Trust, with role-based app access, anti-bypass protection, onboarding webhooks, and the Workspace Portal (Paid)."
+---
+
+Give your apps your company login and company single sign-on (SSO). All your internal ohmyho.st apps can share one company login, and you centrally grant features, rights, roles (`viewer`, `editor`, `admin`), and access across apps based on roles and team groups.
+
+Company Login, Cloudflare Zero Trust policy enforcement, onboarding webhooks, and the Workspace Portal require an active **Paid** plan (`paid_plan_required` HTTP `402` on Free workspaces; see [Credit prices](/pricing)). If your workspace already has policies configured and returns to Free, read access, `mode: "none"` / `mode: "public"` disabling, and member/grant deletions remain available for cleanup.
+
+## Prerequisites
+
+- A **Paid** ohmyho.st workspace (`integrations:manage` / Owner permissions).
+- A Cloudflare account with **Cloudflare Zero Trust** (Cloudflare Access) enabled and an identity provider connected inside Cloudflare (Google Workspace, Microsoft Entra ID, Okta, One-Time PIN, or service tokens).
+- A custom hostname connected to each internal application ([Connect a domain](/domains)). For non-apex Cloudflare-managed `CNAME` hostnames, you can opt in to Cloudflare proxying (Orange-to-Orange / O2O) so Cloudflare Access runs in front of your custom domain.
+
+<Note>
+  Cloudflare Zero Trust (`cloudflare_access`) and your end-user app auth (such as Omh Native Auth or Better Auth) solve different problems. Use **Company Login** when employees sign in with an existing corporate account across multiple internal tools without building separate login flows per app.
+</Note>
+
+## Step 1: Configure Cloudflare Zero Trust
+
+1. In the [Cloudflare Zero Trust dashboard](https://one.dash.cloudflare.com/), connect your identity provider under **Settings → Authentication → Login methods** (for example Google Workspace, Microsoft Entra ID, or Okta).
+2. Note your Cloudflare Access **team domain** slug or hostname (for example `acme` or `acme.cloudflareaccess.com`). ohmyho.st normalizes this to `https://acme.cloudflareaccess.com`.
+3. Choose whether ohmyho.st should create/update each Self-Hosted Access Application for you automatically in Step 4 (`company-access sync-cloudflare`), or create one manually in Cloudflare Zero Trust under **Access → Applications** and copy its **Application Audience (AUD) Tag**.
+
+## Step 2: Connect Cloudflare Access to your workspace
+
+Register your Cloudflare Zero Trust team domain on the ohmyho.st organization once so every internal app in the workspace shares the same company login issuer.
+
+<CodeGroup>
+```sh CLI
+ohmyhost company-access provider set \
+  --org "$ORGANIZATION_ID" \
+  --mode cloudflare_access \
+  --team-domain acme \
+  --json
+```
+
+```json MCP (company_access_provider_set)
+{
+  "organization_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "mode": "cloudflare_access",
+  "team_domain": "https://acme.cloudflareaccess.com"
+}
+```
+
+```http REST
+PUT /v1/organizations/{organization_id}/company-access/provider
+Authorization: Bearer <OHMYHOST_TOKEN>
+Content-Type: application/json
+
+{
+  "mode": "cloudflare_access",
+  "team_domain": "https://acme.cloudflareaccess.com"
+}
+```
+</CodeGroup>
+
+To inspect the current workspace provider or full access matrix later, run `ohmyhost company-access provider get --org "$ORGANIZATION_ID" --json` (`company_access_provider_get`) or `ohmyhost company-access matrix --org "$ORGANIZATION_ID" --json` (`company_access_matrix_get`).
+
+## Step 3: Create groups, members, and onboarding bundles
+
+Model teams as workspace **groups**, enroll **members** (human `user` principals or non-interactive `service_token` principals keyed by `(issuer, subject)`), and define **onboarding bundles** so every new employee in a team receives default app access and roles automatically.
+
+1. Create a workspace group (optionally pass `--external-ref` matching a group claim in your IdP / Cloudflare Access token for automatic just-in-time group resolution):
+
+```sh
+ohmyhost company-access group create \
+  --org "$ORGANIZATION_ID" \
+  --slug sales \
+  --name "Sales Team" \
+  --external-ref "Okta-Sales" \
+  --json
+```
+
+2. Upsert a member (you can assign them to groups directly or use `ohmyhost company-access group member-add` / `member-remove`):
+
+```sh
+ohmyhost company-access member upsert \
+  --org "$ORGANIZATION_ID" \
+  --issuer "https://acme.cloudflareaccess.com" \
+  --subject "sub-alice" \
+  --type user \
+  --email "alice@acme.example" \
+  --name "Alice Example" \
+  --groups "$GROUP_ID" \
+  --json
+```
+
+3. Create an onboarding bundle so all members of `sales` receive `editor` access on your CRM and `viewer` access on finance tools:
+
+```sh
+ohmyhost company-access bundle create \
+  --org "$ORGANIZATION_ID" \
+  --slug sales-onboarding \
+  --name "Sales Onboarding" \
+  --match group \
+  --match-group "$GROUP_ID" \
+  --items-json '[{"project_id":"01ARZ3NDEKTSV4RRFFQ69G5PRM","environment":"prod","role":"editor"}]' \
+  --json
+```
+
+Matching rules are `all_active_members`, `group` (requires `--match-group`), or `manual`. When an employee leaves, run `ohmyhost company-access member revoke --org "$ORGANIZATION_ID" --member "$MEMBER_ID" --yes --json` (`company_access_member_revoke` or `DELETE /v1/organizations/{organization_id}/company-access/members/{member_id}`). That immediately increments `revocation_epoch` and blocks access on the very next HTTP request.
+
+## Step 4: Protect each app and block default-host bypass
+
+Enable `cloudflare_access` per project environment (`dev` or `prod`) and grant groups or members explicit app roles (`viewer`, `editor`, or `admin`):
+
+1. **Sync directly with Cloudflare Access** (recommended — uses your one-shot Cloudflare API token without storing it, writes the allowlist of active member emails to Cloudflare Access, and optionally applies the returned `aud` directly onto the environment):
+
+```sh
+ohmyhost company-access sync-cloudflare \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --account "$CF_ACCOUNT_ID" \
+  --cf-token "$CF_API_TOKEN" \
+  --domain "crm.acme.example" \
+  --name "Acme CRM" \
+  --session-duration 24h \
+  --apply-policy true \
+  --json
+```
+
+2. **Or configure the project environment policy manually** with the Audience tag from Cloudflare Zero Trust (`project_company_access_policy_set`):
+
+```sh
+ohmyhost company-access project policy-set \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --mode cloudflare_access \
+  --aud "$CF_ACCESS_AUD" \
+  --block-default-host true \
+  --allow-all-members false \
+  --public-paths /health,/webhooks/stripe \
+  --json
+```
+
+<Warning>
+  Keep `block_default_host: true` (the default) on protected environments. When enabled, direct requests to your project's platform hosting hostname (`*.check.omh.st`) are rejected with HTTP `403`, preventing anyone from bypassing Cloudflare Zero Trust in front of your custom domain. Path exemptions in `public_paths` (for health checks or verified provider webhooks) are normalized against path traversal (`..` and encoded segments) before matching.
+</Warning>
+
+3. **Grant per-app roles** directly beyond onboarding bundles when needed (`project_company_access_grant_set`, removed via `project_company_access_grant_delete`):
+
+```sh
+ohmyhost company-access project grant-set \
+  --project "$PROJECT_ID" \
+  --environment prod \
+  --subject-kind group \
+  --subject-id "$GROUP_ID" \
+  --role admin \
+  --json
+```
+
+## Step 5: Read company user identity and roles in your app
+
+Before any request reaches your application Worker on a protected target, the ohmyho.st Shared Gateway verifies the RS256 Cloudflare Access JWT (`Cf-Access-Jwt-Assertion` or `CF_Authorization` cookie) against `<team_domain>/cdn-cgi/access/certs`, checks live Core member state (`revocation_epoch`, group grants, and bundles), enforces `Cache-Control: private, no-store`, strips any client-supplied `cf-access-*` and `x-ohmyhost-*` headers, and injects verified identity headers.
+
+Install `@ohmyhost/customer-runtime` and enforce roles in your route handlers with `requireWorkspaceUser` or inspect them with `readCompanyAccessUser`:
+
+```ts
+import {
+  CompanyAccessForbiddenError,
+  CompanyAccessUnauthorizedError,
+  requireWorkspaceUser,
+} from "@ohmyhost/customer-runtime/company-access";
+
+export default {
+  async fetch(request: Request): Promise<Response> {
+    try {
+      const user = requireWorkspaceUser(request, { roles: ["editor", "admin"] });
+      return Response.json({
+        email: user.email,
+        sub: user.sub,
+        roles: user.roles,
+        groups: user.groups,
+      });
+    } catch (error) {
+      if (error instanceof CompanyAccessUnauthorizedError) {
+        return Response.json({ error: error.code }, { status: 401 });
+      }
+      if (error instanceof CompanyAccessForbiddenError) {
+        return Response.json({ error: error.code }, { status: 403 });
+      }
+      throw error;
+    }
+  },
+};
+```
+
+Because the gateway resolves the highest role across direct grants, groups, external IdP claims, and onboarding bundles (`admin` > `editor` > `viewer`), your application logic stays a single helper check.
+
+## Step 6: Automate onboarding with signed webhooks and welcome emails
+
+When you upsert a member via `company-access member upsert` with an `email`, ohmyho.st automatically sends at most **one** consolidated welcome email listing all accessible workspace tools and delivers signed webhook events (`workspace.member.provisioned` and `workspace.member.deprovisioned`) to registered public HTTPS receivers:
+
+```sh
+ohmyhost company-access webhook create \
+  --org "$ORGANIZATION_ID" \
+  --url "https://hooks.acme.example/employee-onboarding" \
+  --events workspace.member.provisioned,workspace.member.deprovisioned \
+  --description "HRIS provisioning" \
+  --json
+```
+
+Store the one-time returned `signing_secret` (`whsec_...`) securely and verify every `X-OhMyHost-Signature` header (`t=<unix>,v1=<hmac-sha256>`) using HMAC-SHA256 over `<t>.<rawBody>`. Inspect active webhooks with `company-access webhook list` (`company_access_webhook_list`), delivery audit records with `company-access onboarding-deliveries` (`company_access_onboarding_deliveries_list`), and revoke webhooks with `company-access webhook revoke` (`company_access_webhook_revoke`).
+
+## Step 7: Use the Workspace Portal
+
+Every organization includes a unified **Workspace Portal** combining an Employee App Launcher, IT governance matrix summary, and the 25 verified OSS SaaS templates catalog:
+
+- **Browser UI:** open `/portal/{organization_id}` on your API origin (`https://api.ohmyho.st/portal/{organization_id}`) and load your workspace session.
+- **CLI & MCP:**
+  - `ohmyhost portal session --org "$ORGANIZATION_ID" --json` (`workspace_portal_session_get`)
+  - `ohmyhost portal apps --org "$ORGANIZATION_ID" --email "alice@acme.example" --json` (`workspace_portal_apps_list`)
+  - `ohmyhost portal templates --org "$ORGANIZATION_ID" --category crm_sales --json` (`workspace_portal_templates_list`)
+
+## Related guides
+
+- [Application authentication](/application-auth) for public end-user login (Omh Native Auth, Better Auth, WorkOS).
+- [Scoped database grants & multi-app data sharing](/database-grants) to keep sensitive tables isolated when multiple internal apps share one database (Free & Paid).
+- [Connect a domain](/domains) to configure custom hostnames and Cloudflare DNS consent.
