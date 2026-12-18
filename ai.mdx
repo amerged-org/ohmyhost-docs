@@ -8,9 +8,9 @@ description: "Use chat, images and audio through the ohmyho.st AI gateway with a
   rate card. Realtime voice runs through a server-side WebSocket route.
 </Note>
 
-The AI gateway serves the models [orq.ai offers](https://docs.orq.ai/ai-gateway/supported-models)
-on the routes below. A call needs an active Paid workspace and enough available
-prepaid credit. Choose a model for each request; there is no separate ohmyho.st model catalog.
+The AI gateway routes requests through [orq.ai](https://docs.orq.ai/ai-gateway/supported-models).
+A call needs an active Paid workspace, enough prepaid credit and provider access
+to the model you choose.
 
 ## Enable AI
 
@@ -22,11 +22,11 @@ ai:
   jurisdiction: eu
 ```
 
-Choose `eu` or `any` explicitly with the application owner. `any` permits every
-model served by orq on the supported routes. `eu` checks orq's current location
-metadata for the exact requested model before reserving credit. It permits only
-a non-empty location list whose every location is `eu`. Mixed-region, global and
-non-EU models answer `403 model_outside_jurisdiction`.
+Choose `eu` or `any` explicitly with the application owner. `any` applies no
+location filter. With `eu`, the gateway checks the model's current location
+metadata before reserving credit. It requires a non-empty list containing only
+`eu` locations. Mixed-region, global and non-EU models return
+`403 model_outside_jurisdiction`.
 
 Region metadata is read for each request. Unavailable, malformed or incomplete
 metadata, or a lookup that exceeds five seconds, answers `503 ai_unavailable`.
@@ -53,14 +53,21 @@ which jurisdiction applies, including after a promotion or rollback.
 
 ## Choose a model and call it
 
-`GET {OHMYHOST_AI_BASE_URL}/models`, with the injected Bearer key, returns the
-current model ids allowed by the project's jurisdiction. For `eu`, the gateway
-intersects orq's enabled models with its complete EU catalog and retains only
-models whose locations are entirely `eu`. Incomplete EU catalog metadata answers
-`503 ai_unavailable`. Choose a model that supports your route. Listing a model
-does not promise it supports every modality.
-Read [orq's model request contract](https://docs.orq.ai/ai-gateway/features/openai-compatible-api)
-for model-specific fields.
+Call `GET {OHMYHOST_AI_BASE_URL}/models` with the injected Bearer key.
+The response header `x-ohmyhost-ai-jurisdiction` shows the effective filter
+(`eu` or `any`). For `eu`, the list includes only enabled models with exclusively
+EU locations. Incomplete EU catalog metadata returns `503 ai_unavailable`.
+
+The list response also includes `x-ohmyhost-ai-model-access: provider-dependent`.
+The provider can still deny access to a listed model. Check that the model
+supports your [route and request fields](https://docs.orq.ai/ai-gateway/features/openai-compatible-api).
+
+If a call returns `x-ohmyhost-ai-model-access: denied`, keep its `x-request-id`
+for support and choose another model in the same jurisdiction. The gateway
+never switches models automatically. A refreshed list for that project,
+environment and jurisdiction may omit the denied ID for up to five minutes.
+Lists can vary between requests. Direct calls still require provider access
+and must pass the jurisdiction check.
 
 Install the official `openai` package using the application's package manager.
 Resolve `env` from the framework's server request context. This example accepts a
@@ -175,7 +182,8 @@ budget is reached. Read `ohmyhost credits usage` for the `ai.cost` meter and
 ## Handle failures
 
 Gateway errors have the OpenAI shape `{ "error": { "message", "type", "code" } }`.
-Branch on `code`, not the message. Honor `Retry-After` when retrying rate limits.
+For HTTP 400 or 502, first check for the [model access denial header](#choose-a-model-and-call-it).
+Otherwise use `code` to choose an action. Honor `Retry-After` when retrying rate limits.
 
 | Code                                | Action                                                                                   |
 | ----------------------------------- | ---------------------------------------------------------------------------------------- |

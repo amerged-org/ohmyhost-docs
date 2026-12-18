@@ -39,6 +39,8 @@ Set `runtime.mode: edge` and `build.output: dist/client` in `ohmyhost.yaml`. The
 
 Use `export const prerender = true` for pages and endpoints that should be produced at build time. Other pages, middleware and Astro API endpoints run in Workers. Framework components such as React can render on the server; hydrate browser islands only where interaction needs them.
 
+**SSR works without client hydration.** Keep at least one public file in `dist/client`, such as a prerendered page or a favicon copied from `public/`. The packager accepts Astro's discarded `virtual:astro:noop` placeholder. Real client scripts must appear in the manifest and exist in `dist/client/_astro`. If packaging reports a missing asset, restore the default asset paths and filenames and rebuild.
+
 Server imports belong in Astro frontmatter or normal JavaScript/TypeScript modules so source inspection can follow the runtime import graph. Dynamic imports, `import.meta` and `require()` inside Astro templates, including script attributes and bodies, are refused with a diagnostic naming the file. Keep dynamic browser imports in an ordinary browser module imported statically by the template script. Static browser ESM imports retain their normal build behavior.
 
 ## Bindings and integrations
