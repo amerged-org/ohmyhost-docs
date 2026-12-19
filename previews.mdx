@@ -78,6 +78,8 @@ Keep each request's original key after an uncertain response. With managed Nativ
 
 Remote MCP clients connected to `https://app.ohmyho.st/mcp` can call `preview_draft` before signing in to show a working prototype immediately.
 
+Loginless drafts and the projects created when you claim them use the US data region. If you need EU data hosting, sign in first and [create an EU project](/quickstart) before adding data.
+
 - **24-hour live preview and 30-day claim archive.** Each draft runs live for 24 hours with a `Save project` bar linking to its `/claim/{token}` page. After 24 hours, the live preview stops and its source and temporary database snapshot move to a 30-day claim archive so the same claim link can still restore the project into an ohmyho.st workspace.
 - **Saving a database-backed draft.** Save project checks the transferred rows and sequences before finishing. Keep guest tables and sequences in the `public` schema. The draft transfer stops if it encounters unsupported data in another schema. If the transfer fails, keep the claim link and retry the same draft. If a previous attempt left a project with conflicting data or edited source, keep both copies and contact [support](/support).
 - **Updates require `edit_token`.** Keep the `edit_token` returned on draft creation to push follow-up changes to the same draft; viewers of the preview link cannot edit the code.
