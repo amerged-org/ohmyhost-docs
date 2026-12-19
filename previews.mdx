@@ -9,7 +9,13 @@ The [Dev site](/environments#choose-who-can-open-dev) is a Paid deployment for t
 
 Cloudflare selects the location of preview compute; the project region selects its data services.
 
-Choose the project environment explicitly. A Dev preview uses Dev data; a Prod preview uses Prod data, including when you write through the app. Free projects have a Prod preview. Paid projects can have a separate Dev preview and Prod preview.
+## Check where a preview saves data
+
+Free projects preview Prod. Paid projects with Dev can preview either environment. Check `data.environment` and `data.shares_data_with` before entering test data. **A Prod preview can change live records.** So can a Dev preview when it shares the Prod database. Use [isolated data](/environments#change-data-assignments) for independent tests.
+
+1. Check `ready_to_show` to see whether the saved version is on screen.
+2. Check `data.state`. For `needs_database` or `migrations_pending`, choose the database before applying [migrations](/migrations). A state of `ready` confirms schema readiness only.
+3. With permission, save a test record and read it from a fresh session. For an upload, reopen the app and compare the downloaded bytes with the original. A local demo or an in-memory form can lose entries on reload. Verify the deployed site separately.
 
 ## Open the preview
 
@@ -73,6 +79,7 @@ Keep each request's original key after an uncertain response. With managed Nativ
 Remote MCP clients connected to `https://app.ohmyho.st/mcp` can call `preview_draft` before signing in to show a working prototype immediately.
 
 - **24-hour live preview and 30-day claim archive.** Each draft runs live for 24 hours with a `Save project` bar linking to its `/claim/{token}` page. After 24 hours, the live preview stops and its source and temporary database snapshot move to a 30-day claim archive so the same claim link can still restore the project into an ohmyho.st workspace.
+- **Saving a database-backed draft.** Save project checks the transferred rows and sequences before finishing. Keep guest tables and sequences in the `public` schema. The draft transfer stops if it encounters unsupported data in another schema. If the transfer fails, keep the claim link and retry the same draft. If a previous attempt left a project with conflicting data or edited source, keep both copies and contact [support](/support).
 - **Updates require `edit_token`.** Keep the `edit_token` returned on draft creation to push follow-up changes to the same draft; viewers of the preview link cannot edit the code.
 - **Optional temporary PostgreSQL (5 tables / 5 MiB).** If `ohmyhost.yaml` enables `database` with canonical migrations, the draft receives an unclaimed temporary PostgreSQL database bounded to 5 user tables and 5 MiB. Larger schemas or writes fail with `guest_database_limit_exceeded` and return `claim_url` so you can claim the draft and unlock full database capacity.
 - **Isolated guest tier.** Loginless drafts have outbound runtime egress disabled (`runtime.egress.allow: []`) and do not enable Dev sites, Native Auth, AI, mail, or object storage until claimed into an account workspace.

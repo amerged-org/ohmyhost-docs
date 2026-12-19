@@ -17,6 +17,16 @@ Deployment logs can also show a `DATABASE_MIGRATION_FAILED` item with a catalog 
 
 Declare `pg_trgm`, `citext` or `ltree` in a pending migration with `CREATE EXTENSION IF NOT EXISTS <name> WITH SCHEMA extensions`. Create the `extensions` schema first if it does not exist. These extensions are opt-in. Test the types and indexes you use with the scoped migration and application roles.
 
+## Follow an accepted migration
+
+Keep the operation ID from `ohmyhost database migrate`. With `--wait`, the CLI can retry a temporarily unavailable status read twice. If the read still fails, look up the same operation before submitting anything else.
+
+```sh
+ohmyhost operation get "$OPERATION_ID" --json
+```
+
+For REST, use `GET /v1/operations/{operation_id}`. In MCP use `operation_get`. Wait for a terminal state. If the migration itself ends with `database_migrate_unavailable`, check the reported phase and resolve the availability issue before retrying the confirmed version and environment with a new key.
+
 ## Replace a function or trigger
 
 With client 0.1.81 or newer, a later migration can replace a function or trigger that an earlier applied migration created. Use schema-qualified names in `public` or `private`. The same function signature, or the same trigger on the same table, must exist from an earlier applied file; on a fresh database an earlier file of the same run counts.

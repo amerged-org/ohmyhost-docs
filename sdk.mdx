@@ -29,6 +29,6 @@ const page = await listProjects({ limit: 20 }, { client });
 console.log(page.items, page.next_cursor);
 ```
 
-Use the generated operation's parameter types for path, query, headers and body, then pass `{ client }` as the last argument. Each call returns its response body directly, without a `.data` wrapper. With `throwOnError: true`, an API error throws its problem object: act on `code`, `retryable` and `suggested_action`. With `throwOnError: false`, a failed call resolves to `undefined`. Keep this token outside browser bundles and application source. A project or user ID identifies a resource but does not authorize access.
+Use the generated operation's parameter types for path, query, headers and body, then pass `{ client }` as the last argument. Each call returns its response body directly, without a `.data` wrapper. Since 0.1.119, custom clients also throw the API problem by default. Check `code`, `retryable` and `suggested_action`. With `throwOnError: false`, check for `undefined` before reading the result. Override the mode on one call or create another client. Changing the mode through `setConfig` raises a `TypeError`. Keep this token outside browser bundles and application source. A project or user ID identifies a resource but does not authorize access.
 
 For an asynchronous mutation, retain its idempotency key and observe the returned operation. Handle typed API errors rather than silently returning success. [API contract](/api) · [Authentication](/login-tokens) · [Deployment workflow](/quickstart).

@@ -40,8 +40,11 @@ jurisdiction applies. Promoting or rolling back to source without `ai` stops cal
 ## Choose a model and call it
 
 Use `GET {baseURL}/models` for the current model ids allowed by the project's
-jurisdiction. Choose a model that supports the desired route with the customer; the
-list is not a promise that every model implements every modality. Read orq.ai's
+jurisdiction. Check `x-ohmyhost-ai-jurisdiction` and choose a model that supports
+the desired route with the customer. A provider can still deny access to a listed
+model. If `x-ohmyhost-ai-model-access` is `denied`, keep the `x-request-id` for
+support and ask the customer to select another model in the same jurisdiction.
+A new list may temporarily omit the rejected ID. Read orq.ai's
 [supported models](https://docs.orq.ai/ai-gateway/supported-models) and
 [OpenAI-compatible API](https://docs.orq.ai/ai-gateway/features/openai-compatible-api) for the
 model's request fields. Do not replace the customer's model with a fixed platform

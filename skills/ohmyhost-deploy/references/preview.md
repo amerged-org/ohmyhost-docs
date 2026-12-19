@@ -38,12 +38,15 @@ confirmed. Keep the link private and out of source, notes and logs. Later saves
 update the same URL while it is valid. A link works for at most 24 hours
 (`expires_at`). Opening again after expiry creates a fresh preview and a new link.
 
-For a data app, give the preview link first. Explain that the preview does not save data,
-even after migrations run. Saving works on the published site once its tables are
-set up. When building or preparing a data app whose preview reports `needs_database`
+For a data app, give the preview link first. Check `data.environment` and
+`data.shares_data_with` before testing. A write can change live records in Prod,
+including when Dev shares the Prod database. Use only authorized test data.
+`ready_to_show` identifies the displayed version. A ready schema does not prove
+that saving works. Verify an authorized save by reading it back in a fresh session.
+When building or preparing a data app whose preview reports `needs_database`
 or `migrations_pending`, follow the [database setup workflow](database-setup.md)
 to ask where to apply the saved changes. A request only to see the preview calls
-for the link and the saving limitation. Skip any follow-up asking if the customer
+for the link and the applicable data warning. Skip any follow-up asking if the customer
 wants to see the preview you just shared.
 
 After the requested deployment, verify the main saving action on that published site

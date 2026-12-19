@@ -33,6 +33,6 @@ leave the customer's selection in place.
 
 If the host lacks `database_migrate`, explain that a database-enabled deployment
 can set up the chosen database. Plan or deploy only within a separate publishing
-request. Applying migrations does not publish the app or enable saving in the
-preview. A blocked database action may be retried in its original environment
+request. Applying migrations changes the selected database without publishing the app.
+Check the actual save separately in a fresh session. A blocked database action may be retried in its original environment
 once setup there is verified.
