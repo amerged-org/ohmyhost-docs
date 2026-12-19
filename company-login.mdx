@@ -5,7 +5,7 @@ description: "Give your internal apps your company login and company SSO through
 
 Give your apps your company login and company single sign-on (SSO). All your internal ohmyho.st apps can share one company login, and you centrally grant features, rights, roles (`viewer`, `editor`, `admin`), and access across apps based on roles and team groups.
 
-Company Login, Cloudflare Zero Trust policy enforcement, onboarding webhooks, and the Workspace Portal require an active **Paid** plan (`paid_plan_required` HTTP `402` on Free workspaces; see [Credit prices](/pricing)). If your workspace already has policies configured and returns to Free, read access, `mode: "none"` / `mode: "public"` disabling, and member/grant deletions remain available for cleanup.
+Company Login, Cloudflare Zero Trust policy enforcement, onboarding webhooks, and the Workspace Portal require an active **Paid** plan (`paid_plan_required` HTTP `402` on Free workspaces; see [Credit prices](/pricing)). If your workspace already has Company Login configured and downgrades to Free, protected app requests return HTTP `402 paid_plan_required` (`402 insufficient_organization_credits` if credits are exhausted) until you upgrade again or disable Company Login protection. Read access, `mode: "none"` / `mode: "public"` disabling, and member/grant deletions remain available for cleanup.
 
 ## Prerequisites
 
