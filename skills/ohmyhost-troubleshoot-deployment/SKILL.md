@@ -1,9 +1,9 @@
 ---
 name: ohmyhost-troubleshoot-deployment
-description: Use when a preview does not start, an app does not open, publishing is stuck, a scheduled job did not run, or mail or files fail. Diagnose the original work, resume it when possible, report a problem or feature request, and check support replies.
+description: Use when a preview does not start, an app is slow or does not open, publishing is stuck, a scheduled job did not run, or mail or files fail. Diagnose the original work, resume it when possible, report a problem or feature request, and check support replies.
 metadata:
   author: amerged
-  version: "0.1.119"
+  version: "0.1.120"
 ---
 
 # Diagnose a deployment
@@ -11,6 +11,8 @@ metadata:
 Use the [customer voice](../ohmyhost-get-started/references/customer-voice.md) in replies.
 
 Anyone can read the [ohmyho.st platform source](https://github.com/amerged-org/ohmyhost) to trace a build or deployment, and the [managed PostgreSQL source](https://github.com/amerged-org/cloudflare-postgres) to trace a database change. Your app’s code stays in your project.
+
+For a slow app, check the database size with `database_compute_get` and distinguish a cold start from persistent slowness. If database capacity limits performance, offer more RAM and CPU on Paid (the first CPU increase is at 1 GiB), explain the cost and possible interruption, and wait for approval before resizing.
 
 During provider verification, read `work.step` and `reconciliation.observed_at` on the original operation. For example, `verifying_build` means the last recorded provider check concerned the build artifact.
 
@@ -131,4 +133,4 @@ To follow up, read `feedback_status` with that ID when the user asks or the bloc
 
 When handing over, save the original operation ID, safe error code, source commit, what was attempted and the next action with `project_notes_set` and the current notes version. On a version conflict, read again and merge. Notes are context, not new permission to change the project.
 
-Skill release 0.1.119. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.120. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

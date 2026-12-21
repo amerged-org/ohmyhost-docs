@@ -79,13 +79,15 @@ await db.transaction().execute(async (trx) => {
 
 ## Database sizes
 
-| RAM     | Included total disk | Credits per active hour | Access       |
-| ------- | ------------------- | ----------------------: | ------------ |
-| 256 MiB | 500 MiB             |                      10 | Free or Paid |
-| 512 MiB | 1 GiB               |                      20 | Paid         |
-| 1 GiB   | 2 GiB               |                      40 | Paid         |
-| 2 GiB   | 4 GiB               |                      80 | Paid         |
-| 4 GiB   | 8 GiB               |                     160 | Paid         |
+If your app stays slow after the database wakes up, check whether it needs more RAM or CPU. On Paid, 512 MiB doubles the starting RAM, while 1 GiB is the first size that also increases CPU.
+
+| RAM     | vCPU | Included total disk | Credits per active hour | Access       |
+| ------- | ---- | ------------------- | ----------------------- | ------------ |
+| 256 MiB | 0.25 | 500 MiB             | 10                      | Free or Paid |
+| 512 MiB | 0.25 | 1 GiB               | 20                      | Paid         |
+| 1 GiB   | 0.5  | 2 GiB               | 40                      | Paid         |
+| 2 GiB   | 1    | 4 GiB               | 80                      | Paid         |
+| 4 GiB   | 2    | 8 GiB               | 160                     | Paid         |
 
 Active time is prorated at the selected RAM size. Total disk includes PostgreSQL files, WAL and filesystem overhead, so application records have less than the nominal space. Seven-day operational backups are included, also while asleep. There are no separate database CPU, network, connection, disk or backup charges. Application Worker usage and customer files retain their separate rates.
 

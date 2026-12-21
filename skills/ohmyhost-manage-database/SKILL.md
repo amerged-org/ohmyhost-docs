@@ -3,7 +3,7 @@ name: ohmyhost-manage-database
 description: Read, update, or execute full PostgreSQL SQL independently on Dev and Prod (`database_query`, `database_write`, `database_sql`), reset Dev or Prod databases independently in place with configurable scope (`database_reset`), open time-bound `psql` sessions (`read`, `write`, or `admin`), change compute or Dev/Prod data assignments, and apply full PostgreSQL migrations (`YYYYMMDDHHMMSS_name.sql`) with `database_migrate` (it creates the database when none exists). Use for SQL operations, direct DDL/DML, independent Dev/Prod resets, database sizing, idle costs, shared data, applying saved migrations or schema promotion. Also sets up database webhooks, schedules and table-change notifications.
 metadata:
   author: amerged
-  version: "0.1.119"
+  version: "0.1.120"
 ---
 
 # Manage project data, compute and migrations
@@ -22,13 +22,13 @@ Anyone can read the [ohmyho.st platform source](https://github.com/amerged-org/o
 
 Read `project_context_get` and `database_compute_get` for the selected Dev or Prod environment. The compute tool reads metadata without waking the database; use its observation rather than inferring size from the plan.
 
-| RAM     | Included total disk | Credits per active hour | Access       |
-| ------- | ------------------- | ----------------------- | ------------ |
-| 256 MiB | 500 MiB             | 10                      | Free or Paid |
-| 512 MiB | 1 GiB               | 20                      | Paid         |
-| 1 GiB   | 2 GiB               | 40                      | Paid         |
-| 2 GiB   | 4 GiB               | 80                      | Paid         |
-| 4 GiB   | 8 GiB               | 160                     | Paid         |
+| RAM     | vCPU | Included total disk | Credits per active hour | Access       |
+| ------- | ---- | ------------------- | ----------------------- | ------------ |
+| 256 MiB | 0.25 | 500 MiB             | 10                      | Free or Paid |
+| 512 MiB | 0.25 | 1 GiB               | 20                      | Paid         |
+| 1 GiB   | 0.5  | 2 GiB               | 40                      | Paid         |
+| 2 GiB   | 1    | 4 GiB               | 80                      | Paid         |
+| 4 GiB   | 2    | 8 GiB               | 160                     | Paid         |
 
 Active time is prorated at the selected RAM size. Included disk is the whole PostgreSQL volume, including PostgreSQL files and WAL; it is not a promise of that much application-row space. Seven-day database backups are included. Database CPU, network, connections, disk and backups have no separate charges. Application Worker usage and customer file storage keep their own rates. Idle databases sleep after 300 seconds; sleeping has no active-RAM charge. Avoid periodic SQL health checks that keep a database awake and explain the first-query cold start. `provisioning` means initial creation; `cold` means an existing sleeping database.
 
@@ -278,4 +278,4 @@ Use `promotion_plan` to review the artifact and, for isolated Prod, the migratio
 
 Available on **Free and Paid** workspaces (<https://docs.ohmyho.st/database-grants>). For shared databases requiring schema-only AI introspection or least-privilege isolation across schemas (`hidden`, `schema_only`, `read_filtered`, `append_only`, `write_scoped`, `schema_owner`), owners manage grants with `database_grant_list`, `database_grant_create`, `database_grant_get`, `database_grant_update`, `database_grant_revoke`, `database_grant_schema`, `database_grant_binding_get`, `database_grant_bind`, `database_grant_unbind`, `database_grant_key_list`, and `database_grant_key_revoke` (CLI `ohmyhost database grant list`, `ohmyhost database grant create`, `ohmyhost database grant get`, `ohmyhost database grant update`, `ohmyhost database grant revoke`, `ohmyhost database grant schema`, `ohmyhost database grant binding`, `ohmyhost database grant bind`, `ohmyhost database grant unbind`, `ohmyhost database grant key-list`, `ohmyhost database grant key-create`, `ohmyhost database grant key-revoke`, `ohmyhost database grant query`). Always keep `create` key minting and scoped `omh_dgk_*` query execution out of unprivileged prompts.
 
-Skill release 0.1.119. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.120. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
