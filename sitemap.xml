@@ -3,4 +3,12 @@
   <url><loc>https://docs.ohmyho.st/quickstart</loc></url>
   <url><loc>https://docs.ohmyho.st/agents/mcp</loc></url>
   <url><loc>https://docs.ohmyho.st/api</loc></url>
+  <url><loc>https://docs.ohmyho.st/database</loc></url>
+  <url><loc>https://docs.ohmyho.st/email</loc></url>
+  <url><loc>https://docs.ohmyho.st/domains</loc></url>
+  <url><loc>https://docs.ohmyho.st/migrations</loc></url>
+  <url><loc>https://docs.ohmyho.st/frameworks/astro</loc></url>
+  <url><loc>https://docs.ohmyho.st/frameworks/nextjs</loc></url>
+  <url><loc>https://docs.ohmyho.st/frameworks/tanstack</loc></url>
+  <url><loc>https://docs.ohmyho.st/frameworks/vite</loc></url>
 </urlset>
