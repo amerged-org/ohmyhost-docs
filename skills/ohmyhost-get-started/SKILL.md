@@ -3,7 +3,7 @@ name: ohmyhost-get-started
 description: Connect to ohmyho.st, find the right workspace and show a first preview. Use it first from a desktop, a cloud session or a container with a shell (one link, one code, one question, no token, no GitHub), from a chat that has the ohmyho.st remote tools, or from CI with a token. It checks that the account and workspace are the customer's, routes to the right Skill, and holds account selection, support, private automation credentials (created with an optional expiry that can later only move earlier), the Owner's review of connected MCP clients and the routing of LLM, image, speech, classifier or OCR requests to the app Skill; use ohmyhost-deploy once access is ready.
 metadata:
   author: amerged
-  version: "0.1.120"
+  version: "0.1.121"
 ---
 
 # Start with ohmyho.st
@@ -134,4 +134,4 @@ After sign-in, confirm the selected app, workspace and requested action with the
 - [What ohmyho.st is](references/overview.md), [feature index](references/features.md), [Make connections](references/make-connections.md), [domain preparation](references/domain-preparation.md), [Next.js preparation](references/nextjs-preparation.md), [connected MCP clients](references/connected-clients.md).
 - Support runs through this agent. When the customer explicitly asks to get help, report a bug or request a feature, review and confirm the redacted summary with them first, then submit it with `feedback_submit` (CLI `ohmyhost feedback submit`), keep the receipt for follow-up and read replies later with `feedback_status` or `ohmyhost feedback status FEEDBACK_ULID --json`; the **ohmyhost-troubleshoot-deployment** Skill describes a good report. Point the customer to <https://ohmyho.st/contact> only when they cannot sign in, a billing issue names `contact_support`, or they ask about privacy or the DPA. The customer page is <https://docs.ohmyho.st/support>.
 
-Skill release 0.1.120. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.121. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

@@ -49,17 +49,31 @@ For application-owned Better Auth with `auth.provider: none`, use an application
 
 ### Install managed Better Auth
 
-Pin `better-auth` to exactly `1.7.7`, set `auth.provider: better-auth` and `database.enabled: true` in `ohmyhost.yaml`, and include at least one valid [application migration](/migrations). Installing the package alone does not enable the integration. The platform supplies `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`.
+Pin `better-auth` to exactly `1.7.31`, set `auth.provider: better-auth` and `database.enabled: true` in `ohmyhost.yaml`, and include at least one valid [application migration](/migrations). Installing the package alone does not enable the integration. The platform supplies `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`.
 
 Deployment checks the `auth` schema after applying your migrations, even if all files were applied on an earlier deployment. It installs the five managed tables if the schema is missing or if it is empty and owned by your migration role. You can omit separate Auth SQL if your migrations do not depend on those tables.
 
 Keep existing Auth migrations in order. If a migration references `auth."user"`, that table must already exist when the statement runs. Redeploying preserves an existing complete installation. A partial installation or a schema owned by another role causes `catalog_changed` and rolls back pending changes.
 
+#### Update an app from Better Auth 1.7.7
+
+The managed integration moved from `1.7.7` to `1.7.31`. The newer release includes security fixes for phone sign-in, email verification links and change-email links. If your `ohmyhost.yaml` sets `auth.provider: better-auth`:
+
+1. Set `better-auth` to exactly `1.7.31` in `package.json`.
+2. Run your package manager's install command and save the updated lockfile.
+3. Save the change and deploy it. If your project has a Dev site, deploy there first, sign in with an existing account, then publish to Prod.
+
+You need no migration. The tables are unchanged, existing passwords keep working and users stay signed in.
+
+A site that is already deployed keeps running, and its users can still sign in. Until you update, a saved version that still names `1.7.7` gets no new deployment, live preview or database migration. A deployment is refused with [`framework_conversion_required`](/errors/framework-conversion-required), and the message names the file and the version to set. Rolling back to an earlier deployment stays possible.
+
+This does not concern Native Auth, or your own Better Auth handler with `auth.provider: none`. Keep your own handler up to date as you would any dependency.
+
 Managed mail is optional for existing verified-user sign-in, sessions and token validation. The managed bridge's verification/reset send actions use ohmyho.st Mail and need `mail.enabled: true`, Paid access and your verified sender. For your own Resend callback or sender, keep an application-owned Better Auth handler with `auth.provider: none`. This leaves Better Auth and application login enabled.
 
 The public `@amerged/ohmyhost-auth` helper accepts an optional `email.send` callback, including your own Resend sender. Initialization, existing verified-user sign-in, sessions and validation of an already issued token need no sender. Sign-up, resend verification and password-reset requests need one; its final reset also sends a password-change notification. Missing sender returns `503 AUTH_EMAIL_SENDER_NOT_CONFIGURED` before those operations write. Email verification stays required; without a sender, unverified sign-in returns `403 EMAIL_NOT_VERIFIED` and sends no email. The helper's pg-pool constructor is not a Workers RPC adapter; use the actual database integration for your application.
 
-The optional [Kysely dialect](/database#optional-kysely-dialect) implements the leased transaction protocol. For application-owned Better Auth `1.7.7`, use its own migrated schema, normally `public`: `database: { db: db.withSchema("public"), type: "postgres", transaction: true }` with that Kysely instance. This is separate from the managed auth-lane bridge; `auth.provider: none` provisions no auth tables. Library transaction behavior does not establish hosted signup or mail delivery; verify those application flows. Do not assume an unverified Drizzle or pg-proxy adapter supplies equivalent transactions.
+The optional [Kysely dialect](/database#optional-kysely-dialect) implements the leased transaction protocol. For application-owned Better Auth `1.7.31`, use its own migrated schema, normally `public`: `database: { db: db.withSchema("public"), type: "postgres", transaction: true }` with that Kysely instance. This is separate from the managed auth-lane bridge; `auth.provider: none` provisions no auth tables. Library transaction behavior does not establish hosted signup or mail delivery; verify those application flows. Do not assume an unverified Drizzle or pg-proxy adapter supplies equivalent transactions.
 
 ### App-owned password hashing
 
@@ -67,7 +81,7 @@ On a deployed Dev or Prod app with managed PostgreSQL, the server-side `OHMYHOST
 
 Password computation runs in a private, stateless platform Worker. The submitted password and, during verification, the stored hash may be processed briefly outside the project's hosting region. The service has no password storage or request logging. The database stays in the selected region.
 
-Map a temporary `password_hash_unavailable` result to HTTP 503 and pass its `retry_after_seconds` value in `Retry-After`. A Better Auth 1.7.7 reset link can be consumed before hashing completes. Offer a fresh link after the indicated wait. Test activation, reset and subsequent sign-in on the deployed app.
+Map a temporary `password_hash_unavailable` result to HTTP 503 and pass its `retry_after_seconds` value in `Retry-After`. A Better Auth reset link can be consumed before hashing completes. Offer a fresh link after the indicated wait. Test activation, reset and subsequent sign-in on the deployed app.
 
 When the app hashes passwords in a Worker, verify a real registration and subsequent sign-in on the deployed environment. In ohmyho.st hosted tests, Workers WebCrypto PBKDF2-HMAC-SHA-256 rejected 250,000 and 260,000 iterations. Registration and sign-in succeeded with 100,000. These results describe compatibility on the tested Workers. Workerd checks a runtime-specific iteration limit. [Cloudflare’s implementation](https://github.com/cloudflare/workerd/blob/3e1baad7d6f7a71b3e8e1bb23d34a6b8107559b9/src/workerd/api/crypto/pbkdf2.c%2B%2B#L66)
 
