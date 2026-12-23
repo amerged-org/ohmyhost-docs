@@ -41,21 +41,38 @@ Review the plan, then apply it through `domain_paid_apply` or its CLI command. S
 ohmyhost domain paid apply --project "$PROJECT_ID" --hostname app.example.com --idempotency-key "$DOMAIN_REQUEST_KEY" --yes --json
 ```
 
-If apply returns `409 domain_ownership_required`, get the ownership record even if your project is still waiting for a deployment.
+If apply returns `409 domain_ownership_required`, read the status right away, even if you haven't deployed yet.
 
 ```sh
 ohmyhost domain paid status --project "$PROJECT_ID" --json
 ```
 
-REST uses `GET /v1/projects/{project_id}/paid-domain` and MCP uses `domain_paid_status`. In `validation_records`, find the TXT record marked `ownership`. Publish its exact name and value at your DNS provider. Once the record is visible, repeat the apply command above with the original hostname and key. Reading status only displays the record. The repeated apply checks it.
+REST uses `GET /v1/projects/{project_id}/paid-domain` and MCP uses `domain_paid_status`. Check that `hostname` matches your request. The `_omh-project` TXT record proves ownership. The CNAME directs visitors to your app. For [manual DNS](#other-dns-providers), give your DNS administrator both records in the first message, along with any other records already in the response.
 
-Without an active Prod deployment, apply reserves the hostname with status `awaiting_deployment`. It creates no DNS records or certificates and starts no custom-hostname charges; the hostname is not a live application URL yet. You can authorize Cloudflare for this reserved domain before deploying.
+Without an active Prod deployment, `awaiting_deployment` means the hostname is reserved. No route, certificate or domain charges start yet.
 
-Asking for Cloudflare authorization before the project has a matching reserved or provisioned domain returns `cloudflare_zone_not_bound`. Complete the first domain apply, then request authorization.
+## Other DNS providers
+
+For `app.example.com` in the `example.com` zone, prepare this checklist as soon as you have the ownership record. Use the actual values from your project. The CLI wraps the plan in `plan` and the status in `domain`.
+
+| Purpose | Type | Full DNS name | Host if the editor adds the zone | Value |
+| --- | --- | --- | --- | --- |
+| Prove ownership | TXT | `_omh-project.app.example.com` | `_omh-project.app` | Exact `content` of the matching `_omh-project` record in `validation_records` |
+| Route traffic | CNAME | `app.example.com` | `app` | Exact `cname_target` from the plan or status, such as `customers.ohmyho.st` |
+
+For the root domain `example.com`, the relative hosts are `_omh-project` and `@`. In editors that append the zone, such as netcup's Host field, entering the full name would add `example.com` twice. Keep the **value** unchanged.
+
+**Check root-domain support first.** If the provider cannot flatten a CNAME at the root or offer an equivalent ALIAS or ANAME record, use a subdomain such as `www.example.com` with its own plan and TXT proof. Confirm that choice before changing the requested hostname. Never copy the target's current IP addresses into A or AAAA records.
+
+For a new name with a healthy Prod deployment, add both records in one visit. For a live site, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
+
+Once the TXT is visible, repeat the apply command with the same hostname and idempotency key. Reading status alone cannot verify ownership. If the hostname is still awaiting deployment, repeat the same apply after verifying Prod.
+
+Check status again. Provisioning can return additional ownership or certificate records. Publish each new record with its exact `type`, `name` and `content`. Include the traffic CNAME only once. Verify DNS and HTTPS before sharing the address.
 
 ## Cloudflare-hosted DNS
 
-We prefer Cloudflare because the supported authorization flow can apply the required records:
+If your DNS is hosted on Cloudflare, publish the requested ownership TXT and repeat the original apply to verify it. You can then authorize automatic DNS changes, even before deploying. Requesting authorization before verification can return `cloudflare_zone_not_bound`.
 
 ```sh
 ohmyhost domain cloudflare authorize --project "$PROJECT_ID" --zone example.com --idempotency-key "$DNS_AUTH_KEY" --json
@@ -73,17 +90,13 @@ ohmyhost domain paid apply --project "$PROJECT_ID" --hostname app.example.com --
 ohmyhost domain paid status --project "$PROJECT_ID" --json
 ```
 
-The sequence is plan, reserve, authorize, deploy and verify Prod, repeat the same apply, then check domain status. The second apply provisions the hostname and applies the required DNS records when authorization is valid. Domain charges begin with provisioning, subject to the flag exemption below. DNS and HTTPS become ready separately; read their actual status. The access token renews automatically; authorize again only when status says expired or revoked.
+After a successful Prod deployment, repeating the same apply provisions the hostname and sets the required DNS records when authorization is valid. Domain charges begin with provisioning, subject to the flag exemption below. DNS and HTTPS become ready separately; read their actual status. The access token renews automatically; authorize again only when status says expired or revoked.
 
 With valid scoped Cloudflare authorization, the confirmed Paid-domain apply replaces previous web **A/AAAA or CNAME records at the requested hostname** and adds its required verification records. At the zone apex, existing **MX, TXT and CAA records are preserved**. Other hostnames keep their current routing. Review the hostname in the plan carefully: this action moves its web traffic to the project's Prod deployment.
 
 An incompatible delegation or another project's managed DNS records returns **HTTP 409 `domain_dns_conflict`**. Repeating an unchanged conflict does not help. Review the records for the requested hostname, resolve the stated conflict while preserving mail records, then repeat the original apply with the same hostname and idempotency key. Do not create another deployment to repair DNS. [DNS conflict guidance](/errors/domain-dns-conflict)
 
 This flow connects one custom hostname per project. Connecting `example.com` leaves `www.example.com` unchanged. Multiple aliases and automatic apex/`www` canonical redirects are future work.
-
-## Other DNS providers
-
-Reserve the hostname before deployment if needed. After Prod works on its hosting address, repeat the original domain apply to obtain `validation_records`: exact `type`, `name` and `content` from paid apply/status. No TTL is returned; use the DNS provider's default. Add those records with your DNS provider. Preserve existing mailbox MX and unrelated records. You do not need to move your domain to Cloudflare.
 
 ## Show the ohmyho.st flag
 
