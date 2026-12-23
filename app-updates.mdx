@@ -1,0 +1,88 @@
+---
+title: "Updates for your app"
+description: "Your agent reads which released changes affect your app and tells you before it changes anything."
+---
+
+ohmyho.st changes over time. Some changes need a step in your app, for example a new version of the login library. Others are new options that may suit it. Your agent reads the ones that fit your app, so you don't have to follow the [changelog](/changelog).
+
+Updates are available on Free and Paid, in every region. They cost nothing and never change your app by themselves.
+
+## Set it up
+
+There is nothing to switch on. You need one of these:
+
+- **A connected chat.** It works as soon as [ohmyho.st is connected](/agents/mcp).
+- **The CLI, local MCP server and Skills** from client release 0.1.123 on. [Update the CLI](/cli) and [the Skills](/skills) together.
+
+Then continue your app as usual. The Skills tell your agent to look once at the start. You can also ask for it:
+
+```text
+Check whether there are ohmyho.st updates for my app. Tell me what they mean before you change anything.
+```
+
+## Read the updates yourself
+
+<CodeGroup>
+```sh CLI
+ohmyhost project status --project "$PROJECT_ID" --json
+```
+
+```sh REST
+curl "https://app.ohmyho.st/v1/projects/$PROJECT_ID/status?include_updates=true" \
+  -H "Authorization: Bearer $OHMYHOST_TOKEN"
+```
+
+```json MCP
+{ "name": "project_status", "arguments": { "project_id": "YOUR_PROJECT_ID" } }
+```
+</CodeGroup>
+
+The CLI and both MCP servers always ask for updates. A REST call gets them only with `include_updates=true`.
+
+```json Example
+{
+  "updates": [
+    {
+      "id": "better-auth-1-7-31",
+      "type": "required",
+      "published_on": "2026-12-23",
+      "environments": ["prod"],
+      "title": "Managed login needs Better Auth 1.7.31",
+      "next_step": "Set better-auth to exactly 1.7.31 in package.json, run the package manager's install command, save the updated lockfile and deploy. No database migration is needed. If Dev already runs 1.7.31, publishing it to Prod is enough.",
+      "say_to_user": "Your app's login needs a version update before the next deployment. Your users stay signed in. Shall I do it?",
+      "docs_url": "https://docs.ohmyho.st/application-auth#update-an-app-from-better-auth-1-7-7"
+    }
+  ]
+}
+```
+
+| Type | Meaning | What your agent does |
+| --- | --- | --- |
+| `required` | Your next deployment is refused without this change. The running site is not affected. | Tells you before its next change and makes the update after your yes. |
+| `useful` | An option that may suit your app. It leaves the list after 90 days. | Offers at most one, after the work you asked for. |
+
+Some updates carry `applies_when`. It says what your agent has to find in your code first. If it does not match, the update is not for you.
+
+An empty list means that nothing is waiting for you.
+
+## Finish an update
+
+Make the change in `next_step` and deploy. A `required` update leaves the list as soon as the new version is live in every environment it names.
+
+## Decline an update
+
+Tell your agent that you don't want it. It adds this line to the [project notes](/project-context#save-a-decision-or-task), and no agent offers the update for this project again:
+
+```text
+declined update: row-level-security
+```
+
+Remove the line to see the update again. A `required` update stays in the list, because the next deployment depends on it.
+
+## What it does not know
+
+- **Apps that were never deployed.** The list is empty until the first deployment.
+- **Your code.** The list is based on what the live version was deployed with: framework, runtime, login and whether it uses a database. Library versions other than managed login are not recorded, so your agent looks them up in `package.json`.
+- **Security problems in your own dependencies.** Keep using your package manager's audit.
+
+[Changelog](/changelog) · [Status](/status) · [Project notes](/project-context).

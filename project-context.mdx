@@ -13,6 +13,8 @@ MCP `project_context_get` and the dynamic project-context resource return the sa
 
 The current project and environment identities, deployment and service state, data-sharing and compute choices, available usage/budget information, DNS/TLS/DKIM readiness, outstanding issues and next actions. Operational sections are generated from current service data; saved customer notes are separate.
 
+The context also names the released [updates for this app](/app-updates). If the notes contain `declined update: ID`, that optional update is no longer offered.
+
 The full context is limited to 500 lines / 32 KiB. Additional notes can use up to 250 lines / 16 KiB. Reporting permissions determine which credit data is visible.
 
 When billing reporting is authorized, an outstanding tax issue identifies the original invoice and the required billing-details or contact action. Preserve that invoice; the context is not a payment command. For an uncertain database write, retain the operation ID and the need to inspect the target data, without saving its SQL parameters or returned rows in notes.
