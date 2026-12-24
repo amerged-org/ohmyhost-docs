@@ -56,6 +56,18 @@ Example feedback: “This app uses your WorkOS AuthKit account. The ohmyho.st CL
 
 Application background: [Better Auth PostgreSQL](https://better-auth.com/docs/adapters/postgresql). Customer code uses the scoped database binding; provider connection examples do not replace it.
 
+## Host an MCP server with sign-in
+
+A Vite app with the API companion can host a remote MCP server. Serve the MCP endpoint under `/api/`, for example `/api/mcp`. Paths under `/.well-known/` also reach the companion when the build has no file for them, so answer the OAuth discovery there:
+
+- `/.well-known/oauth-protected-resource/api/mcp`: the protected-resource metadata with `resource` (the exact endpoint URL) and `authorization_servers`.
+- An unauthenticated request to the endpoint: `401` with `WWW-Authenticate: Bearer resource_metadata="https://YOUR-ADDRESS/.well-known/oauth-protected-resource/api/mcp"`.
+- Any discovery path the app does not support: `404`, so the client tries its next path.
+
+Return the metadata with `Response.json()` and build `resource` from the request's origin, because Dev, Prod and a custom domain have different addresses. A static file in `public/.well-known/` also works and wins over the companion, except HTML pages; `oauth-protected-resource`, `oauth-authorization-server` and `openid-configuration` are served as JSON without an extension. Use a static file only for content that is the same on every address. The app verifies every access token itself: signature, issuer, expiry and that the audience is this endpoint. Add the authorization server's origin to `runtime.egress.allow` when the app reads its signing keys.
+
+Test on a public address: MCP clients cannot open a protected Dev or Prod site, and the live preview sends only `/api/` to the companion. With Company Login, add `/.well-known/*` and the MCP endpoint to its public paths. A browser-based client also needs its origin in `runtime.browser.cors.origins`. An app built before this feature needs a new build; promoting an older Dev build is not enough. A plain Worker with `runtime.mode: functions` receives every path already.
+
 ## Files, mail, functions, and secrets
 
 - Import the storage client from `@ohmyhost/customer-runtime/storage`. The Storage Gateway owns raw R2 bindings, signed operations, quotas, receipts, and cleanup. `storage.jurisdiction` accepts `us` or `eu` and must match the project's recorded R2 bucket jurisdiction, including an existing bucket reservation. Existing buckets retain their location through a database or project-region migration; do not rewrite their configuration to the current project region. For a project without a recorded bucket or reservation, the chosen project region is used (`--region`, default `us`). A mismatch fails the plan with `storage_jurisdiction_conflict`. Read the `Storage jurisdiction` line in `ohmyhost project context --project ULID --json` (MCP `project_context_get`) before changing storage configuration. If it reports `unavailable`, report the request through feedback; do not substitute the current project region. `ohmyhost init` is offline: it writes `us` unless `--region eu` is supplied and preserves an existing configuration. Preserve established storage configuration when resuming a project; use its chosen region only when preparing new storage.

@@ -1,5 +1,5 @@
 {
-  "source_commit": "5a385d9eae0eafa27aabd0498815495d139b26bb",
+  "source_commit": "18447680f49a977a8b333f4e123e995ee1b98f87",
   "source_dirty": false,
   "release": "0.1.123",
   "files": [
@@ -565,7 +565,7 @@
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/cli-deploy.md",
-      "sha256": "51aa101bab3b5a931e2c997d51ca1088e727121d1927ec7cacfe9597a6269825"
+      "sha256": "56e673ab2c9b7a8bfd843f74682860435f4a8afbf06c6de4a315c19ef084ffe5"
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/container-jobs.md",
@@ -593,7 +593,7 @@
     },
     {
       "path": "skills/ohmyhost-build-portable-app/references/stack-contracts.md",
-      "sha256": "9f12cb8b7c00f5a2ae08765aa674c7031ad6cc48dbb19bc4bd1665cb54fbf218"
+      "sha256": "8cbf83de939354aa0f8da33640d630fc5c07456f31ac64cce8f5402399f2f00d"
     },
     {
       "path": "skills/ohmyhost-deploy-github/SKILL.md",
@@ -753,7 +753,7 @@
     },
     {
       "path": "changelog.mdx",
-      "sha256": "2b9be069557fd719e76ab6f28bc7b5877fc280462bd7588a9186c5366078efbd"
+      "sha256": "c5847a982d8b3c017b28c67f6e59537d9a3d6dff6795994155b8e9680a727080"
     },
     {
       "path": "logo/light.svg",
