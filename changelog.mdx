@@ -7,6 +7,10 @@ The number after a date is the client release. Your agent reads the changes that
 
 ## December 24, 2026
 
+- **Delete a project whose first deployment failed.** Deleting a project could get stuck if its first deployment never finished. This is fixed. If a project still shows that it is being deleted, delete it once more. [Delete a project](/environments#delete-a-project).
+
+## December 24, 2026
+
 - **Host an MCP server with sign-in.** A Vite app can now answer the OAuth discovery addresses under `/.well-known/` from its server code, and discovery files are served as JSON. MCP clients can then find out how to sign in. Publish a new build of your app to use it. [Host an MCP server](/mcp-hosting).
 
 ## December 24, 2026 (0.1.123)

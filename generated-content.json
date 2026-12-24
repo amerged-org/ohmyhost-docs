@@ -1,5 +1,5 @@
 {
-  "source_commit": "18447680f49a977a8b333f4e123e995ee1b98f87",
+  "source_commit": "46fa559425c4efaceaea9d2b79be9b47d6e57c16",
   "source_dirty": false,
   "release": "0.1.123",
   "files": [
@@ -753,7 +753,7 @@
     },
     {
       "path": "changelog.mdx",
-      "sha256": "c5847a982d8b3c017b28c67f6e59537d9a3d6dff6795994155b8e9680a727080"
+      "sha256": "292b073daabe8f9d6c67286449084512376e05c10ca567ed465445a03cbd89bf"
     },
     {
       "path": "logo/light.svg",
