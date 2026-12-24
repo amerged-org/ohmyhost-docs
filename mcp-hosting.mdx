@@ -14,9 +14,9 @@ Hosting an MCP server needs no extra plan. Requests count as normal [usage](/usa
 | Vite with `src/ohmyhost/companion.ts` | A path under `/api/`, for example `/api/mcp` | `/.well-known/*` reaches the companion |
 | [Functions Worker](/functions)        | Any path                                     | Any path                               |
 
-In a Vite app, only `/api/` and `/.well-known/` reach your server code. A file in your build output wins over the companion for paths under `/.well-known/`. All other paths belong to the frontend.
+In a Vite app, only `/api/` and `/.well-known/` reach your server code. A file in your build output wins over the companion for paths under `/.well-known/`, except HTML pages. All other paths belong to the frontend.
 
-If your Vite app was last deployed before 24 December 2026, deploy it again. Until then, discovery paths answer with your start page.
+If discovery paths answer with your start page, your app still runs an older build. Publish a new build. Promoting an older Dev build is not enough.
 
 ## Answer discovery and require a token
 
@@ -79,6 +79,6 @@ curl -i https://YOUR-ADDRESS/.well-known/oauth-protected-resource/api/mcp
 curl -i -X POST https://YOUR-ADDRESS/api/mcp
 ```
 
-The first returns `200` with `content-type: application/json`. The second returns `401` with the `www-authenticate` header. MCP clients cannot open a [protected Dev site](/environments). Connect them to Prod or make Dev public.
+The first returns `200` with `content-type: application/json`. The second returns `401` with the `www-authenticate` header. MCP clients cannot open a [protected site](/environments). Connect them to a public address. With [Company Login](/company-login), add `/.well-known/*` and your MCP endpoint to the public paths.
 
-A browser-based client also needs its origin in the [browser declaration](/browser-security).
+A browser-based client also needs its origin in `runtime.browser.cors.origins`. See [Browser security](/browser-security).
