@@ -6,7 +6,7 @@ robots: "index, follow"
 
 A public Vite application can deploy with hosting alone. Run `ohmyhost init --dry-run --json`, keep a pinned package manager and its matching lockfile, and follow the returned requirements. Vite needs at least its security floor `5.4.6`, with no upper bound; the version that the committed lockfile resolves decides.
 
-With or without a companion, a path matching no built file returns index.html with HTTP 200, so nested client-route reloads work. Render not-found in your client router. Keep Vite base unset or `/`; an application does not need a server merely for client routing.
+With or without a companion, a path matching no built file returns index.html with HTTP 200 (paths under `/.well-known/` reach the companion instead), so nested client-route reloads work. Render not-found in your client router. Keep Vite base unset or `/`; an application does not need a server merely for client routing.
 
 React, TanStack Router and TanStack Query can be part of a Vite frontend. Those packages do not by themselves turn it into TanStack Start.
 
@@ -19,6 +19,8 @@ Retain the customer's selected auth provider. A deliberately retained external b
 Scheduled work is declared as `functions.crons` and runs the default export's scheduled handler in src/ohmyhost/companion.ts, with runtime.mode:edge; see [Functions and cron](/functions).
 
 Vite pages permit no inline script/style code. External resources follow the browser declarations; server HTML media/microphone uses the documented opt-in, while static pages cannot opt in.
+
+To offer a remote MCP server from the companion, follow [Host an MCP server](/mcp-hosting).
 
 ## Verify the deployment
 

@@ -54,6 +54,7 @@
               "frameworks/vite",
               "frameworks/tanstack",
               "functions",
+              "mcp-hosting",
               "application-auth",
               "company-login",
               "browser-security",

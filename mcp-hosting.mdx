@@ -1,0 +1,84 @@
+---
+title: "Host an MCP server"
+description: "Run a remote MCP server with OAuth sign-in inside your own app."
+---
+
+Your app can offer its own remote MCP server, so that Claude, ChatGPT and other MCP clients can use it. The app stays responsible for its sign-in and decides who may use which tool. This page is about a server inside your app. To manage ohmyho.st itself from a chat, see [MCP](/agents/mcp).
+
+Hosting an MCP server needs no extra plan. Requests count as normal [usage](/usage) on Free and Paid.
+
+## Choose where the server runs
+
+| App                                   | MCP endpoint                                 | OAuth discovery paths                  |
+| ------------------------------------- | -------------------------------------------- | -------------------------------------- |
+| Vite with `src/ohmyhost/companion.ts` | A path under `/api/`, for example `/api/mcp` | `/.well-known/*` reaches the companion |
+| [Functions Worker](/functions)        | Any path                                     | Any path                               |
+
+In a Vite app, only `/api/` and `/.well-known/` reach your server code. A file in your build output wins over the companion for paths under `/.well-known/`. All other paths belong to the frontend.
+
+If your Vite app was last deployed before 24 December 2026, deploy it again. Until then, discovery paths answer with your start page.
+
+## Answer discovery and require a token
+
+An MCP client first calls the endpoint without a token. Answer `401` and name the address of the metadata. The client reads it and sends the user to your authorization server.
+
+```ts src/ohmyhost/companion.ts
+const METADATA = "/.well-known/oauth-protected-resource/api/mcp";
+
+export default {
+  async fetch(request, env, ctx) {
+    const { origin, pathname } = new URL(request.url);
+
+    if (pathname === METADATA) {
+      return Response.json({
+        resource: `${origin}/api/mcp`,
+        authorization_servers: ["https://YOUR-AUTHORIZATION-SERVER"],
+      });
+    }
+
+    if (pathname === "/api/mcp") {
+      const user = await verifyAccessToken(request, `${origin}/api/mcp`);
+      if (user === null) {
+        return new Response(null, {
+          status: 401,
+          headers: {
+            "www-authenticate": `Bearer resource_metadata="${origin}${METADATA}"`,
+          },
+        });
+      }
+      return handleMcp(request, user);
+    }
+
+    return new Response(null, { status: 404 });
+  },
+};
+```
+
+`verifyAccessToken` and `handleMcp` are your own code. Check the signature, the issuer, the expiry and that the token was issued for this endpoint. Keep the final `404`: a client tries its next discovery path only after a `404`.
+
+If your app is its own authorization server, also answer `/.well-known/oauth-authorization-server` and keep the authorize, token and registration endpoints under `/api/`.
+
+Add the origin of an external authorization server to `runtime.egress.allow` when your app reads its signing keys. Use the hostname your users see. After you connect a [custom domain](/domains), clients must connect with that address.
+
+## Use a static file instead
+
+If the metadata never changes, you can put it in `public/.well-known/`. The files `oauth-protected-resource`, `oauth-authorization-server` and `openid-configuration` are served as `application/json` although they have no extension. A file has a fixed `resource` address, so use the companion when Dev and Prod have different addresses.
+
+## Deploy and test
+
+Deploy as usual with the [CLI](/cli) or your connected chat:
+
+```sh
+ohmyhost plan --project "$PROJECT_ID" --commit "$COMMIT_SHA" --environment prod --json
+```
+
+Then check both answers on the deployed address. The [live preview](/previews) sends only `/api/` to the companion.
+
+```sh
+curl -i https://YOUR-ADDRESS/.well-known/oauth-protected-resource/api/mcp
+curl -i -X POST https://YOUR-ADDRESS/api/mcp
+```
+
+The first returns `200` with `content-type: application/json`. The second returns `401` with the `www-authenticate` header. MCP clients cannot open a [protected Dev site](/environments). Connect them to Prod or make Dev public.
+
+A browser-based client also needs its origin in the [browser declaration](/browser-security).
