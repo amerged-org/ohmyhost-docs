@@ -3,7 +3,7 @@ name: ohmyhost-domains-and-mail
 description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
 metadata:
   author: amerged
-  version: "0.1.121"
+  version: "0.1.123"
 ---
 
 # Connect domains and email
@@ -21,7 +21,32 @@ Every project gets `<handle>.check.omh.st` for Prod and `dev-<handle>.check.omh.
 
 ## Website domain
 
-Use `domain_paid_plan` for the requested hostname, review its effects, then `domain_paid_apply` with `confirm: true` and a saved idempotency key. Keep that key for uncertain responses and the same hostname reconciliation. Until the hostname has its own verified `_omh-project` proof for this project, apply answers `domain_ownership_required` (409) and serves nothing; the refused reservation holds that name against other unproven claims for seven days, then lapses. Read `domain_paid_status` (`ohmyhost domain paid status --project ULID --json`): while the hostname is unproven, its `validation_records` hold the `_omh-project.<hostname>` TXT challenge, for the project's connection or, before a connection exists, its latest pending hostname. Publish that record exactly, then repeat `domain_paid_apply` for the same hostname with its key; the apply observes the record itself, so no mail identity declaration is needed. A verified proof counts for 30 days; a later apply observes the record again before it claims. Mail declarations neither satisfy nor renew this proof, and mail re-proof does not suspend Paid routing.
+Use `domain_paid_plan` for the exact hostname. Review the effects and keep the returned `cname_target`. With the customer's confirmation, use `domain_paid_apply` with `confirm: true` and a saved idempotency key. On `domain_ownership_required` (409), immediately read `domain_paid_status` (`ohmyhost domain paid status --project ULID --json`) before giving any DNS instructions. Match the hostname and project to this request. Status can show the latest pending challenge even before a connection exists.
+
+### Manual DNS, including providers without OAuth
+
+Give **one DNS table in your first setup reply**. Never send the customer away with just a TXT record. Show the type, host to enter, full DNS name, exact destination and purpose for each row.
+
+- **Ownership** — copy the exact `_omh-project.<hostname>` TXT from `validation_records`. It proves ownership and sends no visitors.
+- **Website** — show the CNAME at `hostname` pointing to the returned `cname_target` immediately, even when it is only a plan or `awaiting_deployment`. Use the matching plan target if needed. Include the traffic row once. A CNAME used for certificate validation is a separate row.
+- **Other checks** — show all remaining returned records verbatim. A provider can issue additional ownership or TLS records only after project verification. Explain this up front and supply newly issued values as soon as available. Never invent them.
+
+For a DNS editor that appends the zone, remove the exact zone suffix once from the host field only. Keep the destination intact. For example, in the `example.com` zone:
+
+| Website           | TXT host           | Website host |
+| ----------------- | ------------------ | ------------ |
+| `example.com`     | `_omh-project`     | `@`          |
+| `www.example.com` | `_omh-project.www` | `www`        |
+
+At netcup, the Host field is relative. Entering the full name can create `_omh-project.example.com.example.com` or `example.com.example.com`. Legacy netcup DNS does not support a CNAME at `@`. Mark that row as blocked, never suggest typing the full domain instead, and keep the existing A/AAAA records. If verification stalls, check the exact name on the authoritative nameservers before asking for the same record again. Use the provider's default TTL. Preserve MX, existing mail and unrelated records.
+
+For a root domain, check support for CNAME flattening, ALIAS or ANAME **before** asking for edits. Where unavailable, mark the root traffic row as unsupported and offer a supported subdomain such as `www`. Get the customer's choice before changing the requested name or DNS provider. A different hostname needs its own plan and proof. Never use an IP resolved from the target as a fixed A or AAAA record.
+
+For a new hostname with a live Prod site, the customer can enter all supported records in one visit. For an existing site, show the full table now but mark the traffic switch separately. Keep the current site serving until the new deployment and route are prepared and the customer has authorized the switch. Never replace a live record merely to verify ownership.
+
+### Verify and activate
+
+Repeat `domain_paid_apply` with the original hostname and key after TXT publication. The apply observes the proof. A status read alone never verifies it. Use the same key after an uncertain response. Unproven reservations last seven days. A verified proof counts for 30 days. Mail declarations neither satisfy nor renew website ownership. Check `domain_paid_status`, actual DNS, HTTPS and the intended site before reporting success.
 
 A custom domain serves the project's Prod deployment. Before the first deployment, `awaiting_deployment` means the hostname is reserved. The service has created no route or certificate and started no domain charges. Its URL and TLS fields are null. Status shows the ownership TXT until a repeat apply verifies it, then `validation_records` is empty. Checking status alone never verifies ownership. Offer Cloudflare DNS authorization if the customer uses Cloudflare. DNS authorization and publishing the live site are separate customer decisions. Ask before starting a Prod deployment or promoting Dev. If the customer only wants to reserve the name, leave it at `awaiting_deployment`.
 
@@ -33,7 +58,7 @@ We prefer Cloudflare-hosted DNS. If the customer uses it, offer `domain_cloudfla
 
 An authorized Paid-domain apply points the claimed hostname to this project: it replaces that hostname's previous web A/AAAA records or updates its CNAME, including a former hosting provider's target. At the zone apex, existing mailbox MX, TXT and CAA records remain unchanged; unrelated hostnames remain unchanged. Cloudflare consent alone does not perform this switch. `domain_dns_conflict` means a conflicting delegation or another project's managed records were preserved: inspect and resolve that specific conflict, then replay the original hostname and key. Do not remove mailbox records, create another deployment or keep retrying an unchanged conflict. Domain deletion removes only currently owned records and never adopts a CNAME the customer subsequently recreated.
 
-For another DNS provider, present `validation_records` as a table of exact `type`, `name` and `content`. No TTL is returned: use the provider's default. Preserve unrelated records and mailbox MX. Use `domain_paid_status` to check HTTPS and routing; authorization alone does not mean the hostname is ready. OAuth grants renew automatically when possible; request fresh authorization only when status says expired, revoked or `reauthorization_required` (the consenting user no longer holds project write authority, so an owner authorizes that zone again), not on every status check.
+For manual setup, use the combined DNS table above. Cloudflare authorization alone does not mean the hostname is ready. OAuth grants renew automatically when possible. Request fresh authorization only when status says expired, revoked or `reauthorization_required` (the consenting user no longer holds project write authority, so an owner authorizes that zone again).
 
 To move a hostname to another project, delete it on the old project with `domain_paid_delete` and `confirm: true`, then apply it on the new one. `domain_hostname_taken` means another ohmyho.st project holds it. `domain_already_configured` means the project's one Paid domain connection is another hostname or another member's; delete it only to replace it: read `domain_paid_status`, delete that exact hostname with `domain_paid_delete` and `confirm: true`, then apply the new one with a fresh key. A repeated apply of a hostname this member already connected returns that connection as it stands, and a repeated delete of a deleted connection returns it as deleted. `domain_deleting` means that deletion is still running: wait until `domain_paid_status` shows it deleted, then apply again with a new key. A pending apply whose provider work was interrupted can also be deleted; do not invent a replacement project or provider-side repair.
 
@@ -139,4 +164,4 @@ A cancelled subscription loses Paid at its period end; an unpaid renewal retains
 
 Record the hostname, pending action, last observation and next check in project notes using the current version. Keep reading the original deployment operation while mail verification waits; do not start another build. Report a suspected product failure using the troubleshooting Skill.
 
-Skill release 0.1.121. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.123. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

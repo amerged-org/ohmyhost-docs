@@ -261,9 +261,9 @@ reference describes server support; a host may still be checking a new or change
 - `project_notes_set` — Save shared project notes up to 250 lines or 16,384 UTF-8 bytes.
 - `domain_cloudflare_authorize` — Check the current DNS authorization status and reuse a valid matching grant.
 - `domain_cloudflare_status` — Read the project's Cloudflare DNS authorization state, zone, scopes and expiry without exposing credentials.
-- `domain_paid_plan` — Read a plan for connecting a customer-owned production hostname before or after the first Prod deployment, without changing DNS.
-- `domain_paid_apply` — Declare or activate the explicitly requested customer hostname.
-- `domain_paid_status` — Read DNS, TLS and effective access for the Paid domain, including the reason for any suspension.
+- `domain_paid_plan` — Plan a customer hostname without changing DNS.
+- `domain_paid_apply` — Declare or activate the requested hostname with Paid access or the owner's enabled powered-by flag and `confirm: true`.
+- `domain_paid_status` — Read DNS, TLS and any suspension, even without Paid access.
 - `domain_paid_delete` — Delete only the explicitly named project's stored customer hostname/route and owned DNS records.
 - `billing_checkout_create` — Owner-only. Create or resume a hosted Checkout and return its payment URL.
 - `billing_checkout_get` — Owner-only. Read the original checkout and reconcile confirmed credits or refunds without starting another purchase.
@@ -558,10 +558,10 @@ Current account rights and credential restrictions are checked by the canonical 
 - `deployment_rollback` — Roll back to an immutable deployment
 - `domain_cloudflare_authorize` — Check the current DNS authorization status and reuse a valid matching grant.
 - `domain_cloudflare_status` — Read the project's Cloudflare DNS authorization state, zone, scopes and expiry without exposing credentials.
-- `domain_paid_apply` — Declare or activate the explicitly requested customer hostname.
+- `domain_paid_apply` — Declare or activate the requested hostname with Paid access or the owner's enabled powered-by flag and `confirm: true`.
 - `domain_paid_delete` — Delete only the explicitly named project's stored customer hostname/route and owned DNS records.
-- `domain_paid_plan` — Read a plan for connecting a customer-owned production hostname before or after the first Prod deployment, without changing DNS.
-- `domain_paid_status` — Read DNS, TLS and effective access for the Paid domain, including the reason for any suspension.
+- `domain_paid_plan` — Plan a customer hostname without changing DNS.
+- `domain_paid_status` — Read DNS, TLS and any suspension, even without Paid access.
 - `feedback_status` — Read the status of a feedback receipt you submitted and ohmyho.st's customer-visible replies: received, in_review, planned, in_progress, resolved (the fix is live in the named release) or closed (with an explanation).
 - `feedback_submit` — Submit a bug report, suspected issue or feature request to ohmyho.st with redacted expected and actual behavior and minimal reproduction steps.
 - `function_runs_list` — List the newest scheduled function runs for one environment.
@@ -692,7 +692,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `386922271a05fb2102ace02fef0bf5684af8dbcb998d6581dd5df2f14a9bca1a`.
+Master Tool Contract SHA-256: `c549adadf3bb6e6cc50879e78930fcb4a9a454d280f1bdd2a6f87524ee86d0c3`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

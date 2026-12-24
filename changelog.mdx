@@ -1,371 +1,256 @@
 ---
 title: "Changelog"
-description: "Read the current client contract and published service updates."
+description: "What changed on ohmyho.st, newest first, and what you need to do."
 ---
 
-## Client release 0.1.121
+The number after a date is the client release. Your agent reads the changes that affect your app by itself: [Updates for your app](/app-updates).
 
-Apps with managed Better Auth (`auth.provider: better-auth`) now need `better-auth` at exactly `1.7.31`. Change the version before your next deployment. Follow the [three update steps](/application-auth#update-an-app-from-better-auth-1-7-7). Tables, passwords and sessions stay as they are.
+## December 24, 2026 (0.1.123)
 
-## Client release 0.1.119
+- **Your agent sees the updates for your app.** `ohmyhost project status` and the connected chat now list the changes that affect this app, based on what its live version uses. Your agent tells you about a required change before the next one it makes. [Updates for your app](/app-updates).
+- **All DNS records for your domain at once.** When you set up a domain by hand, your agent now gives you the ownership record and the record that brings visitors to your app in one list, with the host name to type at your DNS provider. It also tells you when a provider cannot connect a root domain such as `example.com`. [Other DNS providers](/domains#other-dns-providers).
 
-- Read the [domain ownership TXT](/domains) before deployment, then repeat the original apply to verify it.
-- [Guest claims](/previews) check restored rows and sequences. Project previews show whether Dev shares the live database. Verify saving separately from schema readiness.
-- Custom [SDK clients](/sdk) throw on errors by default. Nonthrowing calls require checking for an absent result.
-- Chat uses the same [top-up tiers](/pricing) as the billing portal.
+## December 23, 2026 (0.1.121)
 
-## Client release 0.1.118
+- **Managed login needs Better Auth 1.7.31.** Apps with `auth.provider: better-auth` need `better-auth` at exactly `1.7.31` before their next deployment, live preview or database migration. Running sites, accounts, passwords and sessions stay as they are. [Three update steps](/application-auth#update-an-app-from-better-auth-1-7-7).
 
-Apps can opt in to [browser location](/browser-security#browser-geolocation) on their own origin. Browsers still ask visitors for permission. This release also restored managed source updates.
+## December 21, 2026 (0.1.120)
 
-## Client release 0.1.117
+- **Find out why an app is slow.** Your agent can now tell a slow first start after idle time from a database that is too small. The guide lists the CPU limit of every size. [Database sizes](/database#database-sizes).
 
-Install the matching CLI, MCP, and runtime:
+## December 19, 2026 (0.1.119)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.117 @amerged/ohmyhost-mcp@0.1.117
-```
+- **Prove a domain before you deploy.** The ownership TXT record is available before the first deployment. Publish it, then repeat the same command to verify it. [Domains](/domains).
+- **Safer preview claims.** Claiming a guest preview now checks that all rows arrived. A preview also says when it uses the live database. [Live previews](/previews).
+- **SDK clients throw on errors.** A custom SDK client throws on errors by default. Set `throwOnError: false` if you want to check for a missing result yourself. [SDK](/sdk).
 
-- **Mail reputation threshold (15%), sanitized bounce reasons, and customer inspection (`mail reputation` / `mail_reputation_get`).** Raises the 30-day hard-bounce suspension threshold from 5% to 15%, resets the evaluation window upon operator reinstatement, persists sanitized bounce/failure diagnostics, isolates `MailReputationSuspended` from Cloud Runtime `/runtime/resolve` (answering HTTP 423 `mail_reputation_suspended` on bridge send), and exposes `GET /v1/projects/{project_id}/mail/reputation` across REST, SDK, CLI, and MCP.
-- **Enterprise BYO Cloudflare Access Team Login & PGCF Scoped Data Grants.** Adds workspace Identity Provider sync, groups/members/bundles, gateway enforcement, consolidated onboarding webhooks, Workspace Portal (`/portal/:org_id`), and 6-tier PGCF least-privilege Data Grants.
+## December 18, 2026 (0.1.118)
 
-## Client release 0.1.113
+- **Ask visitors for their location.** Apps can use the browser's location on their own address after you turn on `runtime.browser.geolocation`. The browser still asks each visitor. [Browser geolocation](/browser-security#browser-geolocation).
+- **Saving several files at once works again.** Batch saves of managed source from a connected chat no longer fail. [Managed source](/sources).
 
-Install the matching CLI, MCP, and runtime:
+## December 17, 2026 (0.1.117)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.113 @amerged/ohmyhost-mcp@0.1.113
-```
+- **Mail problems you can read.** Your agent can read why messages bounced. Sending now stops at 15% hard bounces within 30 days instead of 5%, with a clear error. [Mail reputation](/email#inspect-mail-reputation-and-request-reactivation).
+- **Company login.** Paid workspaces can put their internal apps behind the company's own Cloudflare Zero Trust login, with groups and roles. [Company login](/company-login).
+- **Limited database access.** Give another app, a team or an agent access to selected tables, columns or rows of a database only. [Scoped database grants](/database-grants).
 
-- **Default HTTP / Free-cron subrequest limit raised to 50 and configurable `runtime.subrequests` (`1..250`).** Raises the default per-request subrequest dispatch budget from 10 to 50 and adds `runtime.subrequests` (`1..250`) in `ohmyhost.yaml` for `edge` and `functions` apps (refused on `static`), with Cloudflare's 32 Service Binding invocations per request ceiling documented across `OHMYHOST_DATABASE`, limits, and Skills.
-- **Explicit subrequest limit errors (`503 RUNTIME_RESOURCE_LIMIT_EXCEEDED`, `database_subrequest_limit_exceeded`, `gateway_subrequest_limit_exceeded`).** Surfacing Worker subrequest and invocation limits explicitly as non-retryable limit errors instead of masking them as `database_unavailable` or `gateway_unavailable`.
+## December 16, 2026 (0.1.116)
 
-## Client release 0.1.100
+- **One stream of what happens in your app.** Read errors, deployments and availability changes with `ohmyhost telemetry events` or follow them with `ohmyhost telemetry tail`. Paid workspaces can send them to a webhook or an OpenTelemetry service and have the live site checked regularly.
 
-Install the matching CLI, MCP, and runtime:
+## December 16, 2026 (0.1.115)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.100 @amerged/ohmyhost-mcp@0.1.100
-```
+- **Up to 50 databases.** A Paid workspace can have 50 live databases. [Limits](/limits).
 
-- **Independent Dev and Prod full PostgreSQL SQL (`database sql` / `database_sql`).** Execute arbitrary single-statement or transactional multi-statement SQL (`read`, `write`, or `admin` modes, positional JSON `$1..$N` parameters, `--no-transaction` for concurrent DDL, structured `sql_diagnostic` errors, and automatic post-DDL runtime grant synchronization) independently against Dev or Prod.
-- **Boundary-only PostgreSQL migrations and `admin` `psql` access.** Migrations no longer restrict you to expand-only subsets: DDL, DML, `DROP`, `TRUNCATE`, `DO` blocks, extensions, and `CREATE OR REPLACE` run inside Dev or Prod independently under platform boundary checks (`ohmyhost`, `pgcf`), with `database access --mode admin` / `database psql --mode admin` available for direct schema-owner sessions.
-- **Independent Dev and Prod in-place database reset (`database reset` / `database_reset`).** Reset either Dev or Prod SQL schemas, objects, and `ohmyhost.schema_migrations` ledger in place (`--confirm-environment dev|prod`, optional `--delete-webhooks --delete-schedules`, `--preserve-schema`, `--keep-migration-ledger`, `--keep-access`, and shared-data protection with `--allow-shared`) without disturbing R2 storage, secrets, deployments, or the other isolated environment.
-- **Synchronized `0.1.100` clients, Skills, and ChatGPT/Claude plugins.** Publishes aligned `0.1.100` CLI, MCP server, SDK, Runtime, Auth, Skills, Docs, Website, and plugin packages.
+## December 15, 2026 (0.1.114)
 
-## Client release 0.1.99
+- **API tokens with an end date.** Set an expiry when you create a token. You can move it earlier later, never further out. [Login and API tokens](/login-tokens).
 
-Install the matching CLI, MCP, and runtime:
+## December 14, 2026 (0.1.113)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.99 @amerged/ohmyhost-mcp@0.1.99
-```
+- **More outgoing requests per visit.** An app can make 50 outgoing requests while it answers one visit, up from 10. Set `runtime.subrequests` for up to 250. Going over the limit now returns an error that says so. [Limits](/limits).
 
-- **DAU-first MCP-Loop UI redesign (`0.1.99`).** Replaces the initial 7 views with 5 focused zero-ID views (`app-card`, `my-apps`, `publish-status`, `data-table`, `action-handoff`) with automatic DE/EN localization, `ui/message` chat-loop buttons, 3-step publishing progress, searchable data tables, cross-view status drill-down, and silent text-only execution for noisy background tools.
-- **Synchronized `0.1.99` clients, Skills, and ChatGPT/Claude plugins.** Publishes aligned `0.1.99` CLI, MCP server, SDK, Runtime, Auth, Skills, Docs, Website, and plugin packages.
+## December 14, 2026 (0.1.112)
 
-## Client release 0.1.98
+- **Tell visitors that the database is waking up.** Database calls accept `reportRestoring: true`. Your app then learns that an archived database is still starting and when to try again, instead of a general error. [Postgres](/database).
+- **Check your setup with one command.** `ohmyhost doctor --json` checks the client version, login, linked folder and project without changing anything. [CLI](/cli).
 
-Install the matching CLI, MCP, and runtime:
+## December 13, 2026 (0.1.111)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.98 @amerged/ohmyhost-mcp@0.1.98
-```
+- **Column types in query results.** Pass `includeFields: true` to a database call to receive the name and type of each column. [Postgres](/database).
 
-- **Fixed `workspace-overview` MCP App UI rendering and credit formatting.** Extracts `{ items }` and `{ projects.items }` / `{ organizations.items }` collections reliably across remote and local payloads, reads `hostContext.toolInfo.tool.name` on initial load, formats string and numeric `CreditMicros` values in `credits`, sums `OrganizationCreditUsage` meters, and applies recursive key redaction across fallback details.
-- **Synchronized `0.1.98` clients, Skills, and ChatGPT/Claude plugins.** Publishes aligned `0.1.98` CLI, MCP server, SDK, Runtime, Auth, Skills, Docs, Website, and plugin packages.
+## December 10, 2026 (0.1.107)
 
-## Client release 0.1.97
+- **Outdated agent instructions are noticed.** Skills carry their release number, so your agent sees when its copy is old and how to refresh it. [Skills](/skills).
 
-Install the matching CLI, MCP, and runtime:
+## December 9, 2026 (0.1.106)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.97 @amerged/ohmyhost-mcp@0.1.97
-```
+- **Top-ups on Free.** Free workspaces can buy one-time credits too. [Billing](/billing).
 
-- **Synchronized `0.1.97` clients, Skills, and ChatGPT/Claude plugins.** Publishes aligned `0.1.97` CLI, MCP server, SDK, Runtime, Auth, Skills, and plugin packages across npm, GitHub, Docs, and MCP endpoints.
-- **Hardened non-root build sandbox and post-transfer secret delivery.** Fixes `/opt/ohmyhost-platform` traversal permissions in isolated container builds, aligns runtime secret delivery queries with transferred project organization ownership, and updates interactive secret-form guidance and mail infrastructure alert handling.
+## December 7, 2026 (0.1.102)
 
-## Client release 0.1.95
+- **Protect your live address and previews.** You can put the `check.omh.st` address and live previews behind a share link. Your own domain stays public.
 
-Install the matching CLI, MCP, and runtime:
+## December 7, 2026 (0.1.101)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.95 @amerged/ohmyhost-mcp@0.1.95
-```
+- **Projects name themselves.** A new project gets a friendly two-word name when you don't give one. Cards in the chat show the name of your app instead of internal numbers.
 
-- **Seven interactive zero-network MCP Apps across remote and local MCP.** Remote OAuth (`https://app.ohmyho.st/mcp`, Claude, ChatGPT) and local stdio (`ohmyhost-mcp`) expose seven shared `ui://ohmyho.st/*.html` (`text/html;profile=mcp-app`) views with empty CSP allowlists (`connectDomains: []`, `resourceDomains: []`) for workspaces, projects, deployments, Postgres/migrations, domains & mail, Native Auth, and secrets/connections. Structured JSON text responses remain unchanged for all clients, while billing/checkout, token, secret-returning, source, and `api_reference` tools stay text-only. [Interactive MCP Apps](/agents/mcp#interactive-mcp-apps-0-1-99)
-- **ChatGPT and Claude plugin `0.1.95` parity.** Remote MCP serves OpenAI widget metadata (`_meta["openai/outputTemplate"]`, `_meta["openai/widgetCSP"]`, `_meta["openai/widgetPrefersBorder"]`, and `contents[0]._meta` on `resources/read`) alongside standard `_meta.ui` annotations; Skills and manifests across `amerged-org/ohmyhost-plugin`, `amerged-org/ohmyhost-mcp`, and the OpenAI plugin archive are updated to `0.1.95`.
+## December 6, 2026 (0.1.100)
 
-## Platform update, 4 December 2026
+- **Full SQL on Dev and Prod.** Run any PostgreSQL statement against either environment with `ohmyhost database sql` or from the connected chat. [Run full PostgreSQL SQL](/database#run-full-postgresql-sql).
+- **Migrations can change and remove.** Migration files may now use `DROP`, `TRUNCATE`, extensions and data changes. Earlier only additions were allowed. [Migrations](/migrations).
+- **Reset one database.** Empty Dev or Prod on its own, without touching files, secrets, deployments or the other environment. [Reset Dev or Prod](/environments#reset-dev-or-prod-independently).
 
-- **Post-quantum transport security documented and verified.** All ohmyho.st public web, API, and Postgres endpoints (`db.ohmyho.st`) negotiate `TLS 1.3` with hybrid `X25519MLKEM768` key exchange against harvest-now, decrypt-later attacks, while app-to-Postgres traffic stays inside same-account Cloudflare Service Bindings. [Post-quantum security](/post-quantum-security)
-- **Database webhook URL and SQL-host hardening.** Database webhooks enforce `https://` on port `443` without URL fragments and reject `.workers.dev`, `.ohmyho.st`, `.omh.st`, private, and reserved hostnames; control-plane database connections pin allowed SQL hostnames. [Postgres webhooks](/database#webhooks-schedules-and-executions)
+## December 6, 2026 (0.1.99)
 
-## Platform update, 1 December 2026
+- **Clear cards in the chat.** ChatGPT, Claude and other hosts that support it show your app, projects, publishing progress and data as cards. [Connect your agent](/agents/mcp).
 
-- **Console lines for every runtime, including Next.js.** Runtime `5xx` in deployment logs carry the first three `console.error` or `console.warn` lines of the request for all runtimes. Redeploy once to pick up the updated platform wrapper. [Troubleshooting](/troubleshooting#read-diagnostic-pages)
-- **Clear answer for an unknown secret form id.** `connection_status` returns `secret_request_not_found` instead of `forbidden` when the `request_id` does not exist. [Protected secret form status](/troubleshooting#protected-secret-form-status)
-- **No more sporadic 503 on custom domains.** The shared gateway no longer fails other requests when one visitor cancels during route resolution.
+## December 5, 2026 (0.1.97)
 
-## Client release 0.1.93
+- **Secrets after a transfer.** A project that moved to another workspace receives its secrets again on the next deployment. [Runtime secrets](/secrets).
 
-Install the matching CLI, MCP, and runtime:
+## December 4, 2026
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.93 @amerged/ohmyhost-mcp@0.1.93
-```
+- **Post-quantum connections.** Websites, API and database connections use TLS 1.3 with a hybrid post-quantum key exchange when the visitor's software supports it. [Post-quantum security](/post-quantum-security).
+- **Stricter database webhook addresses.** Webhooks need `https://` on port 443. Private addresses and addresses of ohmyho.st itself are refused. [Database webhooks](/database#webhooks-schedules-and-executions).
 
-- **Runtime diagnostics are recorded again.** HTTP `5xx` answers of a deployed app appear again in `ohmyhost deployment logs` and MCP `deployment_logs` as `RUNTIME_FAILED` with route, status, request ID and duration. Since late November they had been dropped before storage. [Troubleshooting](/troubleshooting#read-diagnostic-pages)
-- **Error log lines and exception classes in deployment logs.** For a runtime failure, project owners now read up to the first three `console.error` or `console.warn` lines of the request (500 characters each), and an uncaught exception is reported as `RUNTIME_EXCEPTION` with its class. [Troubleshooting](/troubleshooting#read-diagnostic-pages)
-- **Hosted Web Crypto limit documented.** PBKDF2 through `crypto.subtle` allows at most 100,000 iterations on the hosted runtime, while local `wrangler dev` accepts more. [Limits](/limits)
+## December 1, 2026
 
-## Client release 0.1.92
+- **No more occasional 503 on custom domains.** One visitor leaving early no longer breaks other visitors' requests.
 
-Install the matching CLI, MCP, and runtime:
+## December 1, 2026 (0.1.93)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.92 @amerged/ohmyhost-mcp@0.1.92
-```
+- **Errors with their log lines.** Deployment logs show failed requests with route, status and the first three error or warning lines, for every framework. Deploy once to pick this up. [Read deployment logs](/troubleshooting#read-diagnostic-pages).
 
-- **My workspace after every verified sign-in.** A verified account receives **My workspace** even when it only connects a chat client and never calls a tool; accounts from earlier sign-ups were backfilled.
-- **Fewer steps to a first app.** `organization_id` and the idempotency key are optional when creating a project, guidance opens a preview first, and Free projects have no Dev environment: they plan and deploy directly to Prod with a public URL. [Previews](/previews) · [Environments](/environments)
+## December 1, 2026 (0.1.92)
 
-## Client release 0.1.91
+- **Fewer steps to the first app.** Every new account gets a workspace automatically, and the agent opens a preview first. Free projects deploy straight to their public address. [Quickstart](/quickstart).
 
-Install the matching CLI, MCP, and runtime:
+## November 29, 2026 (0.1.91)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.91 @amerged/ohmyhost-mcp@0.1.91
-```
+- **Clearer errors before a deployment.** Checks name the exact setting, file or SQL statement to fix, and ignore test files and everything in `.gitignore`. Database errors name the limit that was exceeded. [Troubleshooting](/troubleshooting).
+- **Tokens with fewer rights.** Create an API token that can only do what you list, for example `--permissions runtime:use` for local development. [Login and API tokens](/login-tokens).
+- **CommonJS and tsx.** The runtime, auth and SDK packages also load with `require()`. [Local development](/local-development).
 
-- **CommonJS/`tsx` runtime imports on Node 22.12+.** `@amerged/ohmyhost-runtime`, `@amerged/ohmyhost-auth`, and `@amerged/ohmyhost-sdk` now publish `"default"` export targets alongside `"import"` so CommonJS and `tsx` consumers can load them directly with `require()` without `--conditions=import`.
-- **Exported `DATABASE_CLIENT_LIMITS` and concrete query limit errors.** `@ohmyhost/customer-runtime/database` exports `DATABASE_CLIENT_LIMITS`, names the exceeded input limit (query size, parameter count, JSON parameter size, transaction size, nesting depth or node count) in `database_query_invalid` errors (such as `maxParameters (100)` or `maxJsonParameterBytes (65536)`), surfaces HTTP 400/413 local bridge rejections as `database_query_invalid` instead of `database_unavailable`, and documents PostgreSQL column type mappings (`int8`/`count(*)` as decimal strings, `date` as `YYYY-MM-DD`, `timestamptz` as `Date`). [Local development](/local-development)
-- **Scoped user API tokens (`--permissions`).** `POST /v1/organizations/{organization_id}/user-api-keys`, `ohmyhost token create --permissions PERM[,PERM]`, and local MCP `token_create` now accept an optional non-empty unique subset of grantable permissions (for example `--permissions runtime:use` for least-privilege local development); `api-keys:manage` remains non-grantable. [Login and API tokens](/login-tokens)
-- **Exact `init`, `plan`, and migration diagnostics.** `ohmyhost init` now honors `.gitignore` in every scan (segment-accurate, including `**` and negations) and no longer flags `pg`/`DATABASE_URL` use in test and script files (`tests/`, `__tests__/`, `scripts/`, `*.test.*`, `*.spec.*`); server-side Next.js planning also skips test files; invalid `runtime.egress.allow` entries and `runtime.healthcheck` report exact JSON-pointer paths (`/runtime/egress/allow/N`, `/runtime/healthcheck`); migration admission errors name the offending statement type (for example `DROP` or `INSERT`) or the admitted-extension rule.
-- **AI gateway traceability, mail/storage clarity, and remote MCP `preview_draft` annotation parity.** Every non-WebSocket AI gateway response now includes `x-request-id` (a valid caller-supplied value is echoed) and `GET /v1/models` returns `x-ohmyhost-ai-jurisdiction` (`eu` or `any`); `ohmyhost mail messages get|retry` clearly explains inbound ULID vs outbound send identifiers; the `gateway_not_enabled` hint now says to deploy (or redeploy) the environment after enabling the mail or storage capability; and `preview_draft` aligns `destructiveHint: true` and its description across OpenAPI and remote MCP.
+## November 29, 2026 (0.1.90)
 
-## Client release 0.1.90
+- **Secret links last 24 hours.** A private link for entering a secret works for 24 hours instead of one, until its first save. [Runtime secrets](/secrets).
 
-Install the matching CLI, MCP, and runtime:
+## November 29, 2026 (0.1.89)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.90 @amerged/ohmyhost-mcp@0.1.90
-```
+- **Larger server files.** A single server file can be up to 1 MiB, up from 256 KiB. The error names the file when it is larger. [Limits](/limits).
+- **Audio and video play without setup.** Media from your own address works by default. The microphone stays off until you allow it. [Media and microphone](/browser-security#media-and-microphone).
 
-- **24-hour lifetime for plain secret links.** Protected environment-secret links created via remote MCP (`secret_input_request`), local MCP (`secret_form_request`), CLI (`ohmyhost secret form create`), and REST (`createSecretInputRequest`) now remain valid for **24 hours** (previously 1 hour) and are still consumed on the first valid Save. Native Auth provider secret links and GitHub authorization links keep their 10-minute signed-in lifetime; API keys are unchanged. [Runtime secrets](/secrets)
-- **OpenAI & Claude plugin package refresh (`0.1.90`).** Synchronized Skills, OpenAPI, CLI, local MCP, and remote MCP metadata with 24-hour secret links and loginless `preview_draft` documentation across both plugin packages.
+## November 28, 2026 (0.1.87)
 
-## Client release 0.1.89
+- **Develop on your computer with the hosted services.** Your local app can use the project's database, files, mail, AI and jobs. `ohmyhost dev` sets it up. [Local development](/local-development).
 
-Install the matching CLI, MCP, and runtime:
+## November 27, 2026 (0.1.86)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.89 @amerged/ohmyhost-mcp@0.1.89
-```
+- **Preview before you sign in.** A connected chat can show your app for 24 hours without an account, with a small temporary database. A link lets you keep it. [Preview drafts](/previews#loginless-preview-drafts).
 
-- **1 MiB server/Worker source inspection limit with typed diagnostics (`runtime_source_file_too_large`).** Raised the per-file reachable server/Worker source inspection limit from 256 KiB to 1 MiB so medium generated asset/data modules deploy cleanly. Files exceeding 1 MiB now return a typed `runtime_source_file_too_large` diagnostic naming the exact file and remedy during both `ohmyhost init --dry-run` and deployment planning. [Limits](/limits)
-- **Same-origin and `blob:` audio/video enabled by default across all runtimes.** The gateway Content Security Policy now includes `media-src 'self' blob:` by default for static, edge, and `functions` apps without requiring `public/_headers`. Microphone access remains an explicit `Permissions-Policy: microphone=(self)` opt-in. [Browser security](/browser-security) · [Functions](/functions)
-- **Remote MCP version parity & `connection_status` troubleshooting guidance.** Remote MCP `serverInfo.version` now reports the live client release (`0.1.89`), and Skills document checking exact 64-character `request_id` values and `secrets_list` when `connection_status` returns `403`.
+## November 26, 2026 (0.1.85)
 
-## Client release 0.1.88
+- **Know the address before you deploy.** The project status shows the future Dev and Prod addresses, so you can set up sign-in callbacks and webhooks early. [Status](/status).
 
-Install the matching CLI, MCP, and runtime:
+## November 26, 2026 (0.1.84)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.88 @amerged/ohmyhost-mcp@0.1.88
-```
+- **Run your own programs on files.** Paid workspaces can run a Linux program from their project on private files, for example to turn photos into a PDF. [Container jobs](/container-jobs).
 
-- **Complete local development guide in Docs and Agent Skills.** Expanded [Local development](/local-development) with step-by-step `.env.local` setup, Owner API token creation (`projects:write` or narrower `runtime:use`), framework examples (Next.js App Router, Vite, TanStack Start, Astro, Workers, Vitest), every bridged capability (`OHMYHOST_DATABASE`, private files, mail, AI gateway, Browser PDF, container jobs, Native Auth), secrets separation, `ohmyhost dev --edge` / `cron trigger` / `webhook replay`, `ohmyhost deployment logs --follow`, and troubleshooting. Added the matching `references/local-development.md` reference to `ohmyhost-build-portable-app` and routing in `ohmyhost-get-started`, `ohmyhost-deploy`, and `ohmyhost-troubleshoot-deployment` across OpenAI and Claude plugins.
-- **Browser PDF local binding parity.** `resolveOhMyHostEnv` and `ohmyhost dev --edge` now populate `OHMYHOST_BROWSER_BASE_URL` alongside `OHMYHOST_BROWSER_GATEWAY_URL`, matching the exact variable injected in deployed Dev and Prod Workers.
+## November 26, 2026 (0.1.83)
 
-## Client release 0.1.87
+- **Secret forms from the command line.** `ohmyhost secret form create` returns a private form for secret values, so they never pass through the chat. [Runtime secrets](/secrets).
+- **Let your DNS administrator connect the domain.** You can pass the private Cloudflare authorization link to whoever manages the domain. [Domains](/domains).
 
-- **Local cloud development bridge (`resolveOhMyHostEnv` & `ohmyhost dev`).** Develop locally with `pnpm dev`, Vitest, and Node scripts directly against hosted Dev or Prod Postgres (`query`/`transaction` over HTTPS, `withConnection`/`withRls` over single-use 30-second HMAC WebSocket tickets), storage, mail, AI gateway (default `any`, respecting active `eu` locks), Browser PDF, container jobs, and Native Auth. Added `ohmyhost dev --edge`, `ohmyhost dev cron trigger`, `ohmyhost dev webhook replay`, and `ohmyhost deployment logs --follow`. [Local development](/local-development)
-- **Powered-by flag managed via API, CLI, and MCP only.** Removed the flag toggle from the web portal; manage it with `ohmyhost project flag status|set`, MCP `powered_by_flag_get|set`, or `GET`/`PUT /v1/projects/{project_id}/powered-by-flag`.
+## November 25, 2026 (0.1.82)
 
-## Client release 0.1.86
+- **Password hashing for your own login.** Apps with their own accounts can hash and check passwords through the database connection. Existing Better Auth hashes keep working. [App-owned passwords](/application-auth#app-owned-password-hashing).
 
-Install the matching CLI and MCP:
+## November 24, 2026 (0.1.81)
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.86 @amerged/ohmyhost-mcp@0.1.86
-```
+- **Replace functions and triggers.** A later migration can replace a function or trigger, and the plan lists it first. [Migrations](/migrations#replace-a-function-or-trigger).
 
-- **Loginless live preview drafts (`preview_draft`).** Connected chat clients on `https://app.ohmyho.st/mcp` can now call `preview_draft` before signing in (or while signed in) to create a live 24-hour preview with a `Save project` claim link (`/claim/{token}`). Updates require the returned `edit_token`, outbound runtime egress stays disabled (`runtime.egress.allow: []`), and after 24 hours the draft is archived for 30 days so the claim link continues to work. [Live previews](/previews#loginless-preview-drafts) · [Connect your agent](/agents/mcp#connected-chat-with-remote-oauth)
-- **Temporary PostgreSQL for guest drafts.** When a loginless draft includes `ohmyhost.yaml` database migrations, the platform provisions an unclaimed temporary PostgreSQL database capped at 5 user tables and 5 MiB per draft. Exceeding the guest cap returns `guest_database_limit_exceeded` with `claim_url` to sign up and unlock full database storage; claiming restores both source files and captured database rows into the new workspace project.
-- **Automatic initial workspace on Connect sign-in.** New accounts signing in through Connect OAuth with no existing workspace automatically receive an initial `My workspace` so the agent can continue without manual workspace setup.
+## November 24, 2026 (0.1.80)
 
-## Client release 0.1.85
+- **Database changes from the chat.** Your agent can apply saved migrations to Dev or Prod and creates the database if there is none. [Migrations](/migrations).
+- **Large saves.** Saving many or large files to a managed project no longer fails. [Managed source](/sources).
 
-- **Global CLI `--timeout` and longer default timeouts for slow commands.** Every network CLI command accepts `--timeout SECONDS` (`5..300`, refused on offline `init`), and `plan`, `source publish`, `source complete`, `database migrate`, `database compute set`, and `project data-change` default to 90 seconds instead of 30 seconds.
-- **Deterministic expected URLs before the first deploy.** `GET /v1/projects/{project_id}/status` and `ohmyhost project status` now include `expected_prod_url` and `expected_dev_url` (or `null` for Prod-only projects) so you can configure OAuth callbacks, webhooks, and `APP_URL` before deploying.
-- **Clearer preview 404 headers and bounded remote MCP save polling.** Invalid or malformed `preview.omh.st` / `preview.dev.omh.st` links return `x-ohmyhost-preview-status: malformed_link` or `invalid_link` alongside HTTP 404. Remote MCP `save_source_changes` now waits briefly for completion before falling back to an operation reference, and local/remote `delete_execute` tool descriptions match.
-- **Public source repositories and hard runtime budgets in Skills & CLI.** Skills, OpenAPI, remote chat instructions, and `ohmyhost --help` now link directly to `amerged-org/ohmyhost` and `amerged-org/cloudflare-postgres`, and `ohmyhost-build-portable-app` includes a pre-save checklist of hard runtime limits.
+## November 23, 2026 (0.1.79)
 
-## Client release 0.1.84
+- **Follow a deletion.** The status keeps answering while a project is being deleted. With many files that can take ten minutes. [Status](/status).
 
-- **Project-owned container jobs.** Build a Dockerfile from your saved project revision once, run finite offline Linux programs (such as photo-to-PDF conversion or PDF/PNG/JPEG optimization) on private files up to 60 seconds and 64 MiB per run, retrieve outputs after exit, and cancel active runs. Available via REST, SDK, MCP, `ohmyhost job`, and directly from deployed apps using `runtime.egress.allow` (`https://jobs.ohmyho.st`) with injected `OHMYHOST_JOBS_BASE_URL` and `OHMYHOST_JOBS_TOKEN`. [Run your own container job](/container-jobs) · [Pricing](/pricing)
+## November 23, 2026 (0.1.78)
 
-## Client release 0.1.83
+- **Previews last 24 hours.** After that, opening the preview gives you a new link. A preview that does not start says why and what to do. [Live previews](/previews#preview-lifetime).
 
-- Use `ohmyhost secret form create` and `ohmyhost secret form status` to collect application secrets through a private form. The web page receives the values directly. [Runtime secrets](/secrets)
-- A managed pnpm build can resolve newly added packages while preserving the saved lockfile's existing pins. The platform checks TanStack Start's generated Worker output and the complete Next.js Worker module budget, including scheduled functions. [TanStack Start](/frameworks/tanstack) · [Next.js](/frameworks/nextjs)
-- Deployment plans give more specific errors for GitHub source problems. Operation status can identify the provider verification step, and terminal failures point to the relevant migration or packaged artifact when that information is available. [Deployment status](/status) · [Troubleshooting](/troubleshooting)
-- A project operator can give its private Cloudflare DNS authorization link to the zone's DNS administrator. Newly deployed apps built with customer runtime 0.1.83 make managed mail and file requests with manual redirects. [Domains](/domains) · [Email](/email) · [Files](/files)
+## November 21, 2026 (0.1.72)
 
-## Client release 0.1.82
+- **Logins stay in containers.** The command line keeps its login in containers and cloud sessions. [Login and API tokens](/login-tokens).
 
-Apps using managed PostgreSQL can use the private database binding to hash and verify app-owned passwords. New hashes use Better Auth scrypt. Existing stock Better Auth hashes and supported 160,000-iteration PBKDF2-v1 records can be verified in place. See [application authentication](/application-auth#app-owned-password-hashing) for setup, password processing location and reset retries.
+## November 18, 2026
 
-When the provider ends a customer Worker invocation for a resource limit, the gateway returns HTTP 503. A confirmed CPU termination can appear as `CPU_LIMIT_EXCEEDED` in deployment logs. See [limits](/limits).
+- **Next.js needs 16.4.5 or later.** Older versions have known security problems and are refused at the next deployment. Running sites stay online, but need a new deployment to be safe. [Next.js](/frameworks/nextjs#supported-versions-and-build).
 
-## Client release 0.1.81 (November 24, 2026)
+## November 16, 2026 (0.1.59)
 
-Install the matching CLI and MCP. No command or tool was removed:
+- **Realtime voice.** Apps can hold spoken conversations through the AI gateway. A session ends after five minutes at most. [Realtime voice](/ai#realtime-voice).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.81 @amerged/ohmyhost-mcp@0.1.81
-```
+## November 15, 2026 (0.1.57)
 
-- **Replace functions and triggers in a migration.** A later migration can now change the body of a function or the definition of a trigger that an earlier applied migration created, with `CREATE OR REPLACE FUNCTION` or `CREATE OR REPLACE TRIGGER`, in the `public` or `private` schema. The deployment plan, `ohmyhost init --dry-run` (`migrationEffects`) and the promotion plan list each replacement before anything runs, and a refused replacement rolls back the pending files. Dependent constraints, indexes, defaults and policies are refused. [Replace a function or trigger](/migrations#replace-a-function-or-trigger).
-- **Temporary database access names its network needs.** The Skills now say that the credential needs outbound TLS and WebSocket access to the `websocket_url` host on port 443, and that direct PostgreSQL TCP on port 5432 is unavailable. [Connect with psql](/database#connect-with-psql-or-a-sql-client).
+- **Start with Prod only.** Create a project without Dev and add Dev later on Paid. [Environments](/environments).
+- **PDFs from HTML.** Paid apps can turn their own HTML into a PDF on the server. [Render HTML as PDF](/browser-pdf).
+- **Refresh Next.js pages on demand.** Next.js apps can opt in to `revalidatePath` at request time. [Next.js](/frameworks/nextjs#opt-into-request-time-revalidatepath).
 
-## Client release 0.1.80 (November 24, 2026)
+## November 14, 2026 (0.1.56)
 
-Install the matching CLI and MCP. No command or tool was removed:
+- **Manage connected apps and keys.** Owners can review and disconnect connected chat clients, disconnect GitHub, and replace AI, mail, storage or login keys. [Login and API tokens](/login-tokens).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.80 @amerged/ohmyhost-mcp@0.1.80
-```
+## November 14, 2026 (0.1.55)
 
-- **Database migrations from chat.** `database_migrate` (MCP), `ohmyhost database migrate` and `POST /v1/projects/{project_id}/database/migrations` (`migrateDatabase`) apply the migration files of one saved version to the Dev or Prod database of a project and create that database first when the environment has none. Your assistant asks where to apply them: a Free workspace and a project without a Dev site apply to Prod; with a Dev site you choose Dev only or Dev and Prod. A refused file is named in the error; add a new migration file instead of editing one that was applied. The new error codes are listed in the [error codes](/troubleshooting#error-codes), for example [`database_migrate_paid_required`](/errors/database-migrate-paid-required).
-- **The preview shows the app, saving works after publishing.** The preview link now arrives at once, without waiting for the database. A preview shows the app only and does not save data; saving works once the app is published (the Dev site on Paid, the live site on Free) after the database changes were applied. [Live previews](/previews).
-- **Large saves.** Saving a version with many or large files to a managed project no longer fails.
-- **Clearer refusal to switch a managed project to GitHub.** Linking a managed project to GitHub answers `409 source_switch_unsupported` with the next step instead of a generic 503. [`source_switch_unsupported`](/errors/source-switch-unsupported).
-- **Starter runtime dependency.** The `vite-react` starter now lists `@ohmyhost/customer-runtime` (an alias for `@amerged/ohmyhost-runtime`) in its dependencies, so publishing an app that uses the database clients works from a chat without installing anything.
+- **Domains need proof of ownership.** A custom domain is served only after its `_omh-project` TXT record is verified. [Domains](/domains).
+- **Separate download link for exports.** Request a signed 24-hour link once your database export is ready. [Export your database](/backups).
 
-## Client release 0.1.79 (November 23, 2026)
+## November 3, 2026 (0.1.48)
 
-Install the matching CLI and MCP. No command or tool was removed:
+- **AI calls without a recorded cost.** Chat and Responses calls use a cost of USD 0.01 when the provider reports none. A reported cost always wins. [AI billing](/ai#credits-and-budgets).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.79 @amerged/ohmyhost-mcp@0.1.79
-```
+## November 3, 2026 (0.1.47)
 
-- **Deletion progress in chat clients.** While a project is being deleted, `operation_get` and `project_status` keep answering: the operation reports `queued` or `running` with its work progress and ends as `succeeded`, and the project reports the lifecycle `deleting` instead of a not-found error. A deletion with many files can take about ten minutes. Writes to a deleting project are still refused.
-- **Damaged preview link.** A preview link that is incomplete or was changed in transit now answers 404 with a short page that says the link is incomplete or damaged and asks you to have your assistant give you the preview link again; non-browser requests receive the same sentence as plain text.
-- **Secret input requests in the API reference.** The [API reference](/api) now lists `createSecretInputRequest` and `getSecretInputRequest` (`/v1/projects/{project_id}/environments/{environment_id}/secret-input-requests`), the protected form that lets a person enter a secret value without it passing through a chat.
+- **AI in your app.** Paid apps can use chat, image, speech and text recognition models without a provider account of their own. [Build AI features](/ai).
 
-## Client release 0.1.78 (November 23, 2026)
+## November 1, 2026 (0.1.46)
 
-Install the matching CLI and MCP. Clients older than 0.1.78 reject the new preview result and can fail their preview commands:
+- **Create a table with one command.** `ohmyhost database table create` adds a table without a migration file. [Create a table](/database#create-a-table).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.78 @amerged/ohmyhost-mcp@0.1.78
-```
+## November 1, 2026 (0.1.45)
 
-- **Preview lifetime and start failures.** A preview now works for 24 hours (`expires_at`); afterwards `preview_open` creates a new preview with a new link. A preview that did not start returns `failure` with a `code`, `retryable` and a `next_step`, and `retry_after_seconds` after a failure that a retry can change. [Live previews](/previews#preview-lifetime).
+- **React to changed rows.** A table watch sends a signed webhook for each new, changed or deleted row, with the columns you choose. [Table watches](/database#table-watches).
 
-## Client release 0.1.59 (November 16, 2026)
+## October 31, 2026 (0.1.44)
 
-Install the matching CLI and MCP. No command, tool or API changed.
+- **Scheduled SQL without its own price.** A run costs only the time its database is awake. Schedules stop when the project reaches its Stop budget. [Schedules](/database#webhooks-schedules-and-executions).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.59 @amerged/ohmyhost-mcp@0.1.59
-```
+## October 31, 2026 (0.1.43)
 
-- **Realtime voice accepted.** A hosted application opened a session through `/realtime`, received the model's audio and transcript events and closed cleanly on Development and Production. The recorded cost was charged at the AI rate. A session ends after five minutes at most; the provider's keepalive events keep an idle session open until then, so close it from your server. The Skills for building a portable app say so. [Realtime voice](/ai#realtime-voice).
+- **Shorter credit balance.** The balance no longer lists meters and prices. Clients older than 0.1.43 cannot read it. [Usage](/usage).
 
-## Client release 0.1.48 (November 3, 2026)
+## October 31, 2026 (0.1.42)
 
-- **LLM cost fallback.** Chat and Responses use a USD 0.01 cost only when the answered call has no usable recorded trace cost after bounded lookup, or no usable trace id. Actual cost always takes priority, including zero and amounts below USD 0.01. The unchanged rate-card factor applies to the selected cost; operator records mark fallback use, and there is no automatic later correction. Other unmeasured AI routes still settle at zero. [AI billing rules](/ai#credits-and-budgets).
+- **Database webhooks and schedules.** Get a signed webhook when a database starts, sleeps or changes, and run SQL on a schedule. [Webhooks and schedules](/database#webhooks-schedules-and-executions).
 
-## Client release 0.1.47 (November 3, 2026)
+## October 30, 2026 (0.1.41)
 
-Install the matching CLI and MCP. The `ai` configuration block requires 0.1.47 or newer:
+- **Bought credits don't expire.** Top-up, bonus and referral credits stay, also after a move to Free. Monthly credits still end with their month and are used first. [Billing](/billing).
+- **One credit account per workspace.** All projects share it, and the usage report covers the last 14 days. [Usage](/usage).
+- **Databases run on PGCF.** Customer databases run on our open source PostgreSQL platform. [Postgres](/database).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.47 @amerged/ohmyhost-mcp@0.1.47
-```
+## October 26, 2026 (0.1.39)
 
-- **AI gateway.** Paid workspaces can use orq models for chat, Responses, image generation and editing, speech-to-text, text-to-speech, classifiers and OCR through injected server credentials. Declare `ai.enabled` and choose `ai.jurisdiction` explicitly. The active revision controls the capability and jurisdiction after promotion or rollback. Calls consume prepaid credit under the active `ai.cost` rate card and contribute to project Stop budgets; without an active card they answer `ai_unavailable`. [Build AI features](/ai).
-- **Realtime voice.** The server-side WebSocket route is available; release 0.1.59 records its hosted acceptance. [Realtime voice](/ai#realtime-voice).
+- **Connect with psql.** Open a time-limited connection to your database with standard PostgreSQL tools. [Connect with psql](/database#connect-with-psql-or-a-sql-client).
 
-## Client release 0.1.46 (November 1, 2026)
+## October 17, 2026 (0.1.35)
 
-Install the matching CLI and MCP. Clients older than 0.1.46 do not have the `database table create` command or the `database_table_create` tool:
+- **Astro.** Deploy static and server-rendered Astro sites. [Astro](/frameworks/astro).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.46 @amerged/ohmyhost-mcp@0.1.46
-```
+## October 16, 2026 (0.1.34)
 
-- **Create a table.** `ohmyhost database table create`, MCP `database_table_create` (local server only) and `POST /v1/projects/{project_id}/database/tables` create a table in the public schema of a Dev or Prod database without a source migration. [Create a table](/database#create-a-table).
+- **See which account you use.** `ohmyhost whoami` and the connected chat show the account's email and workspace names. [Check the current account](/login-tokens#check-the-current-account).
 
-## Client release 0.1.45 (November 1, 2026)
+## October 10, 2026 (0.1.33)
 
-Install the matching CLI and MCP. Clients older than 0.1.45 do not have the `database watch` commands and tools:
+- **Next.js 16.4 with Cache Components.** Next.js apps can use Cache Components. [Cache Components](/frameworks/nextjs#cache-components).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.45 @amerged/ohmyhost-mcp@0.1.45
-```
+## October 9, 2026 (0.1.30)
 
-- **Table watches.** A watch publishes the insert, update and delete changes of one table's listed columns as signed `data.<topic>` webhook events. `ohmyhost database watch create|list|delete`, MCP `database_watch_create|list|delete` and the REST watch routes manage them. [Table watches](/database#table-watches).
-- **Operation lookup.** `ohmyhost operation get` and every CLI `--wait`, and MCP `operation_get`, find existing deployment, source and project operations again. [Read deployment status](/status).
-- **Project renames.** A project handle change ends as a succeeded operation. [Connect a domain](/domains).
-- **Deployment faults.** A fault that stopped deployments before the build started is fixed. [Diagnose a deployment](/troubleshooting).
-- **Database dumps.** Customer database dumps leave out the platform event schema. [Export your database](/backups).
-- **Token retries.** After a rejection, `ohmyhost token create` can be run again under the same idempotency key; the stale rejection is replaced. [Login and API tokens](/login-tokens).
+- **Row-level security.** Let PostgreSQL decide which rows each user of your app may read and change. You turn it on per table. [Row-level security](/row-level-security).
 
-## Client release 0.1.44 (October 31, 2026)
+## September 28, 2026 (0.1.24)
 
-- **Executions are counters.** Database executions have no separate price; the cost of a run is the time its database is awake. [Webhooks, schedules and executions](/database#webhooks-schedules-and-executions).
-- **Schedules stop at the Stop budget.** A project that reaches its Stop budget has its schedules turned off. [Schedules](/database#webhooks-schedules-and-executions).
-- **Compute lookup.** `ohmyhost database compute get` answers `resource_not_found` for an environment without a database. [Postgres queries, writes and compute](/database).
+- **Share or separate Dev and Prod data.** Change later whether Dev uses its own database or the live one. No records are copied. [Data assignments](/environments#change-data-assignments).
 
-## Client release 0.1.43 (October 31, 2026)
+## September 16, 2026
 
-**Breaking for clients older than 0.1.43 that read the credit balance.** Update CLI and MCP together:
+- **Open sign-up.** Everyone can create an account, without an invitation or waiting list. [Quickstart](/quickstart).
 
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.43 @amerged/ohmyhost-mcp@0.1.43
-```
-
-- **Credit balance only.** `GET /v1/organizations/{organization_id}/credits` and `ohmyhost credits balance` return `available_micros`, `reserved_micros`, `grace_started_at` and `grace_expires_at`. `active_meters` and `rate_cards` are removed; an older CLI rejects the answer with `response_contract_invalid`. [Understand usage](/usage).
-
-## Client release 0.1.42 (October 31, 2026)
-
-- **Database webhooks, schedules and executions.** `ohmyhost database webhook`, `database schedule` and `database executions` (and the matching MCP tools and REST routes) manage signed HTTPS webhooks for database state changes, scheduled SQL and execution counters of a Dev or Prod database. [Webhooks, schedules and executions](/database).
-
-## Client release 0.1.41 (October 30, 2026)
-
-**Breaking for clients older than 0.1.41 that read credits or usage.** Update CLI and MCP together before you read either:
-
-```sh
-npm install --global @amerged/ohmyhost-cli@0.1.41 @amerged/ohmyhost-mcp@0.1.41
-```
-
-- **Usage report.** `GET /v1/organizations/{organization_id}/credit-usage`, `ohmyhost credits usage` and MCP `organization_usage_get` return the billed charges of the last up to 14 UTC days grouped by day, project and meter, plus what each project has used so far this UTC month. The `month` and `cursor` inputs are removed (CLI `--month` and `--cursor`, MCP `month` and `cursor`); older days are not kept. [Understand usage](/usage).
-- **Credit account.** `GET /v1/organizations/{organization_id}/credits` and `ohmyhost credits balance` no longer return `spent_micros`, `expired_micros` or `platform_overrun_micros`. `available_micros` is the monthly credit plus the one-time credit minus reservations, next to `reserved_micros`, `grace_started_at`, `grace_expires_at`, `active_meters` and `rate_cards`. In `ohmyhost credits account`, `paid_until` is the end of the paid coverage and includes the fourteen-day renewal grace of a Stripe subscription.
-- **Credits do not expire.** Top-up, auto-recharge, bonus and referral credits never expire, also after a downgrade to Free; before, top-ups ended with the Paid coverage. Monthly credits (200 on Free, 1,000 on Paid) still end with their period and are spent first. Only effective Paid workspaces can buy top-ups or enable auto-recharge. [Credit prices](/pricing) · [Billing](/billing).
-- **Databases run on PGCF.** Customer PostgreSQL databases run on [PGCF](https://github.com/amerged-org/cloudflare-postgres), the open-source PostgreSQL platform behind ohmyho.st; the previous database provider is retired. Every new access credential is a PGCF credential over WSS, and older entries in `database access list` stay `expired` or `revoked`. [Postgres queries, writes and compute](/database).
-
-## Current clients
-
-[Current release](https://ohmyho.st/client-release.json) identifies the active version and immutable manifest. The manifest lists CLI, MCP, SDK and runtime archives with SHA-256 hashes. Only the current release is served; older release URLs return 404.
-
-## Account workflows
-
-Client release 0.1.34 adds the current account email and workspace names beside their IDs to `GET /v1/me`, CLI `whoami` and local/remote MCP `identity_get`. User API tokens report their owner's email; machine-to-machine credentials report null. Upgrade CLI and MCP together with the current release when checking the signed-in account. [Current account details](/login-tokens#check-the-current-account).
-
-One computer can keep several saved logins, each bound to one user/organization. Select --profile-name, MCP `profile_name` or `OHMYHOST_PROFILE`; the first legacy-profile upgrade needs network access. After another login is saved, ambiguity needs an explicit choice. organization use binds only an unbound login; use login --organization ID for another workspace. [Several accounts](/login-tokens#several-accounts-on-one-computer).
-
-The portal provides projects, profile, Billing, Usage and user API Tokens. New keys remain valid until revoked; existing keys keep their recorded expiry. Granted Paid features are separate from Stripe subscriptions and monthly credit grants.
-
-Task guides cover GitHub deployments into Dev or direct Prod, promotion/rollback, protected/public Dev links, immutable US/EU region, chosen project addresses, PostgreSQL and time-bound SQL access, private files, schedules, domains/mail, usage/budgets, project context, feedback and encrypted SQL exports. Read each task guide for its current limits and permissions.
-
-## Interface changes
-
-The accompanying release adds guarded Dev/Prod data assignment changes without copying records, a fresh file namespace after Dev reset, bulk `readMany`/`deleteMany` and explicit browser-origin declarations. Keep CLI/MCP/runtime together and read the linked current-release manifest; older clients can reject changed response shapes. These documentation changes do not establish a live application's behavior: verify its required flows after deploying.
-
-[Website changelog](https://ohmyho.st/changelog) · [API reference](/api) · [Report an issue](/feedback).
+[Current release](https://ohmyho.st/client-release.json) · [API reference](/api) · [Report an issue](/feedback).

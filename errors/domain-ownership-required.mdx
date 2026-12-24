@@ -7,6 +7,6 @@ The API, CLI and MCP return `domain_ownership_required` with HTTP 409. Repeating
 
 ## What to do
 
-This hostname is not verified for this project yet. Add the _omh-project.HOST TXT record that ohmyhost domain paid status --project ULID --json shows for it, then apply again with ohmyhost domain paid apply --project ULID --hostname HOST --idempotency-key KEY --yes --json. Repeating before the record is published cannot work.
+Run ohmyhost domain paid status --project ULID --json. Show the _omh-project.HOST TXT for ownership and HOST CNAME to cname_target for traffic together. Use relative names if the DNS editor adds the zone. Check root alias support before switching an existing site. After TXT publication repeat ohmyhost domain paid apply --project ULID --hostname HOST --idempotency-key KEY --yes --json with the original key.
 
 If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

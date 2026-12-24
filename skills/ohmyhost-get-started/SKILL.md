@@ -3,7 +3,7 @@ name: ohmyhost-get-started
 description: Connect to ohmyho.st, find the right workspace and show a first preview. Use it first from a desktop, a cloud session or a container with a shell (one link, one code, one question, no token, no GitHub), from a chat that has the ohmyho.st remote tools, or from CI with a token. It checks that the account and workspace are the customer's, routes to the right Skill, and holds account selection, support, private automation credentials (created with an optional expiry that can later only move earlier), the Owner's review of connected MCP clients and the routing of LLM, image, speech, classifier or OCR requests to the app Skill; use ohmyhost-deploy once access is ready.
 metadata:
   author: amerged
-  version: "0.1.121"
+  version: "0.1.123"
 ---
 
 # Start with ohmyho.st
@@ -100,8 +100,9 @@ If `whoami` still answers `authentication_required` after the customer says they
 1. Confirm that the account and the workspace are the customer's before anything is created.
 2. Continue with **ohmyhost-deploy**. Only after the customer selects the local directory or app they want to host and confirms creating a preview, save that selected directory as it is and [show its preview](../ohmyhost-deploy/references/preview.md). When the workspace has no app and the customer has no app in mind yet, ask what they want to build or offer to show a starter, and create or preview a starter only after the customer chooses it. Deploy or publish only when the customer explicitly asks to publish. GitHub is the later step for deployment on every push (see [GitHub](references/github-connection.md)). New Free projects start with Prod only. Paid projects include Dev with protected access by default. Data mode defaults to shared.
 3. An app that needs private values: a local agent whose customer has no terminal creates the protected 24-hour form with `ohmyhost secret form create` (tool `secret_form_request`), gives the person the link as the last line of the reply and reads `ohmyhost secret form status` (tool `secret_form_status`). A customer at a terminal uses the CLI's standard input. **ohmyhost-deploy** shows both routes. A chat with the remote tools uses `secret_input_request`. Keep values out of chat, arguments and logs.
-4. Verify the saved version and preview before sharing the link. After a requested deployment, check the deployed address and main app action.
-5. The customer's workspace, region and project are in [projects and region](references/projects-and-region.md); a workspace is selected as in [workspace](references/workspace.md).
+4. When the customer continues an existing app, read `project_status` once and act on its `updates` as described in [updates to this app](../ohmyhost-deploy/SKILL.md#check-for-updates-to-this-app): a required one before the next change, at most one useful one after the work.
+5. Verify the saved version and preview before sharing the link. After a requested deployment, check the deployed address and main app action.
+6. The customer's workspace, region and project are in [projects and region](references/projects-and-region.md); a workspace is selected as in [workspace](references/workspace.md).
 
 Which Skill to read next (or scan [the complete feature index](references/features.md)):
 
@@ -134,4 +135,4 @@ After sign-in, confirm the selected app, workspace and requested action with the
 - [What ohmyho.st is](references/overview.md), [feature index](references/features.md), [Make connections](references/make-connections.md), [domain preparation](references/domain-preparation.md), [Next.js preparation](references/nextjs-preparation.md), [connected MCP clients](references/connected-clients.md).
 - Support runs through this agent. When the customer explicitly asks to get help, report a bug or request a feature, review and confirm the redacted summary with them first, then submit it with `feedback_submit` (CLI `ohmyhost feedback submit`), keep the receipt for follow-up and read replies later with `feedback_status` or `ohmyhost feedback status FEEDBACK_ULID --json`; the **ohmyhost-troubleshoot-deployment** Skill describes a good report. Point the customer to <https://ohmyho.st/contact> only when they cannot sign in, a billing issue names `contact_support`, or they ask about privacy or the DPA. The customer page is <https://docs.ohmyho.st/support>.
 
-Skill release 0.1.121. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.123. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

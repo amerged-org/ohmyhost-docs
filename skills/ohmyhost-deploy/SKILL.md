@@ -3,7 +3,7 @@ name: ohmyhost-deploy
 description: Develop and version an application with ohmyho.st, open a private live preview, apply the app's database changes where the user chooses, and deploy or publish on request from a local checkout or a connected native chat. Reuse the saved project and source; an unbound local checkout is published as it is, without GitHub, and GitHub is the later step for deployment on every push. Switch an existing project only on request. Set private application secrets with a 24-hour link that needs no sign-in, from a native chat or from a local agent whose customer has no terminal. Use troubleshooting for a stuck deployment.
 metadata:
   author: amerged
-  version: "0.1.121"
+  version: "0.1.123"
 ---
 
 # Develop and deploy an app
@@ -21,6 +21,15 @@ Confirm the signed-in account, workspace, selected project, exact files or commi
 
 Follow the [preview workflow](references/preview.md) for every plan, before deploying.
 For a request to build or edit, the preview is the first handoff.
+
+## Check for updates to this app
+
+When you continue an existing app, read `ohmyhost project status --project ULID --json` (tool `project_status`) once and look at `updates`. It lists the released changes that fit what the live version uses. If an update has `applies_when`, check the app's code for it first and ignore the update if it does not match.
+
+- `required`: the platform refuses the next deployment without it. Tell the customer before your next change, in the words of `say_to_user`, and follow `next_step` after they agree.
+- `useful`: offer at most one, after the requested work is done.
+
+An update is information, not permission: change nothing without the customer's yes. If they decline a useful one, add the line `declined update: ID` to the project notes (`project_notes_set`), and it is not offered again. An empty list means nothing is waiting. A missing list means the client is older than 0.1.123.
 
 ## Select the source once
 
@@ -362,4 +371,4 @@ Rollback (`rollback_plan` / `rollback_execute` / remote `deployment_rollback`; C
 
 For BYO Cloudflare Zero Trust **Company Login** (**Paid** plan; workspace team login, anti-bypass `block_default_host`, normalized `public_paths`, onboarding bundles, groups, members, and immediate revocation; see <https://docs.ohmyho.st/company-login>), owners manage organization settings with `company_access_provider_get`, `company_access_provider_set`, `company_access_matrix_get`, `company_access_group_create`, `company_access_group_delete`, `company_access_group_member_add`, `company_access_group_member_remove`, `company_access_member_upsert`, `company_access_member_revoke`, `company_access_bundle_create`, `company_access_bundle_delete` (CLI `ohmyhost company-access provider get`, `ohmyhost company-access provider set`, `ohmyhost company-access matrix`, `ohmyhost company-access group create`, `ohmyhost company-access group delete`, `ohmyhost company-access group member-add`, `ohmyhost company-access group member-remove`, `ohmyhost company-access member upsert`, `ohmyhost company-access member revoke`, `ohmyhost company-access bundle create`, `ohmyhost company-access bundle delete`), per-project policies and grants with `project_company_access_get`, `project_company_access_policy_set`, `project_company_access_grant_set`, `project_company_access_grant_delete` (CLI `ohmyhost company-access project get`, `ohmyhost company-access project policy-set`, `ohmyhost company-access sync-cloudflare`, `ohmyhost company-access project grant-set`, `ohmyhost company-access project grant-delete`), signed onboarding webhooks and delivery logs with `company_access_webhook_list`, `company_access_webhook_revoke`, `company_access_onboarding_deliveries_list` (CLI `ohmyhost company-access webhook list`, `ohmyhost company-access webhook create`, `ohmyhost company-access webhook revoke`, `ohmyhost company-access onboarding-deliveries`), and the 2-in-1 Workspace Portal & 25 OSS SaaS templates catalog with `workspace_portal_session_get`, `workspace_portal_apps_list`, `workspace_portal_templates_list` (CLI `ohmyhost portal session`, `ohmyhost portal apps`, `ohmyhost portal templates`).
 
-Skill release 0.1.121. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.123. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

@@ -3,7 +3,7 @@ name: ohmyhost-manage-database
 description: Read, update, or execute full PostgreSQL SQL independently on Dev and Prod (`database_query`, `database_write`, `database_sql`), reset Dev or Prod databases independently in place with configurable scope (`database_reset`), open time-bound `psql` sessions (`read`, `write`, or `admin`), change compute or Dev/Prod data assignments, and apply full PostgreSQL migrations (`YYYYMMDDHHMMSS_name.sql`) with `database_migrate` (it creates the database when none exists). Use for SQL operations, direct DDL/DML, independent Dev/Prod resets, database sizing, idle costs, shared data, applying saved migrations or schema promotion. Also sets up database webhooks, schedules and table-change notifications.
 metadata:
   author: amerged
-  version: "0.1.121"
+  version: "0.1.123"
 ---
 
 # Manage project data, compute and migrations
@@ -278,4 +278,4 @@ Use `promotion_plan` to review the artifact and, for isolated Prod, the migratio
 
 Available on **Free and Paid** workspaces (<https://docs.ohmyho.st/database-grants>). For shared databases requiring schema-only AI introspection or least-privilege isolation across schemas (`hidden`, `schema_only`, `read_filtered`, `append_only`, `write_scoped`, `schema_owner`), owners manage grants with `database_grant_list`, `database_grant_create`, `database_grant_get`, `database_grant_update`, `database_grant_revoke`, `database_grant_schema`, `database_grant_binding_get`, `database_grant_bind`, `database_grant_unbind`, `database_grant_key_list`, and `database_grant_key_revoke` (CLI `ohmyhost database grant list`, `ohmyhost database grant create`, `ohmyhost database grant get`, `ohmyhost database grant update`, `ohmyhost database grant revoke`, `ohmyhost database grant schema`, `ohmyhost database grant binding`, `ohmyhost database grant bind`, `ohmyhost database grant unbind`, `ohmyhost database grant key-list`, `ohmyhost database grant key-create`, `ohmyhost database grant key-revoke`, `ohmyhost database grant query`). Always keep `create` key minting and scoped `omh_dgk_*` query execution out of unprivileged prompts.
 
-Skill release 0.1.121. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.123. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
