@@ -6676,7 +6676,7 @@ paths:
             ending in database_migrate_unavailable leaves no partially applied file. Requires confirm: true."
           annotations:
             readOnlyHint: false
-            destructiveHint: false
+            destructiveHint: true
             idempotentHint: true
             openWorldHint: false
       summary: Apply the saved migration files to a database
@@ -10236,7 +10236,7 @@ paths:
         tool_names: [project_company_access_policy_set]
         adapter: existing
       summary: Set project environment Company Login policy
-      description: Owner-only on Paid workspaces (enabling cloudflare_access requires Paid; mode public remains allowed for cleanup). Sets public or cloudflare_access enforcement, default-host anti-bypass, and public path exemptions.
+      description: Owner-only on Paid workspaces (enabling cloudflare_access requires Paid; mode public remains allowed for cleanup). Sets public or cloudflare_access enforcement, default-host anti-bypass, and public path exemptions. Each call replaces the whole policy; an omitted cf_access_aud is cleared, block_default_host becomes true for prod and false for dev, allow_all_workspace_members becomes false and public_paths becomes empty.
       parameters:
         - $ref: "#/components/parameters/RequestId"
         - $ref: "#/components/parameters/ProjectId"
@@ -10617,7 +10617,7 @@ paths:
         tool_names: [database_grant_create]
         adapter: existing
       summary: Create scoped PostgreSQL database data grant
-      description: Available on Free and Paid workspaces. Creates a least-privilege PostgreSQL grant role and policy with schema_only, read_filtered SECURITY BARRIER views, append_only, write_scoped RPC, or schema_owner tiers.
+      description: Available on Free and Paid workspaces. Creates a least-privilege PostgreSQL grant role and policy with schema_only, read_filtered SECURITY BARRIER views, append_only, write_scoped RPC, or schema_owner tiers. Needs projects:write. Rules for auth and platform schemas are refused, and each read_filtered rule needs its own view_name.
       parameters:
         - $ref: "#/components/parameters/RequestId"
         - $ref: "#/components/parameters/ProjectId"
@@ -10675,7 +10675,7 @@ paths:
         tool_names: [database_grant_update]
         adapter: existing
       summary: Update scoped PostgreSQL database data grant
-      description: Updates policy tiers, views, RPC allowlists, or SQL access toggles on a scoped database data grant and reconciles PostgreSQL privileges.
+      description: Updates policy tiers, views, RPC allowlists, or SQL access toggles on a scoped database data grant and reconciles PostgreSQL privileges. Needs projects:write.
       parameters:
         - $ref: "#/components/parameters/RequestId"
         - $ref: "#/components/parameters/ProjectId"
@@ -10931,8 +10931,8 @@ paths:
       x-ohmyhost-mcp:
         disposition: excluded
         reason: Authenticates with a scoped database grant bearer key (omh_dgk_*) rather than an Owner MCP token.
-      summary: Execute scoped SQL query or AST-guarded migration with a grant API key
-      description: Executes read, write, RPC, or pure-DDL owned-schema migration SQL constrained strictly by the resolved grant role.
+      summary: Execute a scoped SQL query with a grant API key
+      description: Executes read, write or RPC SQL constrained strictly by the resolved grant role. Migration mode is disabled for scoped keys.
       parameters:
         - $ref: "#/components/parameters/RequestId"
       requestBody:

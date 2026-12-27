@@ -3,7 +3,7 @@ name: ohmyhost-deploy-github
 description: Deploy an explicitly selected or already bound GitHub application to ohmyho.st, verify Dev and publish the exact version to Prod. Also use for its requested rollback, deletion, Dev/Prod data changes or GitHub disconnection. Use ohmyhost-deploy for an unbound app, which is published as it is before GitHub is set up; use troubleshooting for a stuck operation.
 metadata:
   author: amerged
-  version: "0.1.123"
+  version: "0.1.124"
 ---
 
 # Deploy a GitHub app
@@ -122,7 +122,7 @@ by switching back; a SQL export contains database records only, not files.
 ## Delete a project
 
 Delete only on the customer's explicit request. `delete_plan` (CLI `ohmyhost delete plan`)
-returns the effects, `resource_etag` and a `confirmation_token` valid for ten minutes (if `delete_plan` returns HTTP 409 `project_domain_delete_required`, remove custom domains first with `domain_paid_delete` / `ohmyhost domain remove`). Review
+returns the effects, `resource_etag` and a `confirmation_token` valid for ten minutes (if `delete_plan` returns HTTP 409 `project_domain_delete_required`, remove custom domains first with `domain_paid_delete` / `ohmyhost domain paid delete`). Review
 those effects and obtain confirmation before `delete_execute` (CLI `ohmyhost delete --project
 ULID --if-match ETAG --confirmation-token TOKEN --idempotency-key KEY --yes --json`). Use the
 plan's `resource_etag` unchanged as `if_match`, its `confirmation_token`, and one idempotency key.
@@ -133,4 +133,4 @@ When database records matter, create and download a SQL export first. Files need
 application download before deletion. If the operation ends `failed`, follow its
 suggested action and plan deletion again once no other project operation runs.
 
-Skill release 0.1.123. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.124. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

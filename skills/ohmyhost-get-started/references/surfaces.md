@@ -231,7 +231,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost database grant key-list` — ohmyhost database grant key-list --project ULID --environment dev|prod --grant ULID --json
 - `ohmyhost database grant key-create` — ohmyhost database grant key-create --project ULID --environment dev|prod --grant ULID --name NAME --expires-at ISO --json
 - `ohmyhost database grant key-revoke` — ohmyhost database grant key-revoke --project ULID --environment dev|prod --grant ULID --key ULID --yes --json
-- `ohmyhost database grant query` — ohmyhost database grant query --sql SQL [--mode query|migrate] [--grant-key TOKEN] --json
+- `ohmyhost database grant query` — ohmyhost database grant query --sql SQL [--mode query] [--grant-key-stdin] --json (the grant key comes from OHMYHOST_GRANT_KEY or standard input; no login is used)
 
 ## Local MCP tools
 
@@ -692,7 +692,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `c549adadf3bb6e6cc50879e78930fcb4a9a454d280f1bdd2a6f87524ee86d0c3`.
+Master Tool Contract SHA-256: `52f7d741dd26565899ec5c4d5db6bc66afa8cbd638b02a027317e0e904129670`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

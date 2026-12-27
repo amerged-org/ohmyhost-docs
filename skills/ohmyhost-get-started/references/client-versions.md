@@ -2,6 +2,7 @@
 
 Use the CLI, local MCP server, and Skills of the same current release together (compare `ohmyhost --version` and Skill `metadata.version` with <https://ohmyho.st/client-release.json> `version` / `skill_version` or MCP `serverInfo.version`). An older client lacks what a later release introduced. The [changelog](https://docs.ohmyho.st/changelog) explains each change.
 
+- `0.1.124`: Saving a guest preview keeps all of its data; Scoped database grants are stricter; Site checks work with company login; Grant keys stay out of the command line; Your agent asks before more changes; Company login on Dev keeps the Dev address open.
 - `0.1.123`: Your agent sees the updates for your app; All DNS records for your domain at once.
 - `0.1.121`: Managed login needs Better Auth 1.7.31.
 - `0.1.120`: Find out why an app is slow.

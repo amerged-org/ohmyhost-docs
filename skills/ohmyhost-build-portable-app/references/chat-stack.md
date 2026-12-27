@@ -19,7 +19,7 @@ When adding the Vite companion, keep the managed starter's runtime dependency in
 `package.json`:
 
 ```json
-"@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.82"
+"@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.123"
 ```
 
 Keep the template's pinned pnpm version and its saved `pnpm-lock.yaml`. To add
@@ -43,9 +43,9 @@ the app assigns the tenant role. For app-owned auth, use its owner-authorized
 bootstrap or a signed-in administrator with permission for that tenant. Verify
 the delivered link, its single use, subsequent sign-in and any required MFA.
 
-The starter pins customer runtime 0.1.82. For managed mail and storage on that
-version, set the client's `fetch` and storage's `capabilityFetch` callbacks to
-`(request) => fetch(request, { redirect: "manual" })`. An app built and
-redeployed with runtime 0.1.85 receives this mode on SDK-created requests by
-default. For an application-issued signed download,
-use the returned URL and required headers with the same redirect mode.
+The starter pins customer runtime 0.1.123, which handles redirects manually on
+SDK-created mail and storage requests. An app that still has a runtime older than
+0.1.85 sets the client's `fetch` and storage's `capabilityFetch` callbacks to
+`(request) => fetch(request, { redirect: "manual" })`. For an application-issued
+signed download, use the returned URL and required headers with the same
+redirect mode.

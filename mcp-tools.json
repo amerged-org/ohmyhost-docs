@@ -381,7 +381,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -1168,7 +1168,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -1403,7 +1403,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       },
       "_meta": {
@@ -6531,7 +6531,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -6648,7 +6648,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -6728,7 +6728,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -6831,7 +6831,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -6960,7 +6960,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -7002,7 +7002,7 @@
     },
     {
       "name": "project_company_access_policy_set",
-      "description": "Owner-only. Configures Company Login mode (public or cloudflare_access), default-host anti-bypass, and public path exemptions for a project environment.",
+      "description": "Owner-only. Configures Company Login mode (public or cloudflare_access), default-host anti-bypass, and public path exemptions for a project environment. Each call replaces the whole policy; an omitted cf_access_aud is cleared, block_default_host becomes true for prod and false for dev, allow_all_workspace_members becomes false and public_paths becomes empty.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -7060,7 +7060,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -7166,7 +7166,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -7233,7 +7233,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -7699,7 +7699,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -7746,7 +7746,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -7910,7 +7910,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -8005,7 +8005,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -8215,7 +8215,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -8262,7 +8262,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -8426,7 +8426,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -8694,7 +8694,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -8869,7 +8869,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true
       }
     },
@@ -10200,7 +10200,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true
       },

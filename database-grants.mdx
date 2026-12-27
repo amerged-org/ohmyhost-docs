@@ -26,6 +26,15 @@ Each grant creates a dedicated non-superuser PostgreSQL role (`omh_grant_<suffix
 
 Because `omh_grant_*` holds usage/DML privileges rather than object ownership, revoking a grant always runs `DROP ROLE` cleanly without leaving orphan tables behind.
 
+A grant has these limits, whatever its rules say:
+
+- **No triggers.** A grant key cannot create triggers, also not in its own schema. Add triggers with a [migration](/migrations).
+- **No login tables.** Rules for `auth` and the platform's own schemas are refused with `409`.
+- **The narrower rule wins.** A rule for one table, including `hidden`, applies before `schema_owner` for its whole schema.
+- **One view per rule.** Two `read_filtered` rules need different `view_name` values.
+
+Creating, changing, binding and revoking grants and their keys needs a token with `projects:write`. Reading grants needs `projects:read`.
+
 ## Step 1: Create a scoped database grant
 
 Define a `policy` listing rules per schema/table and, optionally, declare an `owned_schema` (such as `marketing`) where the consumer app or AI agent can create its own tables.
@@ -169,12 +178,14 @@ ohmyhost database grant key-create \
 Use that scoped key with `POST /v1/database-grants/query` (or CLI `ohmyhost database grant query`) in **`mode: "query"`**, which executes strictly as `omh_grant_<suffix>` so `hidden` and `schema_only` tables fail with `42501`:
 
 ```sh
+export OHMYHOST_GRANT_KEY="$OMH_DGK_KEY"
 ohmyhost database grant query \
   --mode query \
-  --grant-key "$OMH_DGK_KEY" \
   --sql 'SELECT id, status, total_cents FROM omh_grant_views.paid_orders LIMIT 20' \
   --json
 ```
+
+The command reads the key from `OHMYHOST_GRANT_KEY` or, with `--grant-key-stdin`, from standard input. It takes no key as an argument, because arguments stay in the shell history. No login is needed: whoever holds the key can run the query without an ohmyho.st account.
 
 <Note>
   `mode: "migrate"` is disabled for scoped `omh_dgk_*` keys. Apply DDL for your `owned_schema` through reviewed workspace migrations (`ohmyhost deploy` or `database_migrate`). Key creation (`database grant key-create`) and direct `omh_dgk_*` execution (`database grant query`) stay in the Owner CLI / REST workflow so secret scoped keys never need to enter unprivileged prompts.

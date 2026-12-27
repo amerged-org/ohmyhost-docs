@@ -139,6 +139,10 @@ ohmyhost company-access project policy-set \
   Keep `block_default_host: true` (the default) on protected `prod` environments. When enabled, direct requests to your project's platform hosting hostname (`*.check.omh.st`) are rejected with HTTP `403`, preventing anyone from bypassing Cloudflare Zero Trust in front of your custom domain. Live Preview URLs (`*.preview.omh.st` and `*.preview.dev.omh.st`) are also refused on environments protected by Company Login so preview links cannot bypass Cloudflare Access. Path exemptions in `public_paths` (for health checks or verified provider webhooks) are normalized against path traversal (`..` and encoded segments) before matching.
 </Warning>
 
+<Note>
+  The availability check of a project cannot sign in. On a site behind Company Login, set it to one of the `public_paths`, for example `/health`. With `block_default_host: true` the path is only open on your own domain, not on the `*.check.omh.st` address. For any other address, `telemetry_monitor_set` returns [`prod_access_protected`](/errors/prod-access-protected), and an existing check shows `unknown` instead of `down`.
+</Note>
+
 3. **Grant per-app roles** directly beyond onboarding bundles when needed (`project_company_access_grant_set`, removed via `project_company_access_grant_delete`):
 
 ```sh

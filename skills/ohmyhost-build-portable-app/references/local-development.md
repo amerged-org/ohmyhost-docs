@@ -47,12 +47,12 @@ OHMYHOST_PROJECT_ID=01M86PRYGH1168CQPQ2ZV519YZ
 
 ## 2. Install the runtime package alias
 
-Install `@amerged/ohmyhost-runtime` under the `@ohmyhost/customer-runtime` import alias (the exact alias reported by `ohmyhost init --dry-run --json`) and commit the updated lockfile:
+Install `@amerged/ohmyhost-runtime` under the `@ohmyhost/customer-runtime` import alias (the exact alias reported by `ohmyhost init --dry-run --json`) and commit the updated lockfile. An app from the `vite-react` starter already has this dependency; keep its version:
 
 ```json
 {
   "dependencies": {
-    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.123"
+    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.124"
   }
 }
 ```
