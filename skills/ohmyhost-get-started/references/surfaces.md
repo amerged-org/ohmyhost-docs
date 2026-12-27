@@ -7,6 +7,7 @@ reference describes server support; a host may still be checking a new or change
 
 ## CLI commands
 
+- `ohmyhost shared-backends` — ohmyhost shared-backends list|get|create|update|approve|revoke|events|people|roles-set|person-set|identity|identity-set --project ULID --environment dev|prod [--share ULID] [--person ULID] [--consumer ULID --alias NAME] [--direction provided|consumed] [--revision N] [--digest SHA256] [--roles NAME,NAME] [--blocked true|false] [--enabled true|false] [--input JSON] [--yes] --json. Let another app of the same workspace use chosen tables and folders of this project. --project is the project that owns the data; list, get, events and revoke also work from the app that uses it. --input carries subject_source, database and storage for create and update. approve and revoke need --yes; approve also needs the --revision and --digest that get shows.
 - `ohmyhost job` — ohmyhost job publish|version|quote|start|get|cancel|upload|download --project ULID --environment ULID --input JSON [--idempotency-key KEY] --json. Supply REST fields including resource IDs in --input. Publish and start require an idempotency key. Only transfer file bytes to the returned short-lived URL.
 - `ohmyhost init` — ohmyhost init [--directory PATH] [--root PATH] [--project SLUG] [--region us|eu] [--dry-run] --json (preserve existing storage jurisdiction; for new storage pass the project's region, us when omitted)
 - `ohmyhost login` — ohmyhost login [--organization ULID] [--user USER_ID] [--profile-name NAME] --json (adds one saved login; nothing is saved unless the browser signed in as that user and organization)
@@ -254,6 +255,18 @@ reference describes server support; a host may still be checking a new or change
 - `container_job_cancel` — Request cancellation of exactly one run.
 - `container_job_input_upload` — Create a short-lived PUT grant for one bounded private input or parameters file.
 - `container_job_output_download` — Get a short-lived GET grant for one committed output of a successful run.
+- `shared_backend_list` — List the shares of one project environment with their exact rights, state and last use.
+- `shared_backend_create` — Propose that one other app (consumer_project_id) may use chosen tables and private folders of project_id, without a key in its code.
+- `shared_backend_get` — Read one share from either side: exact rights, state, revision, policy_digest and last use.
+- `shared_backend_update` — Replace the rights of a share of project_id, the project that owns the data.
+- `shared_backend_revoke` — End a share for good, from either side.
+- `shared_backend_approve` — Open a pending share of project_id, the project that owns the data.
+- `shared_backend_events` — Read who proposed, changed, approved and ended a share and whether it opened, newest first.
+- `shared_backend_people_list` — List the people who linked their accounts of both apps, with their roles, and the roles this share may use.
+- `shared_backend_roles_set` — Replace the roles that count in one share.
+- `shared_backend_person_update` — Either replace the roles of one linked person in one share, or block them there at once (blocked false lets them link again).
+- `shared_identity_get` — Read whether people may link their account of this project to their account in an app that uses its backend, and which roles the project defines.
+- `shared_identity_set` — Turn the shared sign-in of a project on or off and replace its roles.
 - `database_compute_get` — Read current managed database memory, total storage, region and observed state without running SQL or waking the database.
 - `database_compute_set` — Choose fixed database RAM: 256, 512, 1024, 2048 or 4096 MiB.
 - `database_migrate` — Apply the migration files at commit_sha to the project's selected Dev or Prod database, provisioning it if needed.
@@ -655,6 +668,18 @@ Current account rights and credential restrictions are checked by the canonical 
 - `secret_delete` — Remove one named secret from the selected project and environment using an idempotency key.
 - `secret_input_request` — Use the existing secret_input_request portal form; plaintext secrets never enter MCP arguments. Follow tools/list for this workflow's exact MCP arguments; never submit secret values in chat or tool arguments.
 - `secrets_list` — List environment secret metadata
+- `shared_backend_approve` — Open a pending share of project_id, the project that owns the data.
+- `shared_backend_create` — Propose that one other app (consumer_project_id) may use chosen tables and private folders of project_id, without a key in its code.
+- `shared_backend_events` — Read who proposed, changed, approved and ended a share and whether it opened, newest first.
+- `shared_backend_get` — Read one share from either side: exact rights, state, revision, policy_digest and last use.
+- `shared_backend_list` — List the shares of one project environment with their exact rights, state and last use.
+- `shared_backend_people_list` — List the people who linked their accounts of both apps, with their roles, and the roles this share may use.
+- `shared_backend_person_update` — Either replace the roles of one linked person in one share, or block them there at once (blocked false lets them link again).
+- `shared_backend_revoke` — End a share for good, from either side.
+- `shared_backend_roles_set` — Replace the roles that count in one share.
+- `shared_backend_update` — Replace the rights of a share of project_id, the project that owns the data.
+- `shared_identity_get` — Read whether people may link their account of this project to their account in an app that uses its backend, and which roles the project defines.
+- `shared_identity_set` — Turn the shared sign-in of a project on or off and replace its roles.
 - `source_auto_deploy_get` — Get automatic GitHub push deployment status
 - `source_auto_deploy_set` — Configures exactly one Git branch whose signed pushes deploy immutable commits to dev.
 - `source_blob_put` — Upload one source file with its content hash
@@ -692,7 +717,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `52f7d741dd26565899ec5c4d5db6bc66afa8cbd638b02a027317e0e904129670`.
+Master Tool Contract SHA-256: `d8c0c6fa56baf0630d0e7f35d847167ddef7ad8a94b29c3d3b0c7af184df9bd0`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

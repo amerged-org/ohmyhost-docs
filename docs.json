@@ -70,6 +70,7 @@
               "database",
               "row-level-security",
               "database-grants",
+              "shared-backends",
               "files",
               "domains",
               "email",

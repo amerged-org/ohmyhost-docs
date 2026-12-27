@@ -1,0 +1,312 @@
+---
+title: "Shared Backends"
+description: "Let several separately deployed apps of one workspace work on the same PostgreSQL tables and private files, with exact rights you approve and can end (Free & Paid)."
+---
+
+A Shared Backend lets one project, the owner, open chosen tables and private folders to another project of the same workspace. Each app keeps its own source, build, domain and users. No API key or database password is copied into the other app: ohmyho.st connects the two deployments and checks the rights on every call.
+
+Shared Backends are available on **Free and Paid**.
+
+<Note>
+  **Example.** A holiday rental company runs four apps: the booking app that owns the data, a guest site, an admin app for rental managers and an operations app for cleaning. The guest site may read published units and their photos. The operations app may read units and update only the cleaning status. Neither can see invoices, because nobody named that table.
+</Note>
+
+## What is shared, and what is not
+
+- **Closed unless named.** You name each table, its columns and the operations `select`, `insert`, `update` and `delete`. You name each folder and the operations `list`, `get`, `create`, `replace` and `delete`. One right never implies another.
+- **Same workspace, region and environment.** Dev shares with Dev and Prod with Prod. A Dev share is refused while the owner's Dev app works on Prod data.
+- **Your existing projects do not change.** A project shares nothing until you approve a share. The other app keeps its own database and files as well.
+- **Only the owner changes the schema.** Run [migrations](/migrations) in the owner project.
+- **No passing on.** An app cannot share what was shared with it.
+- **A share signs nobody in.** It is a right of the app. See [People and roles](#people-and-roles) for rights of a person.
+
+Use [scoped database grants](/database-grants) instead when a program outside ohmyho.st needs access with a key.
+
+## Step 1: Propose a share
+
+You can do every step in the dashboard at [app.ohmyho.st/shared-backends](https://app.ohmyho.st/shared-backends), or ask your agent: "Share the published units and their photos from the booking app with the guest site."
+
+`alias` is the name the other app uses for this backend. The proposal opens nothing yet.
+
+<CodeGroup>
+```sh CLI
+ohmyhost shared-backends create \
+  --project "$OWNER_PROJECT_ID" \
+  --environment prod \
+  --consumer "$GUEST_PROJECT_ID" \
+  --alias rental \
+  --input '{
+    "subject_source": "none",
+    "database": {
+      "tables": [
+        {
+          "schema": "public",
+          "table": "units",
+          "operations": ["select"],
+          "columns": ["id", "name", "city", "published"],
+          "row_filter_sql": "published = true"
+        }
+      ]
+    },
+    "storage": {
+      "prefixes": [{ "prefix": "units/", "operations": ["list", "get"] }]
+    }
+  }' \
+  --json
+```
+
+```json MCP (shared_backend_create)
+{
+  "project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "environment": "prod",
+  "consumer_project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "alias": "rental",
+  "subject_source": "none",
+  "database": {
+    "tables": [
+      {
+        "schema": "public",
+        "table": "units",
+        "operations": ["select"],
+        "columns": ["id", "name", "city", "published"],
+        "row_filter_sql": "published = true"
+      }
+    ]
+  },
+  "storage": {
+    "prefixes": [{ "prefix": "units/", "operations": ["list", "get"] }]
+  }
+}
+```
+
+```http REST
+POST /v1/projects/{owner_project_id}/environments/prod/shared-backends
+Authorization: Bearer <OHMYHOST_TOKEN>
+Content-Type: application/json
+
+{
+  "consumer_project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "alias": "rental",
+  "subject_source": "none",
+  "database": {
+    "tables": [
+      {
+        "schema": "public",
+        "table": "units",
+        "operations": ["select"],
+        "columns": ["id", "name", "city", "published"],
+        "row_filter_sql": "published = true"
+      }
+    ]
+  },
+  "storage": {
+    "prefixes": [{ "prefix": "units/", "operations": ["list", "get"] }]
+  }
+}
+```
+</CodeGroup>
+
+`row_filter_sql` limits the rows for everybody who uses the share. It may only use columns the share names, and the app cannot write a row outside it. You can leave out `database` or `storage` if the app needs only one of them.
+
+<Warning>
+  A table with [row-level security](/row-level-security) cannot be shared, also not through a view or a partition, because the share would pass over your policies. If you turn on row-level security later, the table closes for every share at once. Use a table without it, or let the owner app answer through its own API.
+</Warning>
+
+## Step 2: Check and approve
+
+Read the share again. It shows the app, the tables, columns, operations and folders, with a `revision` and a `policy_digest`. The approval needs both, so nobody can change the rights between your check and your yes. You need `projects:write` in both projects.
+
+<CodeGroup>
+```sh CLI
+ohmyhost shared-backends get \
+  --project "$OWNER_PROJECT_ID" --environment prod --share "$SHARE_ID" --json
+
+ohmyhost shared-backends approve \
+  --project "$OWNER_PROJECT_ID" --environment prod --share "$SHARE_ID" \
+  --revision 1 --digest "$POLICY_DIGEST" --yes --json
+```
+
+```json MCP (shared_backend_approve)
+{
+  "project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "environment": "prod",
+  "share_id": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+  "expected_revision": 1,
+  "policy_digest": "<policy_digest from shared_backend_get>",
+  "confirmed": true
+}
+```
+
+```http REST
+POST /v1/projects/{owner_project_id}/environments/prod/shared-backends/{share_id}/approve
+Authorization: Bearer <OHMYHOST_TOKEN>
+Content-Type: application/json
+
+{
+  "expected_revision": 1,
+  "policy_digest": "<policy_digest from the share>"
+}
+```
+</CodeGroup>
+
+The answer shows the `state` of the share:
+
+| State | Meaning |
+| --- | --- |
+| `pending` | Waits for approval. Nothing is open. |
+| `activating` | Approved, but not open yet. Neither tables nor files can be used until all rights are in place. If approving ends with `service_unavailable`, for example because several shares open at once, repeat the same approval. |
+| `active` | Open with exactly the approved rights |
+| `revoked` | Ended for good |
+
+A share normally becomes `active` within the same request. If the answer is [`shared_backend_refused`](/errors/shared-backend-refused), its `detail` names the table, column or project to correct. Then send the same approval again, or choose **Try again** in the dashboard. After a `503` just repeat it.
+
+## Step 3: Deploy the other app once
+
+Only a deployment that you create after the share can use it. Deploy the app that uses the data once after step 1. `consumer.connected` in the share then says `true`. Later changes of the rights need no new deployment.
+
+- After a [rollback](/environments#roll-back) to a deployment older than the share, the app cannot use the share. Deploy it again.
+- The share answers only the live deployment. The health check of a new deployment runs before that, so your health route must not read shared data.
+
+## Step 4: Use the data in server code
+
+Install the runtime in the app that uses the data:
+
+```json package.json
+{
+  "dependencies": {
+    "@ohmyhost/customer-runtime": "npm:@amerged/ohmyhost-runtime@0.1.125"
+  }
+}
+```
+
+```ts
+import { createSharedDatabaseClient } from "@ohmyhost/customer-runtime/shared-database";
+import { createSharedStorageClient } from "@ohmyhost/customer-runtime/shared-storage";
+
+const data = createSharedDatabaseClient(env.OHMYHOST_SHARED_DATABASE, "rental");
+const { rows } = await data.query({
+  request: null,
+  text: "SELECT id, name FROM units WHERE city = $1",
+  values: ["Berlin"],
+});
+
+const files = createSharedStorageClient(env.OHMYHOST_SHARED_STORAGE, "rental");
+const { url } = await files.get({ request: null, key: "units/12/front.jpg" });
+```
+
+- Name a table without its schema. Each `query` or `transaction` call is one database transaction.
+- `request: null` means that the app acts for itself. Pass the visitor's `Request` when the share uses `shared_identity`.
+- `files.get` returns a private address for one file that works for 60 seconds.
+- `files.upload(...)` sends a file from your server. For an upload from the browser, call `files.create(...)`, let the browser send the file to `url` with `requiredHeaders`, then call `files.complete(...)`.
+- The connection does not exist in [local development](/local-development) and not for a static site without server code.
+
+| Error in your app | Meaning | What to do |
+| --- | --- | --- |
+| `shared_backend_unavailable` | No active share with this alias, or the live deployment is older than the share | Check the share, approve it or deploy the app |
+| `shared_backend_forbidden` | This operation or this person is not allowed | Do not repeat the call |
+| `database_unavailable` | The database did not answer in time | Repeat a read; check a write first |
+
+## Who is the user?
+
+`subject_source` says whose word counts about the person using the other app.
+
+| Value | Meaning | Limits you can set |
+| --- | --- | --- |
+| `none` | The app acts for itself | Tables, columns, `row_filter_sql`, folders |
+| `consumer_app` | The other app checks its own users; the owner has no proof | The same |
+| `shared_identity` | ohmyho.st checks a linked account | Also rows, folders and roles per person |
+
+<Warning>
+  With `none` and `consumer_app` the other app can use everything the share names, for any of its visitors. Its server code must check which record belongs to whom. If people should see only their own records and you want ohmyho.st to check it, use `shared_identity`.
+</Warning>
+
+## People and roles
+
+A common identity is off until you turn it on. It needs Omh Native Auth in both projects, which is currently open to selected projects only. In any other project the request is refused with `shared_backend_refused` and nothing changes.
+
+1. **Define roles** in the owner project, for example `guest` and `rental_admin`. Read the setting first and pass its `revision`:
+
+```sh
+ohmyhost shared-backends identity \
+  --project "$OWNER_PROJECT_ID" --environment prod --json
+
+ohmyhost shared-backends identity-set \
+  --project "$OWNER_PROJECT_ID" --environment prod \
+  --enabled true --roles guest,rental_admin --revision "$REVISION" --json
+```
+
+2. **Use them in the rights.** Propose the share with `"subject_source": "shared_identity"`. Here guests see their own bookings, and rental managers see all of them:
+
+```json
+{
+  "subject_source": "shared_identity",
+  "database": {
+    "tables": [
+      {
+        "schema": "public",
+        "table": "bookings",
+        "operations": ["select"],
+        "columns": ["id", "guest_id", "unit_id", "arrives_on"],
+        "row_rule": { "column": "guest_id", "bypass_roles": ["rental_admin"] },
+        "required_roles": ["guest", "rental_admin"]
+      }
+    ]
+  },
+  "storage": {
+    "prefixes": [
+      { "prefix": "guests/{subject}/", "operations": ["list", "get", "create"] }
+    ]
+  }
+}
+```
+
+3. **Name the roles this app may see** with `ohmyhost shared-backends roles-set`, then approve the share.
+4. **People link their own account.** In the other app, `linkSharedIdentity({ alias, callbackURL })` of the Native Auth browser client returns a `url`. The person signs in to the owner app there and confirms. Accounts are never linked by email address, and a new link has no role.
+5. **Give roles** with `ohmyhost shared-backends people` and `person-set`, or in the dashboard. You need `auth:manage` for this. Rights to the database or to files never include it.
+
+`{subject}` and `row_rule` use the person's user ID in the **owner** app. Taking a role away, blocking a person, unlinking or signing out works from the next call. A write that is still running is undone.
+
+```ts
+import { createSharedAuthServer } from "@ohmyhost/customer-runtime/shared-auth";
+
+const shared = createSharedAuthServer(env.OHMYHOST_SHARED_AUTH, "rental");
+const { subject, roles } = await shared.requireRole(request, ["rental_admin"]);
+```
+
+## Change or end a share
+
+- **Change the rights:** `ohmyhost shared-backends update` replaces them and raises the revision. Access stops until you approve the new revision.
+- **End it:** either project can do it, and it is final.
+
+```sh
+ohmyhost shared-backends revoke \
+  --project "$OWNER_PROJECT_ID" --environment prod --share "$SHARE_ID" --yes --json
+```
+
+In MCP, use `shared_backend_update` and `shared_backend_revoke`. `shared_backend_events` and the dashboard show who proposed, changed, approved and ended a share, and whether it opened.
+
+After you end or change a share, the next call is refused and a write that has not been committed is undone. A file address that was already handed out still works for up to 60 seconds. An upload address lives for up to 300 seconds, but that upload can no longer be completed, also not after you approve new rights. Start it again under another file name.
+
+## Migrations, resets and deletion
+
+- **Migrations:** one that drops a shared column or changes its type fails with `2BP01` or `0A000`. Update or end the share first.
+- **Database reset:** the share loses the tables that were reset. When the tables exist again, save the same rights with `update` and approve them.
+- **Deleting the app that uses the data** ends its shares. The owner's data stays.
+- **Deleting the owner project** is refused with [`shared_backend_dependents_exist`](/errors/shared-backend-dependents-exist) while shares are open. End them first.
+- **Moving a project to another workspace** does not take shares along.
+
+## Cost and limits
+
+The owner project pays for the database and the stored files, the other app for its own requests. There is no extra charge for sharing.
+
+- 20 open shares per environment of the app that uses the data, 100 tables and 32 folders per share.
+- The dashboard form fits about 30 tables. Use the CLI, MCP or REST for more.
+- Files have no batch calls, and calls count toward the owner's file request limit.
+- When an app replaces a file, the old version counts toward the owner's storage for about a day.
+
+## Related guides
+
+- [Scoped database grants](/database-grants) for a program outside ohmyho.st that needs a key.
+- [Postgres queries, writes and compute](/database)
+- [Private files](/files)
+- [App login](/application-auth)

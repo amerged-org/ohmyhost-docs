@@ -1,4 +1,4 @@
-Master Tool Contract SHA-256: `52f7d741dd26565899ec5c4d5db6bc66afa8cbd638b02a027317e0e904129670`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
+Master Tool Contract SHA-256: `d8c0c6fa56baf0630d0e7f35d847167ddef7ad8a94b29c3d3b0c7af184df9bd0`. These are the shared remote server's named tools; discover the current host's exact input schema with `tools/list`. New definitions may still be undergoing host checks.
 
 | Tool | Purpose |
 | --- | --- |
@@ -187,6 +187,18 @@ Master Tool Contract SHA-256: `52f7d741dd26565899ec5c4d5db6bc66afa8cbd638b02a027
 | `secret_delete` | Remove one named secret from the selected project and environment using an idempotency key. |
 | `secret_input_request` | Use the existing secret_input_request portal form; plaintext secrets never enter MCP arguments. Follow tools/list for this workflow's exact MCP arguments; never submit secret values in chat or tool arguments. |
 | `secrets_list` | List environment secret metadata |
+| `shared_backend_approve` | Open a pending share of project_id, the project that owns the data. |
+| `shared_backend_create` | Propose that one other app (consumer_project_id) may use chosen tables and private folders of project_id, without a key in its code. |
+| `shared_backend_events` | Read who proposed, changed, approved and ended a share and whether it opened, newest first. |
+| `shared_backend_get` | Read one share from either side: exact rights, state, revision, policy_digest and last use. |
+| `shared_backend_list` | List the shares of one project environment with their exact rights, state and last use. |
+| `shared_backend_people_list` | List the people who linked their accounts of both apps, with their roles, and the roles this share may use. |
+| `shared_backend_person_update` | Either replace the roles of one linked person in one share, or block them there at once (blocked false lets them link again). |
+| `shared_backend_revoke` | End a share for good, from either side. |
+| `shared_backend_roles_set` | Replace the roles that count in one share. |
+| `shared_backend_update` | Replace the rights of a share of project_id, the project that owns the data. |
+| `shared_identity_get` | Read whether people may link their account of this project to their account in an app that uses its backend, and which roles the project defines. |
+| `shared_identity_set` | Turn the shared sign-in of a project on or off and replace its roles. |
 | `source_auto_deploy_get` | Get automatic GitHub push deployment status |
 | `source_auto_deploy_set` | Configures exactly one Git branch whose signed pushes deploy immutable commits to dev. |
 | `source_blob_put` | Upload one source file with its content hash |

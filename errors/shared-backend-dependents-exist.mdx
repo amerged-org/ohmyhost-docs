@@ -1,0 +1,12 @@
+---
+title: "Shared backend dependents exist"
+description: "What the `shared_backend_dependents_exist` error means and what to do next."
+---
+
+The API, CLI and MCP return `shared_backend_dependents_exist` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+List the shares with 'ohmyhost shared-backends list --project ULID --environment ENV --json', end each active one deliberately, then plan the deletion again.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

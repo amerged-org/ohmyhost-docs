@@ -19,6 +19,18 @@
 | `container_job_cancel` | `project_id`, `environment_id`, `run_id` | Change or prepare a change |
 | `container_job_input_upload` | `project_id`, `environment_id`, `kind`, `size_bytes`, `media_type` | Change or prepare a change |
 | `container_job_output_download` | `project_id`, `environment_id`, `run_id`, `file_id` | Change or prepare a change |
+| `shared_backend_list` | `project_id`, `environment` | Read |
+| `shared_backend_create` | `project_id`, `environment`, `consumer_project_id`, `alias` | Change or prepare a change |
+| `shared_backend_get` | `project_id`, `environment`, `share_id` | Read |
+| `shared_backend_update` | `project_id`, `environment`, `share_id`, `expected_revision` | Change or prepare a change |
+| `shared_backend_revoke` | `project_id`, `environment`, `share_id`, `confirmed` | Change or prepare a change |
+| `shared_backend_approve` | `project_id`, `environment`, `share_id`, `expected_revision`, `policy_digest`, `confirmed` | Change or prepare a change |
+| `shared_backend_events` | `project_id`, `environment`, `share_id` | Read |
+| `shared_backend_people_list` | `project_id`, `environment`, `share_id` | Read |
+| `shared_backend_roles_set` | `project_id`, `environment`, `share_id`, `roles` | Change or prepare a change |
+| `shared_backend_person_update` | `project_id`, `environment`, `share_id`, `link_id` | Change or prepare a change |
+| `shared_identity_get` | `project_id`, `environment` | Read |
+| `shared_identity_set` | `project_id`, `environment`, `enabled`, `roles`, `expected_revision` | Change or prepare a change |
 | `database_compute_get` | `project_id` | Read |
 | `database_compute_set` | `project_id`, `environment`, `confirm`, `idempotency_key` | Change or prepare a change |
 | `database_migrate` | `project_id`, `environment`, `commit_sha`, `confirm`, `idempotency_key` | Change or prepare a change |

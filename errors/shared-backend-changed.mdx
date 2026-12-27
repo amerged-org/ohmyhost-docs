@@ -1,0 +1,12 @@
+---
+title: "Shared backend changed"
+description: "What the `shared_backend_changed` error means and what to do next."
+---
+
+The API, CLI and MCP return `shared_backend_changed` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+Read it with 'ohmyhost shared-backends get --project ULID --environment ENV --share ULID --json', check its current rights and state, then repeat the change with its current revision.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

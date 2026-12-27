@@ -1,0 +1,12 @@
+---
+title: "Shared identity roles not admitted"
+description: "What the `shared_identity_roles_not_admitted` error means and what to do next."
+---
+
+The API, CLI and MCP return `shared_identity_roles_not_admitted` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+Define the role with 'ohmyhost shared-backends identity-set' and allow it for the share with 'ohmyhost shared-backends roles-set', then assign it.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

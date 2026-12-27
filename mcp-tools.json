@@ -1005,6 +1005,864 @@
       }
     },
     {
+      "name": "shared_backend_list",
+      "description": "List the shares of one project environment with their exact rights, state and last use. direction provided shows the apps that use this project's data, consumed the backends this app uses.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "direction": {
+            "default": "provided",
+            "description": "provided lists the apps that use this project's backend, consumed the backends this app uses.",
+            "type": "string",
+            "enum": [
+              "provided",
+              "consumed"
+            ]
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_create",
+      "description": "Propose that one other app (consumer_project_id) may use chosen tables and private folders of project_id, without a key in its code. Both must share workspace, region and environment. Name only what the app needs. Use subject_source shared_identity if each person may reach only their own rows or files; otherwise the app reaches everything listed for all of its visitors. The share opens nothing until it is approved.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "consumer_project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The app that will use the data. It must be another project of the same workspace."
+          },
+          "alias": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,62}$",
+            "description": "Name the consumer's code uses for this share."
+          },
+          "subject_source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "consumer_app",
+              "shared_identity"
+            ],
+            "description": "Who vouches for the person behind a call. none: nobody. consumer_app: the app names them, which is not proof. shared_identity: ohmyho.st checks the signed-in person on every call; needed for own rows, own folders and roles."
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "tables": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 63
+                        },
+                        "table": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 63
+                        },
+                        "operations": {
+                          "uniqueItems": true,
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "select",
+                              "insert",
+                              "update",
+                              "delete"
+                            ]
+                          }
+                        },
+                        "columns": {
+                          "uniqueItems": true,
+                          "description": "The only columns the app can read or write.",
+                          "minItems": 1,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 63
+                          }
+                        },
+                        "row_filter_sql": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 512
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Limits the rows for everybody, for example published = true."
+                        },
+                        "row_rule": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "column": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 63
+                                },
+                                "bypass_roles": {
+                                  "uniqueItems": true,
+                                  "description": "People with one of these roles reach every row.",
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "column"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Each person reaches only rows whose column is their verified user ID."
+                        },
+                        "required_roles": {
+                          "uniqueItems": true,
+                          "description": "Only people with one of these roles.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "table",
+                        "operations",
+                        "columns"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A table with row-level security cannot be shared, because its policies would not hold here."
+                    }
+                  }
+                },
+                "required": [
+                  "tables"
+                ],
+                "additionalProperties": false,
+                "description": "Every table, column and operation that is not named stays closed."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "prefixes": {
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "prefix": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 511,
+                          "description": "Folder path that ends in /. One folder name may be {subject}, each person's own folder."
+                        },
+                        "operations": {
+                          "uniqueItems": true,
+                          "description": "replace and delete are never implied by another operation.",
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "list",
+                              "get",
+                              "create",
+                              "replace",
+                              "delete"
+                            ]
+                          }
+                        },
+                        "required_roles": {
+                          "uniqueItems": true,
+                          "description": "Only people with one of these roles.",
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "prefix",
+                        "operations"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "prefixes"
+                ],
+                "additionalProperties": false,
+                "description": "Every folder and operation that is not named stays closed."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "consumer_project_id",
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_get",
+      "description": "Read one share from either side: exact rights, state, revision, policy_digest and last use. If consumer.connected is false, the app has to be deployed once.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_update",
+      "description": "Replace the rights of a share of project_id, the project that owns the data. The app loses access at once until the new rights are approved, so tell the user first.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "subject_source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "consumer_app",
+              "shared_identity"
+            ],
+            "description": "Who vouches for the person behind a call. none: nobody. consumer_app: the app names them, which is not proof. shared_identity: ohmyho.st checks the signed-in person on every call; needed for own rows, own folders and roles."
+          },
+          "database": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "All tables in the form the share shows. Omit to keep them, null to remove them."
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "All folders in the form the share shows. Omit to keep them, null to remove them."
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id",
+          "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_revoke",
+      "description": "End a share for good, from either side. The app loses access at once; a file link it already received works for up to 60 seconds. All data stays with its owner. Name both apps to the user, obtain confirmation, then send confirmed: true.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646,
+            "description": "Ends the share only if this is still its revision. Without it the current state is ended."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_approve",
+      "description": "Open a pending share of project_id, the project that owns the data. First read the share and show the user both apps, the environment, every table with its columns and operations, and every folder. Send the revision and policy_digest of exactly what they approved, with confirmed: true. If it stays activating, send the same approval again. Afterwards deploy the app once if consumer.connected is false.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "policy_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Digest of exactly the rights that were reviewed."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id",
+          "expected_revision",
+          "policy_digest",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_events",
+      "description": "Read who proposed, changed, approved and ended a share and whether it opened, newest first.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_people_list",
+      "description": "List the people who linked their accounts of both apps, with their roles, and the roles this share may use. IDs only, no email addresses.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_roles_set",
+      "description": "Replace the roles that count in one share. A role that is missing here stops working in this share at once. This assigns nobody a role.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "roles": {
+            "uniqueItems": true,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+            }
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_backend_person_update",
+      "description": "Either replace the roles of one linked person in one share, or block them there at once (blocked false lets them link again). Send roles or blocked, not both. A role can open other people's data, so obtain the user's choice of person and role first.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "share_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Share identifier."
+          },
+          "link_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Identifier of one person's link, from the list of linked people."
+          },
+          "roles": {
+            "uniqueItems": true,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+            }
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "share_id",
+          "link_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_identity_get",
+      "description": "Read whether people may link their account of this project to their account in an app that uses its backend, and which roles the project defines. Off by default.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shared_identity_set",
+      "description": "Turn the shared sign-in of a project on or off and replace its roles. Nobody is linked by this: each person signs in to both apps and confirms. A removed role or turning it off takes effect at once for everybody. expected_revision is 0 the first time.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Project identifier."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "description": "Target project environment (dev or prod)."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "roles": {
+            "uniqueItems": true,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+            }
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483646
+          },
+          "profile_name": {
+            "description": "Name of the saved login for this request. Required when several logins could run the request. The name must match OHMYHOST_PROFILE when the server is bound to one login.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "required": [
+          "project_id",
+          "environment",
+          "enabled",
+          "roles",
+          "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "database_compute_get",
       "description": "Read current managed database memory, total storage, region and observed state without running SQL or waking the database. Shared Dev/Prod resolves to one physical database. First provisioning is distinct from cold (sleeping) and warm (running). An existing environment without a confirmed database placement returns not_set_up with guidance for provisioning or setup. A configured size does not prove an in-progress resize finished. This read never resizes or changes billing.",
       "inputSchema": {
