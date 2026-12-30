@@ -14,6 +14,7 @@ Shared Backends are available on **Free and Paid**.
 ## What is shared, and what is not
 
 - **Closed unless named.** You name each table, its columns and the operations `select`, `insert`, `update` and `delete`. You name each folder and the operations `list`, `get`, `create`, `replace` and `delete`. One right never implies another.
+- **Adding or changing, not both.** One share allows `insert` or `update` on a table. An insert that meets an existing row could otherwise read past the limits of the share. If an app needs both, make two shares of the table with different aliases, one for each.
 - **Same workspace, region and environment.** Dev shares with Dev and Prod with Prod. A Dev share is refused while the owner's Dev app works on Prod data.
 - **Your existing projects do not change.** A project shares nothing until you approve a share. The other app keeps its own database and files as well.
 - **Only the owner changes the schema.** Run [migrations](/migrations) in the owner project.

@@ -31,6 +31,7 @@ A grant has these limits, whatever its rules say:
 - **No triggers.** A grant key cannot create triggers, also not in its own schema. Add triggers with a [migration](/migrations).
 - **No login tables.** Rules for `auth` and the platform's own schemas are refused with `409`.
 - **The narrower rule wins.** A rule for one table, including `hidden`, applies before `schema_owner` for its whole schema.
+- **Views do not open hidden tables.** A grant cannot use a view that reads a `hidden` or `read_filtered` table, also not through another view. If an app still needs such a view, add a `read_filtered` rule for the view and read it under its new name in `omh_grant_views`. A grant made before December 30, 2026 changes the next time you save its rules.
 - **One view per rule.** Two `read_filtered` rules need different `view_name` values.
 
 Creating, changing, binding and revoking grants and their keys needs a token with `projects:write`. Reading grants needs `projects:read`.

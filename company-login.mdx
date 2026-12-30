@@ -155,6 +155,8 @@ ohmyhost company-access project grant-set \
   --json
 ```
 
+Changing the company login of an app, its Cloudflare setup or its grants needs a token with `projects:write`. A token that may only open the Dev site can read the settings and change nothing.
+
 ## Step 5: Read company user identity and roles in your app
 
 Before routing a request to your application Worker on a protected target, the ohmyho.st Shared Gateway verifies the RS256 Cloudflare Access JWT in the `Cf-Access-Jwt-Assertion` header against `<team_domain>/cdn-cgi/access/certs`, checks live Core member state (`revocation_epoch`, group grants, and bundles), enforces `Cache-Control: private, no-store`, strips any client-supplied `cf-access-*` and `x-ohmyhost-*` headers, and injects verified identity headers:

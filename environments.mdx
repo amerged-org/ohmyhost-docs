@@ -22,6 +22,10 @@ For protected Dev, the Owner gets one reusable bearer link with `ohmyhost projec
 
 The Owner can change the mode with `ohmyhost project dev-access mode --project "$PROJECT_ID" --mode public|protected --idempotency-key "$KEY" --yes --json` (MCP `project_dev_access_mode_set`). `ohmyhost project dev-share rotate` (MCP `project_dev_share_link_rotate`) replaces the link; `ohmyhost project dev-share revoke` (MCP `project_dev_share_link_revoke`) removes access until a new link is obtained. Both actions block old links and browser sessions on their next request. A revoked browser navigation goes to ohmyho.st without forwarding its path or token. The link never grants Prod or account administration access. Protected Dev returns 404 to every request without a link session, including third-party webhooks; use public Dev or Prod for those integrations. Access is checked on every request, with about 1,200 requests/minute per project without a share session (including public Dev), or per session; every asset counts. A limit or unavailable check returns 503, so wait/retry and load-test Prod. Switching public revokes the link; its old URL opens public Dev, while switching back to protected issues a new link. Rotating a public Dev link returns `share_url: null` and changes nothing. Revoking a public Dev link also leaves it public.
 
+### Protect the live site
+
+The `check.omh.st` address of your live site is public. The Owner can protect it in the same way with `ohmyhost project prod-access mode` (MCP `project_prod_access_mode_set`) and share it with `ohmyhost project prod-share link` (MCP `project_prod_share_link_get`). Changing or sharing the live site needs a token with `projects:write`. A token that may only open the Dev site cannot do it.
+
 ## Choose a hosting region once
 
 New projects choose US or EU. An explicit choice wins over any browser-location suggestion; with neither, the agent asks once and sends the chosen region explicitly. An existing project's region is preserved. The API default remains US, and the agent's own server IP is not the customer's location.

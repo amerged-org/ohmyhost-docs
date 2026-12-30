@@ -79,6 +79,16 @@ curl -i https://YOUR-ADDRESS/.well-known/oauth-protected-resource/api/mcp
 curl -i -X POST https://YOUR-ADDRESS/api/mcp
 ```
 
-The first returns `200` with `content-type: application/json`. The second returns `401` with the `www-authenticate` header. MCP clients cannot open a [protected site](/environments). Connect them to a public address. With [Company Login](/company-login), add `/.well-known/*` and your MCP endpoint to the public paths.
+The first returns `200` with `content-type: application/json`. The second returns `401` with the `www-authenticate` header. MCP clients cannot open a [protected site](/environments). Connect them to a public address.
+
+### Next to company login
+
+[Company login](/company-login) stops an MCP client, because the client cannot sign in there. Keep the login on and open only the paths the client reads. A public path is open to everyone, so your endpoint must refuse every request without a valid token first.
+
+1. Call the endpoint without a token and check that it answers `401`.
+2. Read the current settings with `ohmyhost company-access project get` (MCP `project_company_access_get`).
+3. Add the exact paths to `public_paths`, for example `/api/mcp` and `/.well-known/oauth-protected-resource/api/mcp`. Do not use `/.well-known/*` or `/*`: a pattern that ends in `/*` opens everything below it.
+4. Send your other settings again in the same call. An update replaces all of them.
+5. Open another page of the app in a private window and check that it still asks for the login.
 
 A browser-based client also needs its origin in `runtime.browser.cors.origins`. See [Browser security](/browser-security).
