@@ -161,7 +161,7 @@ The old binding remains active until the switch succeeds. This keeps the same pr
 
 ## File and request bounds
 
-Managed source accepts at most **2,000 files**, **2 MiB decoded per file or change batch**, and **8 MiB decoded for the complete tree**. These are server limits; a connected chat can have a smaller transfer capacity. Use a local publisher when that client cannot transfer the intended files.
+Managed source accepts at most **2,000 files**, **2 MiB decoded per file or change batch**, and **8 MiB decoded for the complete tree**. When the tree is larger than 8 MiB, the `source_snapshot_too_large` refusal names its size and the limit: remove build outputs and large files such as images and videos, then save again. These are server limits; a connected chat can have a smaller transfer capacity. Use a local publisher when that client cannot transfer the intended files.
 
 Use relative, archive-compatible ASCII paths, at most 240 characters. Paths cannot contain traversal, empty segments, backslashes, control characters or reserved credential directories. Private `.env` contents, keys, credentials, local link records, caches and dependency/build output are not application source. Preserve safe `.env.example` placeholders without real values. The local publisher filters the excluded files, honors ignore rules and refuses symbolic links; review its selected file inventory before saving.
 

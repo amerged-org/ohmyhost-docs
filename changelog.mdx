@@ -5,6 +5,15 @@ description: "What changed on ohmyho.st, newest first, and what you need to do."
 
 The number after a date is the client release. Your agent reads the changes that affect your app by itself: [Updates for your app](/app-updates).
 
+## December 30, 2026 (0.1.128)
+
+- **Connect your main domain with A records.** Some DNS providers refuse a CNAME at the main domain such as `example.com`. The domain plan and status now also name `apex_addresses`: create an A record at `@` for each of them instead, plus the `_cf-custom-hostname` TXT record that the status shows after the first apply. A CNAME, ALIAS or ANAME stays the first choice, and `www` always uses the CNAME. Cloudflare can change the addresses; then you have to update an A record yourself. Update your CLI or local MCP server, older ones cannot read the answer for a main domain. [Connect your main domain](/domains#connect-your-main-domain).
+- **Applying a domain again checks it again.** If a domain no longer points to ohmyho.st, its status says `moved`. Correct the DNS record, apply the same hostname again, then publish the TXT value that the status shows now.
+- **A fifth deployment waits instead of being refused.** A workspace runs at most four builds at once. A further deployment now waits up to 30 minutes and starts by itself. [Limits](/limits).
+- **An app that never answers its start test gets a clear result.** The check now has four tries of 5, 5, 5 and 15 seconds. If the app answers none of them, the deployment fails with status 504 and a reason. [Diagnose a deployment](/troubleshooting).
+- **A source that is too large says by how much.** The refusal of a source above 8 MiB names its size and the limit. [Managed source](/sources).
+- **Your build can call its package manager.** Code that runs during the build may call the app's own `pnpm`, `yarn` or `bun` by name.
+
 ## December 30, 2026 (0.1.127)
 
 - **Delete old versions.** Every version that goes live stays stored, so that you can roll back to it, and each one costs about 6.57 credits a month. You can now delete the ones you no longer need: name them, or keep only the newest of Dev or Prod. The version that is running always stays. Free and Paid. [Stored versions](/stored-versions).
