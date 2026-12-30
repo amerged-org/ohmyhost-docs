@@ -1,9 +1,9 @@
 ---
 name: ohmyhost-domains-and-mail
-description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
+description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof; a main domain by CNAME, or by A records where the DNS provider refuses one) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
 metadata:
   author: amerged
-  version: "0.1.127"
+  version: "0.1.128"
 ---
 
 # Connect domains and email
@@ -38,9 +38,17 @@ For a DNS editor that appends the zone, remove the exact zone suffix once from t
 | `example.com`     | `_omh-project`     | `@`          |
 | `www.example.com` | `_omh-project.www` | `www`        |
 
-At netcup, the Host field is relative. Entering the full name can create `_omh-project.example.com.example.com` or `example.com.example.com`. Legacy netcup DNS does not support a CNAME at `@`. Mark that row as blocked, never suggest typing the full domain instead, and keep the existing A/AAAA records. If verification stalls, check the exact name on the authoritative nameservers before asking for the same record again. Use the provider's default TTL. Preserve MX, existing mail and unrelated records.
+At netcup, the Host field is relative. Entering the full name can create `_omh-project.example.com.example.com` or `example.com.example.com`. Legacy netcup DNS does not support a CNAME at `@`, so a main domain there uses the A records below; never suggest typing the full domain instead. If verification stalls, check the exact name on the authoritative nameservers before asking for the same record again. Use the provider's default TTL. Preserve MX, existing mail and unrelated records.
 
-For a root domain, check support for CNAME flattening, ALIAS or ANAME **before** asking for edits. Where unavailable, mark the root traffic row as unsupported and offer a supported subdomain such as `www`. Get the customer's choice before changing the requested name or DNS provider. A different hostname needs its own plan and proof. Never use an IP resolved from the target as a fixed A or AAAA record.
+**Main domain.** For a main domain such as `example.com`, use the CNAME (or ALIAS/ANAME) at `@` if the provider accepts it, always when DNS is hosted at Cloudflare. If the provider refuses it, create an A record at `@` for each address in the returned `apex_addresses`; one is enough when the provider allows only one. Never both kinds.
+
+- Remove other A and AAAA records at `@` first, also the ones of the previous host. This switches the traffic, so for an existing site do it at the switch. MX and other TXT records stay.
+- An A record, ALIAS or ANAME also needs the `_cf-custom-hostname` TXT from status. It appears after the first apply, so the customer opens the DNS editor twice. A plain CNAME does not need it.
+- Use only the returned addresses; never resolve the target yourself. Cloudflare can change these addresses: then the customer has to update an A record, a CNAME or ALIAS not.
+- A subdomain such as `www` always uses the CNAME. If no `apex_addresses` are returned and the provider cannot point `@`, offer `www` and get the customer's choice. A different hostname needs its own plan and proof.
+- After the domain is removed, the customer removes the A record too.
+
+**Domain that no longer points here.** `custom_hostname_status` `moved` means the domain no longer points to ohmyho.st; Cloudflare deletes such a hostname after seven days. Correct the record at `@` (or the CNAME), apply the same hostname again, then publish the `_cf-custom-hostname` value that status shows now, because the old one is no longer valid.
 
 For a new hostname with a live Prod site, the customer can enter all supported records in one visit. For an existing site, show the full table now but mark the traffic switch separately. Keep the current site serving until the new deployment and route are prepared and the customer has authorized the switch. Never replace a live record merely to verify ownership.
 
@@ -164,4 +172,4 @@ A cancelled subscription loses Paid at its period end; an unpaid renewal retains
 
 Record the hostname, pending action, last observation and next check in project notes using the current version. Keep reading the original deployment operation while mail verification waits; do not start another build. Report a suspected product failure using the troubleshooting Skill.
 
-Skill release 0.1.127. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.128. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

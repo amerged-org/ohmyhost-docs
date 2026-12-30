@@ -7,6 +7,6 @@ The API, CLI and MCP return `source_snapshot_too_large` with HTTP 413. Repeating
 
 ## What to do
 
-Use safe repository-relative paths and a bounded source snapshot. Keep generated outputs and large media outside the source tree.
+Keep the source within 8 MiB in total, 2 MiB per file and 2,000 files. Keep build outputs and large media such as images and videos out of the source tree.
 
 If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

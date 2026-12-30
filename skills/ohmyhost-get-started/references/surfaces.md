@@ -407,10 +407,10 @@ reference describes server support; a host may still be checking a new or change
 - `project_company_access_grant_delete` — Owner-only. Removes a direct Company Login grant from a project environment.
 - `company_access_webhook_list` — Owner-only. Lists registered workspace onboarding/offboarding webhook endpoints without signing secrets.
 - `company_access_webhook_revoke` — Owner-only. Revokes an active onboarding webhook endpoint.
-- `company_access_onboarding_deliveries_list` — Owner-only. Lists recent consolidated welcome email and signed webhook delivery audit rows.
+- `company_access_onboarding_deliveries_list` — Owner-only. Lists recent signed webhook deliveries; no welcome email is sent.
 - `workspace_portal_session_get` — Reads workspace portal session metadata, provider status, and counts.
 - `workspace_portal_apps_list` — Lists workspace apps and effective roles for an optional member_id or email.
-- `workspace_portal_templates_list` — Lists the 25 verified OSS SaaS replacement templates with default roles, public_paths, and ohmyhost.yaml snippets.
+- `workspace_portal_templates_list` — Lists 25 example apps by ohmyho.st, not the products named in replaces and not checked by their vendors, with roles, public_paths and ohmyhost.yaml snippets.
 - `database_grant_list` — Lists scoped PostgreSQL database data grants for a project environment.
 - `database_grant_create` — Creates a least-privilege PostgreSQL data grant (hidden, schema_only, read_filtered SECURITY BARRIER views, append_only, write_scoped RPC, schema_owner).
 - `database_grant_get` — Reads a scoped PostgreSQL database data grant.
@@ -715,12 +715,12 @@ Current account rights and credential restrictions are checked by the canonical 
 - `workspace_mail_domains_list` — List authorized workspace sending domains
 - `workspace_portal_apps_list` — List workspace portal apps and effective member roles
 - `workspace_portal_session_get` — Get workspace portal session and counts
-- `workspace_portal_templates_list` — List the 25 verified OSS SaaS replacement templates
+- `workspace_portal_templates_list` — List the 25 example app templates
 - `workspace_setup` — Workspace creation/selection uses the existing portal setup workflow. Follow tools/list for this workflow's exact MCP arguments; never submit secret values in chat or tool arguments.
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `4b92ff731b2ec44fc30d80cd267571c5f9ac3e5437ca2acfc5155236b07ffe6a`.
+Master Tool Contract SHA-256: `43bc04f5427c5cb4269d4b7328d5684a1caea2cbbda7994fa2e126d14a8cc838`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

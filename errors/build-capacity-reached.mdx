@@ -1,12 +1,12 @@
 ---
 title: "Build capacity reached"
-description: "What the `build_capacity_reached` error means and what to do next."
+description: "What `build_capacity_reached` means on a failed deployment and what to do next."
 ---
 
-The API, CLI and MCP return `build_capacity_reached` with HTTP 429. Repeating the same request unchanged does not help.
+A workspace runs at most four builds at once. A further deployment waits up to 30 minutes for a free place. If none becomes free in that time, the deployment fails with `error.code: build_capacity_reached`.
 
 ## What to do
 
-This organization already has its maximum number of open builds. Wait for an open deployment to finish, then start a new deployment with a new idempotency key.
+Wait until one of the running builds has finished, then start a new deployment with a new idempotency key. [Diagnose a deployment](/troubleshooting) explains the step `waiting_for_build_slot`.
 
-If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.
+If the steps above do not resolve it, [report it](/feedback) with the operation ID.
