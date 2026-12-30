@@ -9391,6 +9391,86 @@
         }
       }
     },
+    "/v1/projects/{project_id}/source/uploads/{operation_id}/files:batch": {
+      "put": {
+        "operationId": "putManagedSourceFiles",
+        "x-ohmyhost-mcp": {
+          "disposition": "equivalent-workflow",
+          "tool_names": [],
+          "reason": "A connected chat saves several files with source_changes, or sends the files of an upload one at a time with source_blob_put."
+        },
+        "summary": "Upload several source files with their content hashes",
+        "description": "Takes 1 to 200 files with distinct paths and together at most 2 MiB of decoded bytes. Every content hash is checked before anything is stored. A file already stored with the same content is accepted again; a different file at the same path is refused. The answer lists the files in the order of the request.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/OperationId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedSourceFilesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The tenant-scoped managed source result.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedSourceFilesResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResourceNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-ohmyhost-resource-disclosure": "indistinguishable-not-found",
+        "x-ohmyhost-idempotency": {
+          "canonicalRequestVersion": "v1",
+          "identicalRequest": "replay-stored-response",
+          "changedRequest": "409-idempotency-key-reused"
+        }
+      }
+    },
     "/v1/projects/{project_id}/source/uploads/{operation_id}:commit": {
       "post": {
         "operationId": "commitManagedSourceUpload",
@@ -24834,6 +24914,40 @@
           "sha256": {
             "type": "string",
             "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        }
+      },
+      "ManagedSourceFilesRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/ManagedSourceBlobRequest"
+            }
+          }
+        }
+      },
+      "ManagedSourceFilesResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/SourceManifestFile"
+            }
           }
         }
       },

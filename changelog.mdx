@@ -5,6 +5,12 @@ description: "What changed on ohmyho.st, newest first, and what you need to do."
 
 The number after a date is the client release. Your agent reads the changes that affect your app by itself: [Updates for your app](/app-updates).
 
+## December 30, 2026 (0.1.129)
+
+- **Saving many files takes seconds.** `ohmyhost source publish` and the local MCP server now send the files of a save together. Before, each file was a call of its own, and more than 100 files took several minutes. Update your CLI or local MCP server. Your own client can use `PUT /v1/projects/{project_id}/source/uploads/{operation_id}/files:batch`. [Managed source](/sources).
+- **A deployment waits while another app saves.** Planning a deployment could be refused with `service_unavailable` when another app saved its source at the same moment, and one cancelled request could block others for minutes. The plan now waits for its turn. You do not need to do anything.
+- **The CLI names the refused migration file.** When a deployment refuses a database change, the error of `ohmyhost` now carries the file and the reason under `migration`. [Schema changes](/migrations).
+
 ## December 30, 2026 (0.1.128)
 
 - **Connect a main domain with an A record.** Some DNS providers refuse a CNAME at the main domain such as `example.com`. The domain plan and status now also return `apex_addresses`: create an A record at `@` for each address instead, plus the `_cf-custom-hostname` TXT that the status shows after the first apply. ALIAS and ANAME records need that TXT too, a plain CNAME does not. The CNAME (or ALIAS/ANAME) stays the first choice, and a subdomain such as `www` always uses it. Cloudflare can change these addresses; then you have to update an A record yourself. Update your CLI or local MCP server, older ones cannot read the answer for a main domain. [Domains](/domains).
