@@ -16,7 +16,7 @@ The number after a date is the client release. Your agent reads the changes that
 - **Static pages can load their own files.** A static page can now `fetch` files from its own address, such as a JSON file. Every other address still needs a declaration in `ohmyhost.yaml`. You do not need to deploy again. [Browser origins](/browser-security).
 - **Mails sent at the same moment are accepted.** Several mails sent at the same moment could be refused with `503`. They are now accepted up to your daily limit and your budget. [Email](/email).
 - **A preview whose stop failed ends by itself.** When stopping a live preview failed once, ohmyho.st went on setting credits aside for it. The stop is now repeated until it succeeds, and you pay only until the preview has stopped. [Previews](/previews).
-- **A migration says which name is too long.** PostgreSQL keeps only the first 63 bytes of a table or column name. A migration with a longer name is refused, and the reason now names it. [Schema changes](/migrations).
+- **The check before a deployment names a too long name.** PostgreSQL keeps only the first 63 bytes of a table or column name, so a migration with a longer name is refused. `ohmyhost init --dry-run` now names the table or column, and the answer of a refused deployment names the file. [Schema changes](/migrations).
 - **The app templates are our own examples.** The template list of the Workspace Portal called its apps verified replacements for known products. They are example apps built by ohmyho.st, and the vendors of those products have not checked them. Three of them now have a neutral name. [Company login](/company-login).
 
 ## December 30, 2026 (0.1.127)
