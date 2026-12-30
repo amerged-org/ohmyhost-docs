@@ -194,7 +194,7 @@ MCP exposes `database_access_create` (`mode: "write"` requires `confirmed: true`
 
 Historical entries from before the move to PGCF can still appear in `database access list` as `expired` or `revoked`, with `database: "neondb"`. They cannot be used; every new credential is a PGCF credential over WSS.
 
-`read` and `write` sessions cannot change schema or roles; `admin` sessions connect as the migration/schema-owner role within platform boundaries, while application row-level security applies to `read` and `write` sessions as it does to `database query` and `database write`. After expiry PostgreSQL refuses new logins and the platform ends remaining sessions and removes the role within 15 minutes. An open session wakes compute and is metered like any other database use, under the same credit grace and project Stop budgets. Revoke as soon as you are finished instead of waiting for expiry.
+`read` and `write` sessions cannot change schema or roles; `admin` sessions connect as the migration/schema-owner role within platform boundaries, while application row-level security applies to `read` and `write` sessions as it does to `database query` and `database write`. From the moment of expiry PostgreSQL refuses new logins. A session that is already open keeps running until the platform removes the role, normally within 15 minutes. If the removal does not succeed, it is tried again about every 15 minutes, so an open session can last longer. Close your connection when you are done. An open session wakes compute and is metered like any other database use, under the same credit grace and project Stop budgets. Revoke as soon as you are finished instead of waiting for expiry.
 
 ## Use MCP or an automation platform
 

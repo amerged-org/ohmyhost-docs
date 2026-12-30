@@ -203,9 +203,9 @@ export default {
 
 Because the gateway resolves the highest role across direct grants, groups, external IdP claims, and onboarding bundles (`admin` > `editor` > `viewer`), your application logic stays a single helper check.
 
-## Step 6: Automate onboarding with signed webhooks and welcome emails
+## Step 6: Onboard members and automate with signed webhooks
 
-When you upsert a member via `company-access member upsert` with an `email`, ohmyho.st automatically sends at most **one** consolidated welcome email listing all accessible workspace tools and delivers signed webhook events (`workspace.member.provisioned` and `workspace.member.deprovisioned`) to registered public HTTPS receivers:
+ohmyho.st sends no welcome email. After you add a member with `company-access member upsert`, tell them the address of their app yourself. To automate this, register a public HTTPS receiver for the signed webhook events `workspace.member.provisioned` and `workspace.member.deprovisioned`; your system can then send its own message:
 
 ```sh
 ohmyhost company-access webhook create \
@@ -216,13 +216,13 @@ ohmyhost company-access webhook create \
   --json
 ```
 
-Store the one-time returned `signing_secret` (`whsec_...`) securely and verify every `X-OhMyHost-Signature` header (`t=<unix>,v1=<hmac-sha256>`) using HMAC-SHA256 over `<t>.<rawBody>`. Inspect active webhooks with `company-access webhook list` (`company_access_webhook_list`), delivery audit records with `company-access onboarding-deliveries` (`company_access_onboarding_deliveries_list`), and revoke webhooks with `company-access webhook revoke` (`company_access_webhook_revoke`).
+Store the one-time returned `signing_secret` (`whsec_...`) securely and verify every `X-OhMyHost-Signature` header (`t=<unix>,v1=<hmac-sha256>`) using HMAC-SHA256 over `<t>.<rawBody>`. Inspect active webhooks with `company-access webhook list` (`company_access_webhook_list`), delivery records with `company-access onboarding-deliveries` (`company_access_onboarding_deliveries_list`; an `email` entry with status `skipped_unconfigured` means that no mail was sent), and revoke webhooks with `company-access webhook revoke` (`company_access_webhook_revoke`).
 
 ## Step 7: Use the Workspace Portal
 
-Every organization includes a unified **Workspace Portal** combining an Employee App Launcher, IT governance matrix summary, and the Workspace Portal starter templates catalog:
+Every organization includes a **Workspace Portal** with a list of its apps, a summary of company access and the starter templates catalog. It is for the people who manage company access: it needs their API token, so it is not a sign-in page for members:
 
-- **Browser UI:** open `/portal/{organization_id}` on your API origin (`https://api.ohmyho.st/portal/{organization_id}`) and load your workspace session.
+- **Browser UI:** open `https://app.ohmyho.st/portal/{organization_id}`, enter an API token and load the portal.
 - **CLI & MCP:**
   - `ohmyhost portal session --org "$ORGANIZATION_ID" --json` (`workspace_portal_session_get`)
   - `ohmyhost portal apps --org "$ORGANIZATION_ID" --email "alice@acme.example" --json` (`workspace_portal_apps_list`)
