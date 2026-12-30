@@ -47,7 +47,7 @@ If apply returns `409 domain_ownership_required`, read the status right away, ev
 ohmyhost domain paid status --project "$PROJECT_ID" --json
 ```
 
-REST uses `GET /v1/projects/{project_id}/paid-domain` and MCP uses `domain_paid_status`. Check that `hostname` matches your request. The `_omh-project` TXT record proves ownership. The CNAME directs visitors to your app. For [manual DNS](#other-dns-providers), give your DNS administrator both records in the first message, along with any other records already in the response.
+REST uses `GET /v1/projects/{project_id}/paid-domain` and MCP uses `domain_paid_status`. Check that `hostname` matches your request. The `_omh-project` TXT record proves ownership. A second record, usually a CNAME, directs visitors to your app. For [manual DNS](#other-dns-providers), give your DNS administrator both records in the first message, along with any other records already in the response. If your domain is the main domain, such as `example.com`, read [Connect your main domain](#connect-your-main-domain) first.
 
 Without an active Prod deployment, `awaiting_deployment` means the hostname is reserved. No route, certificate or domain charges start yet.
 
@@ -60,15 +60,79 @@ For `app.example.com` in the `example.com` zone, prepare this checklist as soon 
 | Prove ownership | TXT | `_omh-project.app.example.com` | `_omh-project.app` | Exact `content` of the matching `_omh-project` record in `validation_records` |
 | Route traffic | CNAME | `app.example.com` | `app` | Exact `cname_target` from the plan or status, such as `customers.ohmyho.st` |
 
-For the root domain `example.com`, the relative hosts are `_omh-project` and `@`. In editors that append the zone, such as netcup's Host field, entering the full name would add `example.com` twice. Keep the **value** unchanged.
+For the main domain `example.com`, the relative hosts are `_omh-project` and `@`. In editors that add the domain themselves, such as netcup's Host field, entering the full name would add `example.com` twice. Keep the **value** unchanged.
 
-**Check root-domain support first.** If the provider cannot flatten a CNAME at the root or offer an equivalent ALIAS or ANAME record, use a subdomain such as `www.example.com` with its own plan and TXT proof. Confirm that choice before changing the requested hostname. Never copy the target's current IP addresses into A or AAAA records.
-
-For a new name with a healthy Prod deployment, add both records in one visit. For a live site, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
+For a new name with a healthy Prod deployment, add both records in one visit (A records for a main domain need a [second visit](#a-records-step-by-step)). For a live site, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
 
 Once the TXT is visible, repeat the apply command with the same hostname and idempotency key. Reading status alone cannot verify ownership. If the hostname is still awaiting deployment, repeat the same apply after verifying Prod.
 
-Check status again. Provisioning can return additional ownership or certificate records. Publish each new record with its exact `type`, `name` and `content`. Include the traffic CNAME only once. Verify DNS and HTTPS before sharing the address.
+Check status again. Provisioning can return additional ownership or certificate records. Publish each new record with its exact `type`, `name` and `content`. Include the traffic record only once. Verify DNS and HTTPS before sharing the address.
+
+## Connect your main domain
+
+The main domain is the name you registered, without anything in front of it: `example.com` or `example.co.uk`. In DNS editors it is often written as `@`. Some DNS providers, netcup for example, refuse a CNAME there. You can then connect it with A records instead. An A record points a name to a number (an IP address).
+
+### Which way to use
+
+| Your DNS provider | What to create at `@` |
+| --- | --- |
+| Your DNS is hosted at Cloudflare | Always the CNAME |
+| The provider accepts CNAME, ALIAS or ANAME at `@` | That record, with `cname_target` as its value |
+| The provider refuses all of them | One A record for each address in `apex_addresses` |
+
+Use one way only. Never create A records next to a CNAME, ALIAS or ANAME. If your provider allows only one A record, one is enough.
+
+`www.example.com` and every other subdomain always use the CNAME. Without `apex_addresses` in the plan, use a CNAME, ALIAS or ANAME, or connect `www.example.com` instead, which needs its own plan and TXT record.
+
+### Read the addresses
+
+The plan and the status of a main domain name the addresses in `apex_addresses`. Use the addresses shown for your domain. Do not look them up yourself and do not copy them from another project or guide.
+
+```sh
+ohmyhost domain paid plan --project "$PROJECT_ID" --hostname example.com --json
+ohmyhost domain paid status --project "$PROJECT_ID" --json
+```
+
+The CLI shows them as `plan.apex_addresses` and `domain.apex_addresses`. With MCP, call `domain_paid_plan` or `domain_paid_status`. With REST:
+
+```sh
+curl --fail-with-body "https://app.ohmyho.st/v1/projects/$PROJECT_ID/paid-domain:plan" \
+  --header "Authorization: Bearer $OHMYHOST_TOKEN" \
+  --header 'Content-Type: application/json' \
+  --data-binary '{"hostname":"example.com"}'
+
+curl --fail-with-body "https://app.ohmyho.st/v1/projects/$PROJECT_ID/paid-domain" \
+  --header "Authorization: Bearer $OHMYHOST_TOKEN"
+```
+
+Update your CLI or local MCP server to 0.1.128 or later first. Older versions cannot read the answer for a main domain.
+
+### A records, step by step
+
+You open the DNS editor of your provider twice.
+
+1. Delete the other A and AAAA records at `@`, also those of your previous host. Keep MX records (your mail) and other TXT records. If a site is running on this domain today, do this only when you are ready to switch: from now on visitors go to ohmyho.st.
+2. Add the `_omh-project` TXT record and the A records. For a running site you can add the TXT record earlier and switch the A records later.
+3. When your app is live on Prod, apply the domain again with the same hostname and idempotency key, then read the status.
+4. The status now shows a second TXT record, `_cf-custom-hostname`. Add it too. HTTPS cannot be set up for A records without it.
+5. Check the status again until the domain is active, then open your site.
+
+An example with placeholder values. Use the values of your own project:
+
+| Type | Host | Value |
+| --- | --- | --- |
+| TXT | `_omh-project` | value of `_omh-project` from the status |
+| A | `@` | `192.0.2.1` (placeholder for the first address) |
+| A | `@` | `192.0.2.2` (placeholder for the second address) |
+| TXT | `_cf-custom-hostname` | value of `_cf-custom-hostname` from the status |
+
+ALIAS and ANAME records need the `_cf-custom-hostname` TXT record too. A plain CNAME does not.
+
+We may have to change the addresses one day. Then you have to update an A record yourself; a CNAME or ALIAS record needs no change.
+
+### The status shows `moved`
+
+`custom_hostname_status: moved` means that the domain no longer points to ohmyho.st. Correct the record at `@` (or the CNAME), apply the same hostname again, then publish the `_cf-custom-hostname` value that the status shows now. It can be a new one, and the old value then no longer works.
 
 ## Cloudflare-hosted DNS
 
@@ -121,6 +185,8 @@ DNS, HTTPS and mail verification have separate statuses. Mail status returns `ne
 When the final hostname is ready, configure it as the application's trusted public origin and update its auth callback/logout URLs. Verify login and one protected action there. A host-only session cookie may require a fresh login after changing domains; do not widen cookie domains or trust arbitrary request hosts to mask incorrect configuration.
 
 ## Move or retire a hostname
+
+When you remove a domain from a project, also delete the records you added by hand, including the A records at `@`.
 
 To move a domain to another project, run confirmed `ohmyhost domain paid delete --project "$OLD_PROJECT_ID" --hostname "$HOSTNAME" --idempotency-key "$DOMAIN_DELETE_KEY" --yes --json`, wait/read deletion, then plan/apply it on the new project. `domain_hostname_taken` means another project holds the hostname. An interrupted pending connection can also be deleted. This removes only the named connection and its owned DNS records, preserving unrelated mailbox MX.
 
