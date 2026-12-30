@@ -717,7 +717,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `d8c0c6fa56baf0630d0e7f35d847167ddef7ad8a94b29c3d3b0c7af184df9bd0`.
+Master Tool Contract SHA-256: `bc70575858d3af0003fb5ffb910040b6fba498b92a8d6068bac4578c7c508708`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

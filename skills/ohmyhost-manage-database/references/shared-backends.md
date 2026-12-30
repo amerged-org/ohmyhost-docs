@@ -11,6 +11,7 @@ Projects stay separate unless the user asks for a share. Use a share when anothe
 - Only the owner project changes the schema. Run migrations there.
 - A share is a right of an app. It signs nobody in. Each app keeps its own users.
 - An app cannot pass on what was shared with it.
+- One share allows `insert` or `update` on a table, not both: an insert that meets an existing row could read past the limits of the share. If the app needs both, make two shares of the table with different aliases, one for each.
 - A table with row-level security cannot be shared, also not through a view or a partition. Turning row-level security on later closes the table for every share. Use a table without it, or let the owner app answer through its own API.
 
 ## Who is the user?
