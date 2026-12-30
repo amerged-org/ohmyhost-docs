@@ -1,0 +1,75 @@
+---
+title: "Stored versions"
+description: "See which old versions of your app are stored, what they cost and how to delete the ones you no longer need."
+---
+
+Every version that goes live stays stored. That is why a [rollback](/environments#roll-back) works at once, without a new build. Each stored version costs about 6.57 credits a month, even without visitors, so an app that you deploy often costs a little more with every deployment. Nothing removes old versions by itself. You decide which ones you still need.
+
+You can delete stored versions on Free and Paid, with client `0.1.127` or newer.
+
+## See what is stored
+
+```sh
+ohmyhost deployment list --project "$PROJECT_ID" --json
+```
+
+| Status                | Meaning                                              |
+| --------------------- | ---------------------------------------------------- |
+| `active`              | This version is running. It cannot be deleted.       |
+| `rolled_back`         | Stored. You can roll back to it or delete it.        |
+| `deleting`, `deleted` | It is being deleted, or it is gone. No rollback.     |
+
+## Delete old versions
+
+The easiest way is to ask your agent: "Keep the three newest versions of Prod and delete the older ones." It tells you which versions go and waits for your yes.
+
+Keep the newest versions of one environment and delete the others:
+
+<CodeGroup>
+```sh CLI
+ohmyhost deployment delete --project "$PROJECT_ID" --environment prod --keep-latest 3 \
+  --idempotency-key "$DELETE_VERSIONS_KEY" --yes --json
+```
+
+```json MCP (deployment_delete)
+{
+  "project_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "environment": "prod",
+  "keep_latest": 3,
+  "confirm": true,
+  "idempotency_key": "keep-three-newest-prod-versions"
+}
+```
+
+```sh REST
+curl --fail-with-body "https://app.ohmyho.st/v1/projects/$PROJECT_ID/deployments:delete" \
+  --header "Authorization: Bearer $OHMYHOST_TOKEN" \
+  --header "Idempotency-Key: $DELETE_VERSIONS_KEY" \
+  --header 'Content-Type: application/json' \
+  --data-binary '{"environment":"prod","keep_latest":3,"confirm":true}'
+```
+</CodeGroup>
+
+To name the versions yourself, use `--deployments "$DEPLOYMENT_ID_1,$DEPLOYMENT_ID_2"` in the CLI, or `deployment_ids` in MCP and REST, instead of the environment and the number. A token needs `projects:delete`.
+
+The running version always stays and does not count. `3` leaves it and the three newest others, so you can still roll back. `0` leaves only the running version. One call deletes up to 100 versions, the oldest first. For more, wait until it has finished and call again with a new key.
+
+The call returns an operation. It starts after about three minutes, so that no visitor still reaches a version you have just replaced. Then it deletes about twelve versions a minute. Follow it with `ohmyhost operation get "$OPERATION_ID" --json`.
+
+## What goes and what stays
+
+- **Goes:** the stored version with its static files and its copy of your secrets. You cannot roll back to it any more.
+- **Stays:** the running version, the database, uploaded files and the saved source. As long as the commit still exists in your source, you can deploy it again with a new build.
+- **Stays until you delete the project:** the entry in the deployment list and the private build archive. They cost nothing.
+- **Cost:** a version costs nothing from the day it is deleted. Days follow UTC. Earlier days stay charged.
+
+## If the call is refused
+
+| Code                            | What to do                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deployment_is_live`            | You named the running version. Leave it out, or deploy or [roll back](/environments#roll-back) to another version first. Nothing was deleted.           |
+| `no_stored_versions`            | Nothing is left to delete, or `keep_latest` keeps everything that is there. The entry of a rollback stores no version of its own.                       |
+| `project_operation_in_progress` | Another change of this project is still running, such as a deployment. Wait until it has finished and use a new key.                                      |
+| `deployment_delete_failed`      | The operation ended before all versions were gone. The rest is stored as before. List the versions and delete the rest with a new key.                  |
+
+[Roll back](/environments#roll-back) · [Prices](/pricing) · [Read your usage](/usage)

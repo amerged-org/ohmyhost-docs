@@ -1,0 +1,12 @@
+---
+title: "No stored versions"
+description: "What the `no_stored_versions` error means and what to do next."
+---
+
+The API, CLI and MCP return `no_stored_versions` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+The selection holds no stored version: it is already deleted, it never went live, it is the entry of a rollback, which stores no version of its own, or only the running version and the ones you keep are left. Read 'ohmyhost deployment list --project ULID --json' and name other versions with the status rolled_back, or lower keep_latest.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

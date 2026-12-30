@@ -6555,6 +6555,86 @@ paths:
         "503":
           $ref: "#/components/responses/Problem"
       x-ohmyhost-resource-disclosure: indistinguishable-not-found
+  /v1/projects/{project_id}/deployments:delete:
+    post:
+      operationId: deleteDeployments
+      x-ohmyhost-mcp:
+        disposition: named
+        tool_names:
+          - deployment_delete
+        adapter: generated
+        tool:
+          name: deployment_delete
+          title: Permanently delete stored versions
+          description:
+            "Permanently delete stored versions that no site of the project runs. Pass deployment_ids,
+            or environment with keep_latest to delete all but the newest ones, oldest first, up to 100
+            per call. The running version always stays and does not count: keep_latest 1 leaves one to
+            roll back to. No rollback to a deleted version; its saved source stays and can be deployed
+            again. It stops costing credits on the day it is deleted. Show the user which versions go,
+            get their yes, then pass confirm: true. Returns an operation that starts after about three
+            minutes."
+          annotations:
+            readOnlyHint: false
+            destructiveHint: true
+            idempotentHint: true
+            openWorldHint: false
+      summary: Permanently delete stored versions
+      description:
+        Requires permission to delete the project and explicit confirmation. Every published version
+        stays stored for rollback and costs credits each day until it is deleted. Name up to 100
+        versions with deployment_ids, or name an environment and how many of its newest stored versions
+        stay with keep_latest; the others are deleted, oldest first and at most 100 per request, so
+        repeat the request for more. The version a site runs is never deleted, however old it is. It
+        does not count for keep_latest, and naming it refuses the whole request. A project change that
+        is still running, such as a deployment, refuses the request too. A deleted version stays in the
+        list with the status deleted and cannot be rolled back to. The saved source, the database and
+        uploaded files are not touched, so the same commit can be deployed again. The response is an
+        operation that starts after about three minutes, when no visitor is sent to a version that was
+        just replaced any more.
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              oneOf:
+                - required: [deployment_ids]
+                - required: [environment, keep_latest]
+              properties:
+                deployment_ids:
+                  type: array
+                  description: Versions with the status rolled_back, without environment and keep_latest.
+                  minItems: 1
+                  maxItems: 100
+                  uniqueItems: true
+                  items: { $ref: "#/components/schemas/Ulid" }
+                environment:
+                  type: string
+                  enum: [dev, prod]
+                  description: Together with keep_latest.
+                keep_latest:
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  description: How many of the newest stored versions stay besides the running one. 0 leaves only the running version.
+                confirm: { type: boolean, const: true }
+      responses:
+        "202": { $ref: "#/components/responses/AcceptedOperation" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/ResourceNotFound" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+      x-ohmyhost-resource-disclosure: indistinguishable-not-found
   /v1/projects/{project_id}/deployments/{deployment_id}:
     get:
       operationId: getDeployment
@@ -11434,7 +11514,11 @@ paths:
               schema: { $ref: "#/components/schemas/DatabaseDataGrantQueryResponse" }
         "400": { $ref: "#/components/responses/Problem" }
         "401": { $ref: "#/components/responses/Problem" }
-        "403": { $ref: "#/components/responses/Problem" }
+        "403":
+          description: PostgreSQL refused a statement. The whole request is rolled back.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatabaseDataGrantQueryRefusal" }
         "429": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
 
@@ -16967,6 +17051,8 @@ components:
             - data_change_in_progress
             - data_change_not_applicable
             - rollback_target_data_changed
+            - deployment_is_live
+            - no_stored_versions
             - project_domain_delete_required
             - native_domain_sync_pending
             - native_auth_launch_unavailable
@@ -17200,6 +17286,7 @@ components:
               deployment,
               deployment_promotion,
               deployment_rollback,
+              deployment_delete,
               source_link,
               source_initialize,
               source_save,
@@ -17562,6 +17649,7 @@ components:
             - recovery_checksum_mismatch
             - recovery_scope_unavailable
             - recovery_archive_too_large
+            - deployment_delete_failed
             - build_not_started
             - build_failed
             - database_write_rejected
@@ -19170,18 +19258,47 @@ components:
       additionalProperties: false
       required: [sql]
       properties:
-        sql: { type: string, minLength: 1, maxLength: 65536 }
-        mode: { type: string, enum: [query, migrate] }
+        sql: { type: string, minLength: 1, maxLength: 262144 }
+        params:
+          type: array
+          maxItems: 100
+          default: []
+          items: {}
+          description: Values for $1, $2 and so on. Needs exactly one statement in sql.
+        max_rows:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 200
+          description: Maximum rows returned per statement.
+        mode:
+          type: string
+          enum: [query, migrate]
+          default: query
+          description: Scoped keys run query only; migrate is always refused.
     DatabaseDataGrantQueryResponse:
       type: object
       additionalProperties: false
-      required: [ok]
+      required: [grant_id, pg_role_name, mode, statements, duration_ms]
       properties:
-        ok: { type: boolean }
-        rows: { type: array, items: { type: object, additionalProperties: true } }
-        row_count: { type: integer }
-        fields: { type: array, items: { type: string } }
-        pg_role_name: { type: string }
-        owned_schema: { anyOf: [{ type: string }, { type: "null" }] }
-        code: { type: string }
-        detail: { type: string }
+        grant_id: { $ref: "#/components/schemas/Ulid" }
+        pg_role_name:
+          type: string
+          description: The PostgreSQL role the statements ran as.
+        mode: { type: string, enum: [query, migrate] }
+        statements:
+          type: array
+          items: { $ref: "#/components/schemas/ProjectDatabaseSqlStatementResult" }
+        duration_ms: { type: integer, minimum: 0 }
+    DatabaseDataGrantQueryRefusal:
+      type: object
+      additionalProperties: false
+      required: [status, code]
+      properties:
+        status: { type: string, const: rejected }
+        code: { type: string, const: sql_error }
+        sqlstate:
+          type: string
+          description: PostgreSQL error code, for example 42501 for a table the grant does not open.
+        statementIndex: { type: integer, minimum: 0 }
+        message: { type: string, maxLength: 512 }

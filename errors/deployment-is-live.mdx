@@ -1,0 +1,12 @@
+---
+title: "Deployment is live"
+description: "What the `deployment_is_live` error means and what to do next."
+---
+
+The API, CLI and MCP return `deployment_is_live` with HTTP 409. Repeating the same request unchanged does not help.
+
+## What to do
+
+At least one of the chosen versions is the one a site of this project runs, so nothing was deleted. Read 'ohmyhost deployment list --project ULID --json': the status active marks a running version. Leave it out, or deploy or roll back to another version first, then repeat the request with a new idempotency key.
+
+If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

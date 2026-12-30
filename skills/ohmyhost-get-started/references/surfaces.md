@@ -142,6 +142,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost logs` — ohmyhost logs OPERATION_ULID --follow --json
 - `ohmyhost deployment list` — ohmyhost deployment list --project ULID [--cursor CURSOR] [--limit 1-100] --json (newest first; a returned deployment ULID is a rollback target)
 - `ohmyhost deployment get` — ohmyhost deployment get --project ULID --deployment ULID --json
+- `ohmyhost deployment delete` — ohmyhost deployment delete --project ULID (--deployments ULID[,ULID] | --environment dev|prod --keep-latest 0..100) --idempotency-key KEY --yes --json Permanently deletes stored versions that no site runs, up to 100 per call. --keep-latest keeps that many newest versions of the environment and deletes the others, oldest first. The running version always stays and does not count, so 1 leaves one to roll back to. A deleted version cannot be rolled back to. Follow the returned operation with 'ohmyhost operation get'.
 - `ohmyhost deployment logs` — ohmyhost deployment logs --project ULID --deployment ULID [--cursor CURSOR | --follow] --json (diagnostics newest first; --follow polls for new runtime diagnostics until interrupted)
 - `ohmyhost rollback plan` — ohmyhost rollback plan --project ULID --deployment DEPLOYMENT_ULID --json
 - `ohmyhost rollback` — ohmyhost rollback --project ULID --deployment DEPLOYMENT_ULID --if-match ETAG --confirmation-token TOKEN --idempotency-key KEY --yes --json
@@ -380,6 +381,7 @@ reference describes server support; a host may still be checking a new or change
 - `deployment_create` — Start a reviewed deployment plan and return an operation.
 - `deployments_list` — List project deployments (local only)
 - `deployment_get` — Get deployment status and the public URL of an active Prod deployment.
+- `deployment_delete` — Permanently delete stored versions that no site of the project runs.
 - `deployment_logs` — List the newest normalized diagnostics of one deployment (build, control, runtime and function failures with catalog codes).
 - `telemetry_events_list` — List bounded, scrubbed telemetry events (diagnostics, deployments, operations, availability transitions) for a project.
 - `telemetry_sinks_list` — List configured outbound telemetry sinks (webhook or OTLP/HTTP) for the project without returning stored auth tokens or signing secrets.
@@ -563,6 +565,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `delete_execute` — Execute a planned deletion for one selected project using its if_match revision and ten-minute confirmation_token, removing its Dev and Prod deployments, databases, files, schedules, SQL exports, managed code history and project-owned routes, mail and DNS.
 - `delete_plan` — Persist a ten-minute deletion plan for the selected project_id.
 - `deployment_create` — Create a deployment
+- `deployment_delete` — Permanently delete stored versions that no site of the project runs.
 - `deployment_get` — Get deployment status
 - `deployment_list` — List deployments
 - `deployment_logs` — List normalized deployment diagnostics
@@ -717,7 +720,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `bc70575858d3af0003fb5ffb910040b6fba498b92a8d6068bac4578c7c508708`.
+Master Tool Contract SHA-256: `4b92ff731b2ec44fc30d80cd267571c5f9ac3e5437ca2acfc5155236b07ffe6a`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an

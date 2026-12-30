@@ -2,6 +2,7 @@
 
 Use the CLI, local MCP server, and Skills of the same current release together (compare `ohmyhost --version` and Skill `metadata.version` with <https://ohmyho.st/client-release.json> `version` / `skill_version` or MCP `serverInfo.version`). An older client lacks what a later release introduced. The [changelog](https://docs.ohmyho.st/changelog) explains each change.
 
+- `0.1.127`: Delete old versions; Sharing the preview of Prod needs write access; The answer of a query with a grant key is described correctly.
 - `0.1.126`: 20% lower price per credit on top-ups of $100 or more; Opening the live site to others needs write access; A shared table allows adding or changing; Hidden tables stay hidden behind views; Leave only exact paths open next to company login; Guest previews are removed completely.
 - `0.1.125`: Several apps can share one backend; Roles for people across two apps.
 - `0.1.124`: Saving a guest preview keeps all of its data; Scoped database grants are stricter; Site checks work with company login; Grant keys stay out of the command line; Your agent asks before more changes; Company login on Dev keeps the Dev address open.

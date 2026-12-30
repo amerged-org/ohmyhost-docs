@@ -40,6 +40,12 @@ Anyone with this URL can view and use the app without a platform login. Share it
 
 For an app that uses Native Auth, the preview checks project rollout access before Paid coverage. If it reports `native_auth_launch_unavailable`, ask the project owner to contact [support](/support) with the project ID. If it reports `paid_plan_required` during Native Auth preparation, the owner can check the workspace plan. Once the reported requirement is satisfied, wake the same preview URL. [Native Auth setup](/application-auth#set-up-omh-native-auth).
 
+## Protect the preview
+
+Without protection, anyone with the preview URL can open it. The Owner can protect the preview with `ohmyhost project preview access-mode --project "$PROJECT_ID" --environment dev --mode protected --idempotency-key "$KEY" --yes --json` (MCP `project_preview_access_mode_set`) and share it with `ohmyhost project preview share-link --project "$PROJECT_ID" --environment dev --json` (MCP `project_preview_share_link_get`).
+
+For the preview of Prod, a token needs `projects:write`, because that preview shows the live data. A token that may only open the Dev site can do this for Dev only.
+
 ## Save and continue
 
 Use the normal [source publication flow](/sources#save-current-local-files) for local files, or the connected chat's `source_changes` and `source_upload_*` tools. Follow the save operation until it succeeds. An accepted upload that has not committed yet is not a saved version.

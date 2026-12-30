@@ -110,6 +110,8 @@ ohmyhost rollback --project "$PROJECT_ID" --deployment "$EARLIER_DEPLOYMENT_ID" 
 
 Choose an earlier deployment with `status: rolled_back` from `deployments_list`: it was previously live in that environment. Pass that plan's unchanged ten-minute guards. Rollback reactivates the artifact and its crons without a rebuild and never reverts migrations; older code must work with current schema. Read its operation to terminal state. A failed candidate health check keeps the current deployment serving and returns `runtime_candidate_failed`. If reassignment makes the old artifact's data binding stale, rollback returns `rollback_target_data_changed`: plan and redeploy that commit against the current assignment instead of reactivating the old target.
 
+Every version you can roll back to is stored and costs credits. [Delete the versions you no longer need](/stored-versions).
+
 ## Delete a project
 
 Remove a live custom hostname first with confirmed `domain paid delete`; otherwise the plan returns `project_domain_delete_required`. Then review the project deletion plan:
