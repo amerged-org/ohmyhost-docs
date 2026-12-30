@@ -22,7 +22,7 @@ runtime:
       credentials: false
 ```
 
-These are examples: remove unused groups and use the exact origins your app needs. Each group permits at most sixteen distinct HTTPS origins; only `connect` also accepts WSS. No wildcard, URL path or inline/eval exception is accepted. Omitted groups retain restrictive defaults. Browser declarations do not authorize server `fetch`: that uses the separate `runtime.egress.allow` with at most thirteen exact HTTPS origins.
+These are examples: remove unused groups and use the exact origins your app needs. Each group permits at most sixteen distinct HTTPS origins; only `connect` also accepts WSS. No wildcard, URL path or inline/eval exception is accepted. Omitted groups retain restrictive defaults. A page may always `fetch` from its own address, also on a static site; every other address needs `connect`. Browser declarations do not authorize server `fetch`: that uses the separate `runtime.egress.allow` with at most thirteen exact HTTPS origins.
 
 | Declaration                            | Effect                                                              |
 | -------------------------------------- | ------------------------------------------------------------------- |

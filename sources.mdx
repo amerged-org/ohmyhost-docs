@@ -36,7 +36,7 @@ ohmyhost source publish --project "$PROJECT_ID" --mode initialize \
   --message "Save the initial app" --idempotency-key "$SAVE_REQUEST_KEY" --wait --json
 ```
 
-Choose a new `SAVE_REQUEST_KEY` for each new save and retain it with that request for retries. The capture honors root and nested ignore rules, excludes credentials, local link records, dependencies and build output, and rejects symlinks or files changing during capture. Review the intended files; keep private values in [runtime secrets](/secrets).
+If the project is still being created, the answer is `project_operation_in_progress`: nothing was saved, so wait a few seconds and run the command again. Choose a new `SAVE_REQUEST_KEY` for each new save and retain it with that request for retries. The capture honors root and nested ignore rules, excludes credentials, local link records, dependencies and build output, and rejects symlinks or files changing during capture. Review the intended files; keep private values in [runtime secrets](/secrets).
 
 For later local saves, read `source status` for the binding's `source_connection_id` and `source_generation`. Use `commit` with those values:
 
