@@ -62,11 +62,11 @@ For `app.example.com` in the `example.com` zone, prepare this checklist as soon 
 
 For the main domain `example.com`, the relative hosts are `_omh-project` and `@`. In editors that add the domain themselves, such as netcup's Host field, entering the full name would add `example.com` twice. Keep the **value** unchanged.
 
-For a new name with a healthy Prod deployment, add both records in one visit (A records for a main domain need a [second visit](#a-records-step-by-step)). For a live site, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
+For a new name with a healthy Prod deployment, add both records in one visit. A records, ALIAS and ANAME for a main domain need [two visits](#a-records-step-by-step). For a live site, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
 
-Once the TXT is visible, repeat the apply command with the same hostname and idempotency key. Reading status alone cannot verify ownership. If the hostname is still awaiting deployment, repeat the same apply after verifying Prod.
+Once your domain's own nameservers answer with the TXT, repeat the apply command with the same hostname and idempotency key. Some providers need a few minutes after you save. If you apply too early, the DNS lookup can remember "not found" for a few minutes: wait and apply again. Reading status alone cannot verify ownership. If the hostname is still awaiting deployment, repeat the same apply after verifying Prod.
 
-Check status again. Provisioning can return additional ownership or certificate records. Publish each new record with its exact `type`, `name` and `content`. Include the traffic record only once. Verify DNS and HTTPS before sharing the address.
+Check status again. Provisioning can return additional ownership or certificate records. Publish each new record with its exact `type`, `name` and `content`, but the `_cf-custom-hostname` TXT record only together with or after the traffic record: while the domain still points to another host, its value becomes invalid. Include the traffic record only once. Verify DNS and HTTPS before sharing the address.
 
 ## Connect your main domain
 
@@ -80,7 +80,9 @@ The main domain is the name you registered, without anything in front of it: `ex
 | The provider accepts CNAME, ALIAS or ANAME at `@` | That record, with `cname_target` as its value |
 | The provider refuses all of them | One A record for each address in `apex_addresses` |
 
-Use one way only. Never create A records next to a CNAME, ALIAS or ANAME. If your provider allows only one A record, one is enough.
+Use one way only. Never create A records next to a CNAME, ALIAS or ANAME. The status also lists the CNAME: if you use A records, leave it out. If your provider allows only one A record, one is enough.
+
+With DNS at Cloudflare, A records to these addresses do not work. Visitors would get "Error 1000: DNS points to prohibited IP".
 
 `www.example.com` and every other subdomain always use the CNAME. Without `apex_addresses` in the plan, use a CNAME, ALIAS or ANAME, or connect `www.example.com` instead, which needs its own plan and TXT record.
 
@@ -109,30 +111,47 @@ Update your CLI or local MCP server to 0.1.128 or later first. Older versions ca
 
 ### A records, step by step
 
-You open the DNS editor of your provider twice.
+You open the DNS editor of your provider twice. Your present site keeps running until the second visit.
 
-1. Delete the other A and AAAA records at `@`, also those of your previous host. Keep MX records (your mail) and other TXT records. If a site is running on this domain today, do this only when you are ready to switch: from now on visitors go to ohmyho.st.
-2. Add the `_omh-project` TXT record and the A records. For a running site you can add the TXT record earlier and switch the A records later.
-3. When your app is live on Prod, apply the domain again with the same hostname and idempotency key, then read the status.
-4. The status now shows a second TXT record, `_cf-custom-hostname`. Add it too. HTTPS cannot be set up for A records without it.
-5. Check the status again until the domain is active, then open your site.
+1. **First visit:** add the `_omh-project` TXT record. Leave everything else as it is.
+2. Apply the domain again with the same hostname and idempotency key, then read the status. With your app live on Prod, the status now also shows a second TXT record, `_cf-custom-hostname`. It does not exist before that.
+3. **Second visit, everything in one go:**
+   - Add the `_cf-custom-hostname` TXT record.
+   - Delete the other A and AAAA records at `@`, also those of your previous host. Keep MX records (your mail) and other TXT records.
+   - Add the A records, or the ALIAS or ANAME record.
+4. **As soon as your domain's own nameservers answer with the new records:** apply the domain again. Some providers need a few minutes after you save. Each apply starts the check at once.
+5. Read the status until it says `active`, usually within one or two minutes. If it still says `pending` after a minute, apply once more. Then open your site.
+
+Do not add the second TXT record on its own. While the domain points somewhere else, its value becomes invalid within minutes.
 
 An example with placeholder values. Use the values of your own project:
 
-| Type | Host | Value |
-| --- | --- | --- |
-| TXT | `_omh-project` | value of `_omh-project` from the status |
-| A | `@` | `192.0.2.1` (placeholder for the first address) |
-| A | `@` | `192.0.2.2` (placeholder for the second address) |
-| TXT | `_cf-custom-hostname` | value of `_cf-custom-hostname` from the status |
+| Visit | Type | Host | Value |
+| --- | --- | --- | --- |
+| First | TXT | `_omh-project` | value of `_omh-project` from the status |
+| Second | TXT | `_cf-custom-hostname` | value of `_cf-custom-hostname` from the status |
+| Second | A | `@` | `192.0.2.1` (placeholder for the first address) |
+| Second | A | `@` | `192.0.2.2` (placeholder for the second address) |
 
 ALIAS and ANAME records need the `_cf-custom-hostname` TXT record too. A plain CNAME does not.
 
 The addresses can change one day. Your site can then be unreachable at the main domain until you have updated the A record. A CNAME, ALIAS or ANAME record follows by itself, so use one of them where your provider offers it.
 
+### What visitors see during the switch
+
+If your previous host also runs on Cloudflare, as Lovable does, visitors see the previous site until ohmyho.st is active and your new site right after. With any other previous host, Vercel for example, they can get an error between the second visit and `active`. Choose a quiet time.
+
+### The domain stays `pending`
+
+The status does not check your records. Compare them yourself, then apply again:
+
+- The `_cf-custom-hostname` value you published is the one that the status shows now. After you remove a domain and connect it again, both TXT records have new values.
+- Only the addresses from `apex_addresses` are at `@`, and no AAAA record is left.
+- An old answer can stay visible until its TTL has passed, often up to an hour.
+
 ### The status shows `moved`
 
-`custom_hostname_status: moved` means that the domain no longer points to ohmyho.st. Correct the record at `@` (or the CNAME), apply the same hostname again, then publish the `_cf-custom-hostname` value that the status shows now. It can be a new one, and the old value then no longer works.
+`custom_hostname_status: moved` means that the domain does not point to ohmyho.st. Correct the record at `@` (or the CNAME) and apply the same hostname again. Then publish the `_cf-custom-hostname` value that the status shows now and apply once more. The old value no longer works.
 
 ## Cloudflare-hosted DNS
 
@@ -181,6 +200,8 @@ ohmyhost mail status --project "$PROJECT_ID" --environment "$PROD_ENVIRONMENT_ID
 ```
 
 DNS, HTTPS and mail verification have separate statuses. Mail status returns `next_check_after_seconds` (currently 60 seconds while pending); domain status returns no interval, so ask your agent to check again once DNS changes have had time to propagate. Keep the original deployment and do not rebuild to poll DNS. [Email](/email) · [Project context](/project-context).
+
+Your site answers over HTTPS. Whoever opens an `http://` address is sent to the same address with `https://`.
 
 When the final hostname is ready, configure it as the application's trusted public origin and update its auth callback/logout URLs. Verify login and one protected action there. A host-only session cookie may require a fresh login after changing domains; do not widen cookie domains or trust arbitrary request hosts to mask incorrect configuration.
 

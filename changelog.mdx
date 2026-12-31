@@ -5,6 +5,13 @@ description: "What changed on ohmyho.st, newest first, and what you need to do."
 
 The number after a date is the client release. Your agent reads the changes that affect your app by itself: [Updates for your app](/app-updates).
 
+## December 31, 2026 (0.1.130)
+
+- **Clear steps for a main domain with A records.** We connected a real main domain with A records and wrote the steps down as they work. You visit your DNS editor twice: first for the `_omh-project` TXT, then for the `_cf-custom-hostname` TXT and the A records together. Apply the domain after each visit; the second apply starts the check at once. The guide now also says what visitors see during the switch and what to check when a domain stays pending. The Skills, the MCP tools and the domain card explain the same steps. [Domains](/domains#connect-your-main-domain).
+- **Your published TXT record is found at once.** The first request for a domain no longer looks up a TXT record that cannot exist yet. Before, the DNS lookup could remember that it was missing, and the next requests refused your published record for some minutes. You do not need to do anything. [Domains](/domains).
+- **`http://` leads to `https://`.** Whoever opens an `http://` address of your app, on your own domain or on `check.omh.st`, is now sent to the same address with `https://`. Before, that address answered 404. You do not need to do anything. [Domains](/domains#check-readiness).
+- **Corrected WebSocket library in the CLI.** The CLI and the local MCP server now contain `ws` 8.23.4, which corrects two weaknesses that were published on 30 December. The library is used by `ohmyhost database psql`, which only connects to ohmyho.st. Update your CLI or local MCP server.
+
 ## December 30, 2026 (0.1.129)
 
 - **Saving many files takes seconds.** `ohmyhost source publish` and the local MCP server now send the files of a save together. Before, each file was a call of its own, and more than 100 files took several minutes. Update your CLI or local MCP server. Your own client can use `PUT /v1/projects/{project_id}/source/uploads/{operation_id}/files:batch`. [Managed source](/sources).
@@ -13,7 +20,7 @@ The number after a date is the client release. Your agent reads the changes that
 
 ## December 30, 2026 (0.1.128)
 
-- **Connect a main domain with an A record.** Some DNS providers refuse a CNAME at the main domain such as `example.com`. The domain plan and status now also return `apex_addresses`: create an A record at `@` for each address instead, plus the `_cf-custom-hostname` TXT that the status shows after the first apply. ALIAS and ANAME records need that TXT too, a plain CNAME does not. The CNAME (or ALIAS/ANAME) stays the first choice, and a subdomain such as `www` always uses it. Cloudflare can change these addresses; then you have to update an A record yourself. Update your CLI or local MCP server, older ones cannot read the answer for a main domain. [Domains](/domains).
+- **Connect a main domain with an A record.** Some DNS providers refuse a CNAME at the main domain such as `example.com`. The domain plan and status now also return `apex_addresses`: create an A record at `@` for each address instead, plus the `_cf-custom-hostname` TXT that the status shows once the `_omh-project` TXT is verified and the domain is applied again. ALIAS and ANAME records need that TXT too, a plain CNAME does not. The CNAME (or ALIAS/ANAME) stays the first choice, and a subdomain such as `www` always uses it. Cloudflare can change these addresses; then you have to update an A record yourself. Update your CLI or local MCP server, older ones cannot read the answer for a main domain. [Domains](/domains).
 - **Applying a domain again checks it again.** If a domain no longer points to ohmyho.st, its status says `moved`. Correct the DNS record, apply the same hostname again, then publish the TXT value that the status shows now: the old one is no longer valid.
 - **A fifth build waits instead of being refused.** A workspace builds at most four versions at once. One more deployment now waits up to 30 minutes for a free place and then starts by itself. [Limits](/limits).
 - **A deployment always ends with a result.** An app that never answers its start test now ends the deployment with status 504 and a reason, after tries of 5, 5, 5 and 15 seconds. A deployment also no longer hangs when a confirmation gets lost inside the platform, and the next one takes over a database whose creation gave up before. [Diagnose a deployment](/troubleshooting).
