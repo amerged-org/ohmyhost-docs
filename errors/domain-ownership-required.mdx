@@ -7,6 +7,6 @@ The API, CLI and MCP return `domain_ownership_required` with HTTP 409. Repeating
 
 ## What to do
 
-Run ohmyhost domain paid status --project ULID --json. Show TXT _omh-project.HOST and CNAME HOST to cname_target, relative names if the editor adds the zone. After TXT publication apply: ohmyhost domain paid apply --project ULID --hostname HOST --idempotency-key KEY --yes --json (original key). If the provider refuses a CNAME at @ (Cloudflare accepts it): publish only that TXT, apply, then replace A/AAAA at @ with ALIAS/ANAME or apex_addresses plus the _cf-custom-hostname TXT, apply again.
+Run ohmyhost domain paid status --project ULID --json. Show TXT _omh-project.HOST and CNAME HOST to cname_target, relative names if the editor adds the zone. After TXT publication apply: ohmyhost domain paid apply --project ULID --hostname HOST --idempotency-key KEY --yes --json (original key). At @ with DNS outside Cloudflare: publish only that TXT, apply, then replace A/AAAA at @ with ALIAS/ANAME or apex_addresses plus the _cf-custom-hostname TXT, apply again.
 
 If the steps above do not resolve it, [report it](/feedback) with the `request_id` from the error.

@@ -1,9 +1,9 @@
 ---
 name: ohmyhost-domains-and-mail
-description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof; a main domain by CNAME, or by A records where the DNS provider refuses one) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
+description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof; a main domain by CNAME, ALIAS or A records, depending on its DNS provider) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
 metadata:
   author: amerged
-  version: "0.1.130"
+  version: "0.1.131"
 ---
 
 # Connect domains and email
@@ -25,10 +25,10 @@ Use `domain_paid_plan` for the exact hostname. Review the effects and keep the r
 
 ### Manual DNS, including providers without OAuth
 
-Give **one DNS table in your first setup reply**. Never show only a TXT record. Show the type, host to enter, full DNS name, exact destination and purpose for each row.
+Give **one DNS table in your first setup reply** with every row, also the rows of a later visit. Never show only a TXT record. Show the type, host to enter, full DNS name, exact destination and purpose for each row.
 
 - **Ownership** — copy the exact `_omh-project.<hostname>` TXT from `validation_records`. It proves ownership and sends no visitors.
-- **Website** — show the CNAME at `hostname` pointing to the returned `cname_target` immediately, even when it is only a plan or `awaiting_deployment`. Use the matching plan target if needed. Include the traffic row once. A CNAME used for certificate validation is a separate row. For a main domain at a provider that refuses a CNAME, show the A rows instead of this CNAME row, and ask for the DNS provider before you give the table.
+- **Website** — show the CNAME at `hostname` pointing to the returned `cname_target` immediately, even when it is only a plan or `awaiting_deployment`. Use the matching plan target if needed. Include the traffic row once. A CNAME used for certificate validation is a separate row. For a main domain, ask where its DNS is hosted before you give the table. Outside Cloudflare show the ALIAS/ANAME or the A rows instead of this CNAME row.
 - **Other checks** — show all remaining returned records verbatim. A provider can issue additional ownership or TLS records only after project verification. Explain this up front and supply newly issued values as soon as available, but have the `_cf-custom-hostname` TXT published only together with or after the traffic record. Never invent them.
 
 For a DNS editor that appends the zone, remove the exact zone suffix once from the host field only. Keep the destination intact. For example, in the `example.com` zone:
@@ -42,17 +42,26 @@ At netcup, the Host field is relative. Entering the full name can create `_omh-p
 
 **Main domain.** For a main domain such as `example.com`, find out first where its DNS is hosted.
 
-- **DNS at Cloudflare, or a provider that accepts a CNAME, ALIAS or ANAME at `@`:** use that record. With DNS at Cloudflare never use an A record for ohmyho.st: visitors would get error 1000.
+- **DNS at Cloudflare:** use the CNAME at `@`. Never use an A record for ohmyho.st there: visitors would get error 1000.
+- **A provider that offers ALIAS or ANAME, Namecheap for example; some call it CNAME flattening:** use that with `cname_target` as its value. At AWS Route 53 and Azure DNS an alias only points inside that cloud: use the A records there. Do not use a plain CNAME at `@` outside Cloudflare, even if the editor accepts it. It hides the MX and TXT records of the domain, and mail stops.
 - **Any other provider, netcup for example:** use one A record at `@` for each address in the returned `apex_addresses`; one is enough when the provider allows only one. The A records replace the CNAME that status lists for traffic. Show the customer only the A rows, never both kinds.
 
-With A records (also with ALIAS and ANAME) the customer opens the DNS editor twice. Say so in the first reply.
+Before the first visit, also when an authorized apply changes the record at `@` at Cloudflare, go through the plan's `risks` with the customer. Have them save all present DNS records first, a screenshot is enough. Check that copy for the following points. The changes belong to the first visit, the present site keeps running:
 
-1. **First visit:** publish only the `_omh-project` TXT. The present site keeps running. Then apply again with the same hostname and key. With a live Prod site, status now also shows the `_cf-custom-hostname` TXT. It does not exist before that, so never announce a value for it.
+- **Records whose value is the main domain itself:** they move with it. Replace a CNAME such as `www`, `mail` or `ftp` with a copy of the present A and AAAA records of `@`. For an MX, create `mail.example.com` with that copy, and point the MX there. An MX that already names `mail.example.com` needs only the new A and AAAA records. Mail programs that use the main domain as server name need the mail name too. Take the values from the DNS editor, not from a lookup. At Cloudflare set mail names to DNS only.
+- **SPF:** in the TXT that starts with `v=spf1`, replace `a`, `+a` or `a:example.com` with `ip4:` and the present address of `@`, and add `ip6:` for an AAAA record. Otherwise mail from the present server can be rejected.
+- **Certificate:** if there are CAA records, there must be three with the tag `issue`: `letsencrypt.org`, `pki.goog` and `ssl.com`. They count for subdomains too.
+- **`www`:** it is not connected, because a project has one custom hostname. It keeps showing the previous site until it redirects to the main domain, at the DNS provider or the previous host, if one of them offers that.
+- **Way back:** delete the new records at `@` and restore the saved ones there; the other changes can stay. The previous host can ask to connect the domain again. The customer keeps the previous site running for a few days, and the contract for as long as mail runs there. That host can say whether the certificate of its mail server still renews without the main domain. After going back for good, delete the domain here with `domain_paid_delete`.
+
+With A records (also with ALIAS and ANAME) the customer opens the DNS editor twice. Say so in the first reply and mark each row of the table with its visit. The value of the second TXT follows after the first visit.
+
+1. **First visit:** publish the `_omh-project` TXT and make the changes from the check above. The A and AAAA records at `@` stay, so the present site keeps running. Then apply again with the same hostname and key. With a live Prod site, status now also shows the `_cf-custom-hostname` TXT. It does not exist before that, so never announce a value for it.
 2. **Second visit, all in one go:** publish the `_cf-custom-hostname` TXT, remove every other A and AAAA record at `@`, also those of the previous host, and create the A records (or the ALIAS/ANAME). MX and other TXT records stay.
 3. **Apply again as soon as the domain's own nameservers answer with the new records.** Some providers need a few minutes after saving. Each apply starts the check at once. The domain is ready when status says `active`, usually within one or two minutes. If it still says pending after a minute, apply once more.
 
 - Never publish the second TXT while the domain keeps pointing elsewhere: Cloudflare marks the domain as `moved` within minutes and the value becomes invalid.
-- If the previous host also runs on Cloudflare, as Lovable does, visitors see the previous site until ohmyho.st is active. With any other previous host, Vercel for example, they can get an error between steps 2 and 3. Choose a quiet time.
+- If the previous host also runs on Cloudflare, as Lovable does, visitors see the previous site until ohmyho.st is active. With any other previous host, Vercel for example, they can get an error between steps 2 and 3, usually for a minute or two when the apply follows at once. A device that still remembers the old address shows the previous site until its TTL has passed. Choose a quiet time.
 - Still pending: the published `_cf-custom-hostname` value must be the one status shows now, only the returned addresses may be at `@`, and no AAAA record may be left. An old answer can stay visible until its TTL has passed, often up to an hour. Status does not check the customer's records.
 - Use only the returned addresses; never resolve the target yourself. Cloudflare can change them: then the customer updates the A record, a CNAME or ALIAS follows by itself.
 - A subdomain such as `www` always uses the CNAME. If no `apex_addresses` are returned and the provider cannot point `@`, offer `www` and get the customer's choice. A different hostname needs its own plan and proof.
@@ -60,7 +69,7 @@ With A records (also with ALIAS and ANAME) the customer opens the DNS editor twi
 
 **Domain that no longer points here.** `custom_hostname_status` `moved` means the domain no longer points to ohmyho.st; Cloudflare deletes such a hostname after seven days. Correct the record at `@` (or the CNAME), apply the same hostname again, publish the `_cf-custom-hostname` value that status shows now, because the old one is no longer valid, and apply again.
 
-For a new hostname with a live Prod site and a CNAME, the customer can enter all supported records in one visit. For an existing site, show the full table now but mark the traffic switch separately. Keep the current site serving until the new deployment and route are prepared and the customer has authorized the switch. Never replace a live record merely to verify ownership.
+When nothing runs at the hostname yet and Prod is live, the customer can enter the TXT and a CNAME in one visit. When a site already runs there, show the full table now but mark the traffic switch separately. Keep the current site serving until the new deployment and route are prepared and the customer has authorized the switch. Never replace a live record merely to verify ownership.
 
 ### Verify and activate
 
@@ -182,4 +191,4 @@ A cancelled subscription loses Paid at its period end; an unpaid renewal retains
 
 Record the hostname, pending action, last observation and next check in project notes using the current version. Keep reading the original deployment operation while mail verification waits; do not start another build. Report a suspected product failure using the troubleshooting Skill.
 
-Skill release 0.1.130. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.131. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

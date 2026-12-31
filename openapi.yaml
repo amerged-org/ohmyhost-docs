@@ -6252,8 +6252,8 @@ paths:
           description:
             "Plan a customer hostname without changing DNS. Check eligibility (Paid or a Free
             project with the powered-by flag). Keep cname_target and any apex_addresses for the
-            first manual DNS instructions. Use apex_addresses only if the DNS provider refuses
-            CNAME, ALIAS and ANAME at @. Planning does not issue the TXT."
+            first manual DNS instructions. At @ use CNAME only for Cloudflare DNS, else ALIAS/ANAME,
+            else apex_addresses. Planning does not issue the TXT."
           annotations:
             readOnlyHint: true
             destructiveHint: false
@@ -6324,12 +6324,13 @@ paths:
         but never start or extend Paid access. If ownership is unproven, apply returns
         domain_ownership_required (409). Read the project's paid-domain status before asking for
         DNS changes. Present the ownership TXT and the website CNAME to cname_target together
-        for manual setup. A main domain such as example.com uses CNAME or ALIAS/ANAME at @ if the
-        provider accepts it, always with DNS hosted at Cloudflare. If the provider refuses it, the
-        customer creates an A record at @ for each address in apex_addresses instead (one is enough
-        where only one is allowed), never both kinds, after removing other A and AAAA records at @;
-        MX and TXT records stay. A records and ALIAS/ANAME also need the _cf-custom-hostname TXT, a
-        plain CNAME does not. Status shows it only after _omh-project is verified and a live Prod
+        for manual setup. A main domain such as example.com uses the CNAME at @ only with DNS hosted
+        at Cloudflare. Elsewhere a plain CNAME at @ hides the MX and TXT records of the domain, so
+        the customer uses ALIAS or ANAME there, or, if the provider offers neither, an A record at @
+        for each address in apex_addresses (one is enough where only one is allowed), never both
+        kinds, after removing other A and AAAA records at @; MX and TXT records stay. The risks of
+        the plan name what else depends on the record at @. A records, ALIAS and ANAME also need the
+        _cf-custom-hostname TXT. Status shows it only after _omh-project is verified and a live Prod
         site is applied again. So edit DNS twice, first the _omh-project TXT, then in one go the new
         TXT and the traffic records, and apply again. Never publish the new TXT while the domain
         points elsewhere. Use only the returned addresses; never resolve the target. A subdomain
@@ -6387,8 +6388,8 @@ paths:
             "Read DNS, TLS and any suspension, even without Paid access. For manual DNS, present all
             validation_records and the hostname CNAME to cname_target together, once each, in the
             first reply. Include the _omh-project TXT even when awaiting_deployment. Explain
-            relative hosts. If CNAME and ALIAS/ANAME are refused at a main domain (@), give
-            apex_addresses A records instead, never both, never for Cloudflare DNS. A and
+            relative hosts. At a main domain (@) use CNAME only for Cloudflare DNS, else
+            ALIAS/ANAME, else A records from apex_addresses, never both. A and
             ALIAS/ANAME also need the _cf-custom-hostname TXT, shown once _omh-project is verified
             and a live Prod site is applied again; publish it with that record, then apply again. If
             custom_hostname_status is moved, correct the record, apply again and publish the new
@@ -13867,10 +13868,10 @@ components:
           uniqueItems: true
           items: { type: string, format: ipv4 }
           description:
-            Only for a main domain such as example.com. When the DNS provider refuses a CNAME or
-            ALIAS/ANAME at @, create an A record at @ for each address instead of the CNAME (one is
-            enough where only one is allowed). Never use both kinds, and keep the CNAME for DNS
-            hosted at Cloudflare. A records also need the _cf-custom-hostname TXT. Status shows it
+            Only for a main domain such as example.com. With DNS hosted at Cloudflare keep the
+            CNAME. Elsewhere use ALIAS or ANAME, or, if the DNS provider offers neither, an A record
+            at @ for each address (one is enough where only one is allowed). Never combine them with
+            a CNAME. A records, ALIAS and ANAME also need the _cf-custom-hostname TXT. Status shows it
             only after the _omh-project TXT is verified and the domain is applied again with a live
             Prod site. Publish it together with the A records, then apply again.
         effects:
@@ -13945,10 +13946,10 @@ components:
           uniqueItems: true
           items: { type: string, format: ipv4 }
           description:
-            Only for a main domain such as example.com. When the DNS provider refuses a CNAME or
-            ALIAS/ANAME at @, create an A record at @ for each address instead of the CNAME (one is
-            enough where only one is allowed). Never use both kinds, and keep the CNAME for DNS
-            hosted at Cloudflare. A records also need the _cf-custom-hostname TXT. Status shows it
+            Only for a main domain such as example.com. With DNS hosted at Cloudflare keep the
+            CNAME. Elsewhere use ALIAS or ANAME, or, if the DNS provider offers neither, an A record
+            at @ for each address (one is enough where only one is allowed). Never combine them with
+            a CNAME. A records, ALIAS and ANAME also need the _cf-custom-hostname TXT. Status shows it
             only after the _omh-project TXT is verified and the domain is applied again with a live
             Prod site. Publish it together with the A records, then apply again.
         custom_hostname_status:
