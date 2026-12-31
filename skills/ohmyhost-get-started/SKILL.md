@@ -3,7 +3,7 @@ name: ohmyhost-get-started
 description: Connect to ohmyho.st, find the right workspace and show a first preview. Use it first from a desktop, a cloud session or a container with a shell (one link, one code, one question, no token, no GitHub), from a chat that has the ohmyho.st remote tools, or from CI with a token. It checks that the account and workspace are the customer's, routes to the right Skill, and holds account selection, support, private automation credentials (created with an optional expiry that can later only move earlier), the Owner's review of connected MCP clients and the routing of LLM, image, speech, classifier or OCR requests to the app Skill; use ohmyhost-deploy once access is ready.
 metadata:
   author: amerged
-  version: "0.1.132"
+  version: "0.1.133"
 ---
 
 # Start with ohmyho.st
@@ -44,6 +44,8 @@ Read the answer. Continue with the requested app once the account and workspace 
 A `next_action` next to an organization is advice, not a state: it can name publishing this directory as the first deployment, or the later step that connects GitHub. If the customer's prompt names an account ("Use my ohmyho.st account user … in organization …"), read [several accounts](references/accounts.md) first and name that login with `--profile-name` on every authenticated call.
 
 ## Install
+
+On Windows, use a current Node.js LTS with libuv 1.51 or newer to save local files. Run `node -p "process.versions.uv"` where the CLI or local MCP server starts. An agent may use a different installation from your terminal. [Saving files on Windows](https://docs.ohmyho.st/cli#saving-files-on-windows).
 
 Skip this when `ohmyhost --version` shows the published release or newer; otherwise update to keep CLI, API, and Skills in sync (`metadata.version` matches `https://ohmyho.st/client-release.json`). On a machine without a terminal user (a cloud session, a container, CI), install or update both clients with Node 22 or newer:
 
@@ -135,4 +137,4 @@ After sign-in, confirm the selected app, workspace and requested action with the
 - [What ohmyho.st is](references/overview.md), [feature index](references/features.md), [Make connections](references/make-connections.md), [domain preparation](references/domain-preparation.md), [Next.js preparation](references/nextjs-preparation.md), [connected MCP clients](references/connected-clients.md).
 - Support runs through this agent. When the customer explicitly asks to get help, report a bug or request a feature, review and confirm the redacted summary with them first, then submit it with `feedback_submit` (CLI `ohmyhost feedback submit`), keep the receipt for follow-up and read replies later with `feedback_status` or `ohmyhost feedback status FEEDBACK_ULID --json`; the **ohmyhost-troubleshoot-deployment** Skill describes a good report. Point the customer to <https://ohmyho.st/contact> only when they cannot sign in, a billing issue names `contact_support`, or they ask about privacy or the DPA. The customer page is <https://docs.ohmyho.st/support>.
 
-Skill release 0.1.132. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.133. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
