@@ -277,7 +277,7 @@ reference describes server support; a host may still be checking a new or change
 - `domain_cloudflare_status` — Read the project's Cloudflare DNS authorization state, zone, scopes and expiry without exposing credentials.
 - `domain_paid_plan` — Plan a customer hostname without changing DNS.
 - `domain_paid_apply` — Declare or activate the requested hostname with Paid access or the owner's enabled powered-by flag and `confirm: true`.
-- `domain_paid_status` — Read DNS, TLS and any suspension, even without Paid access.
+- `domain_paid_status` — Read DNS, TLS and any suspension, also without Paid.
 - `domain_paid_delete` — Delete only the explicitly named project's stored customer hostname/route and owned DNS records.
 - `billing_checkout_create` — Owner-only. Create or resume a hosted Checkout and return its payment URL.
 - `billing_checkout_get` — Owner-only. Read the original checkout and reconcile confirmed credits or refunds without starting another purchase.
@@ -577,7 +577,7 @@ Current account rights and credential restrictions are checked by the canonical 
 - `domain_paid_apply` — Declare or activate the requested hostname with Paid access or the owner's enabled powered-by flag and `confirm: true`.
 - `domain_paid_delete` — Delete only the explicitly named project's stored customer hostname/route and owned DNS records.
 - `domain_paid_plan` — Plan a customer hostname without changing DNS.
-- `domain_paid_status` — Read DNS, TLS and any suspension, even without Paid access.
+- `domain_paid_status` — Read DNS, TLS and any suspension, also without Paid.
 - `feedback_status` — Read the status of a feedback receipt you submitted and ohmyho.st's customer-visible replies: received, in_review, planned, in_progress, resolved (the fix is live in the named release) or closed (with an explanation).
 - `feedback_submit` — Submit a bug report, suspected issue or feature request to ohmyho.st with redacted expected and actual behavior and minimal reproduction steps.
 - `function_runs_list` — List the newest scheduled function runs for one environment.
@@ -720,7 +720,7 @@ Current account rights and credential restrictions are checked by the canonical 
 
 ## Master Tool Contract and API reference
 
-Master Tool Contract SHA-256: `df8b29908da8ad14389595cbd43cf4696b3479937239ff9e2d02f2d128913770`.
+Master Tool Contract SHA-256: `aab72c87284290fb158360bda86081caeaa2b47975ae656e49379017723f9be9`.
 
 The complete public OpenAPI contract is at <https://ohmyho.st/api> and mirrored per release.
 Its MCP metadata accounts for every API operation: a named tool, a protected handoff, an
