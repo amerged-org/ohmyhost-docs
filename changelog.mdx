@@ -5,6 +5,10 @@ description: "What changed on ohmyho.st, newest first, and what you need to do."
 
 The number after a date is the client release. Your agent reads the changes that affect your app by itself: [Updates for your app](/app-updates).
 
+## December 31, 2026 (0.1.133)
+
+- **Saving files on Windows.** Some versions of Node.js on Windows can make unchanged files look like they changed during a save. The CLI and local MCP server now recognize this problem and explain how to fix it. [Check which Node.js version your agent uses](/cli#saving-files-on-windows), update it to a current LTS release and restart the agent before saving again.
+
 ## December 31, 2026 (0.1.132)
 
 - **When your previous host still holds your domain.** Some hosts run on Cloudflare as we do, Lovable for example. They keep your domain until you remove it there. With A records, ALIAS or ANAME your domain then stayed `pending`, and nothing said why. The status now shows `in_use_elsewhere`, and the plan, the Skills and the guide say what to do: change your DNS records first, then remove the domain at your previous host and apply it again at once. [Domains](/domains#your-previous-host-still-holds-the-domain).

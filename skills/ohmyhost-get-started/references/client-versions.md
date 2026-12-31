@@ -2,6 +2,7 @@
 
 Use the CLI, local MCP server, and Skills of the same current release together (compare `ohmyhost --version` and Skill `metadata.version` with <https://ohmyho.st/client-release.json> `version` / `skill_version` or MCP `serverInfo.version`). An older client lacks what a later release introduced. The [changelog](https://docs.ohmyho.st/changelog) explains each change.
 
+- `0.1.133`: Saving files on Windows.
 - `0.1.132`: When your previous host still holds your domain.
 - `0.1.131`: Before your main domain moves; A deleted domain lists no DNS records.
 - `0.1.130`: Clear steps for a main domain with A records; Your published TXT record is found at once; `http://` leads to `https://`; Corrected WebSocket library in the CLI.

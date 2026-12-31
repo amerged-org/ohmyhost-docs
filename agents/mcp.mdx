@@ -90,6 +90,8 @@ Every view uses a **zero-network Content Security Policy** (`connectDomains: []`
 
 <InstallClients />
 
+If the local server reports `source_windows_runtime_incompatible` when you save, [check the Node.js version your agent uses](/cli#saving-files-on-windows).
+
 Device-flow sign-in works in a Linux cloud session or container using the same link and code as on a desktop. The CLI and local MCP share the [saved login](/login-tokens#sign-in-interactively).
 
 For unattended automation, the local stdio MCP server uses `OHMYHOST_TOKEN` when that variable is set in the server process, and otherwise the logins saved by ohmyhost login. With several, pass `profile_name` per call (`profile_list` shows names) or bind the server to `OHMYHOST_PROFILE`=NAME; another requested profile fails `profile_context_mismatch`. A login added later works on the next call without restarting. A token on its own is enough — no login and no browser. Put it in the same `env` block as `OHMYHOST_ENVIRONMENT`; the server reads no `.env` file and never calls the CLI.
