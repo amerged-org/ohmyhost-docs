@@ -140,7 +140,7 @@ You open the DNS editor of your provider twice. Your present site keeps running 
    - Add the `_cf-custom-hostname` TXT record.
    - Delete the other A and AAAA records at `@`, also those of your previous host. Keep MX records (your mail) and other TXT records.
    - Add the A records, or the ALIAS or ANAME record.
-4. **As soon as your domain's own nameservers answer with the new records:** apply the domain again. Some providers need a few minutes after you save. Each apply starts the check at once.
+4. **As soon as your domain's own nameservers answer with the new records:** apply the domain again. Some providers need a few minutes after you save. Each apply starts the check at once. If you come from Lovable or another host that runs on Cloudflare, [remove the domain there first](#your-previous-host-still-holds-the-domain).
 5. Read the status until it says `active`, usually within one or two minutes. If it still says `pending` after a minute, apply once more. Then open your site.
 
 Do not add the second TXT record on its own. While the domain points somewhere else, its value becomes invalid within minutes.
@@ -160,7 +160,7 @@ The addresses can change one day. Your site can then be unreachable at the main 
 
 ### What visitors see during the switch
 
-If your previous host also runs on Cloudflare, as Lovable does, visitors see the previous site until ohmyho.st is active and your new site right after. With any other previous host, Vercel for example, they can get an error between the second visit and `active`, usually for a minute or two if you apply right away. A device that still remembers the old address shows the previous site until its TTL has passed. Choose a quiet time, and keep the previous site running for a few days.
+If your previous host also runs on Cloudflare, as Lovable does, visitors see the previous site until you [remove the domain there](#your-previous-host-still-holds-the-domain). After that they can get an error until ohmyho.st is active. With any other previous host, Vercel for example, they can get an error between the second visit and `active`, usually for a minute or two if you apply right away. A device that still remembers the old address shows the previous site until its TTL has passed. Choose a quiet time, and keep the previous site running for a few days.
 
 ### Go back to your previous host
 
@@ -177,6 +177,16 @@ The status does not check your records. Compare them yourself, then apply again:
 - The `_cf-custom-hostname` value you published is the one that the status shows now. After you remove a domain and connect it again, both TXT records have new values.
 - Only the addresses from `apex_addresses` are at `@`, and no AAAA record is left.
 - An old answer can stay visible until its TTL has passed, often up to an hour.
+
+### Your previous host still holds the domain
+
+Some hosts run on Cloudflare as we do, Lovable for example. Such a host keeps your domain until you remove it there. With A records, ALIAS or ANAME, Cloudflare then does not accept your new records, and the status shows `custom_hostname_status: in_use_elsewhere`.
+
+1. Check that your new DNS records are in place. Do not start with the next step: until then your previous host answers your visitors.
+2. Remove the domain at your previous host. At Lovable, open your project, then **More** > **Domains**, open the menu next to the domain and select **Disconnect**.
+3. Apply the domain here again at once, then read the status until it says `active`.
+
+Visitors can get an error between steps 2 and 3. The CNAME at Cloudflare does not need this: it moves the domain by itself.
 
 ### The status shows `moved`
 

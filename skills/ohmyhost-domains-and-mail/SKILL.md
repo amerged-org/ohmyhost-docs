@@ -3,7 +3,7 @@ name: ohmyhost-domains-and-mail
 description: Choose a project's check.omh.st address, connect a custom domain (after its `_omh-project` TXT proof; a main domain by CNAME, ALIAS or A records, depending on its DNS provider) or a sender domain for sending and receiving email, provide manual DNS records, check DNS, HTTPS or DKIM readiness, rotate a mail webhook signing secret, or retire a mail domain. Use when an address, hostname or sender is being chosen, configured, pending or removed, or when a Free workspace wants its own domain through the ohmyho.st flag.
 metadata:
   author: amerged
-  version: "0.1.131"
+  version: "0.1.132"
 ---
 
 # Connect domains and email
@@ -61,7 +61,8 @@ With A records (also with ALIAS and ANAME) the customer opens the DNS editor twi
 3. **Apply again as soon as the domain's own nameservers answer with the new records.** Some providers need a few minutes after saving. Each apply starts the check at once. The domain is ready when status says `active`, usually within one or two minutes. If it still says pending after a minute, apply once more.
 
 - Never publish the second TXT while the domain keeps pointing elsewhere: Cloudflare marks the domain as `moved` within minutes and the value becomes invalid.
-- If the previous host also runs on Cloudflare, as Lovable does, visitors see the previous site until ohmyho.st is active. With any other previous host, Vercel for example, they can get an error between steps 2 and 3, usually for a minute or two when the apply follows at once. A device that still remembers the old address shows the previous site until its TTL has passed. Choose a quiet time.
+- **Previous host on Cloudflare, Lovable for example:** it keeps the domain until it is removed there. After step 2 visitors still see the previous site, and status stays pending with `custom_hostname_status` `in_use_elsewhere`. Have the customer remove the domain at that host now, never before step 2 (at Lovable: open the project, **More**, **Domains**, the menu beside the domain, **Disconnect**). Apply again at once. Visitors can see an error until the domain is active. Say this in the first reply when the site comes from such a host. A CNAME in DNS at Cloudflare does not need it.
+- With any other previous host, Vercel for example, visitors can see an error between steps 2 and 3, usually for a minute or two when the apply follows at once. A device that still remembers the old address shows the previous site until its TTL has passed. Choose a quiet time.
 - Still pending: the published `_cf-custom-hostname` value must be the one status shows now, only the returned addresses may be at `@`, and no AAAA record may be left. An old answer can stay visible until its TTL has passed, often up to an hour. Status does not check the customer's records.
 - Use only the returned addresses; never resolve the target yourself. Cloudflare can change them: then the customer updates the A record, a CNAME or ALIAS follows by itself.
 - A subdomain such as `www` always uses the CNAME. If no `apex_addresses` are returned and the provider cannot point `@`, offer `www` and get the customer's choice. A different hostname needs its own plan and proof.
@@ -191,4 +192,4 @@ A cancelled subscription loses Paid at its period end; an unpaid renewal retains
 
 Record the hostname, pending action, last observation and next check in project notes using the current version. Keep reading the original deployment operation while mail verification waits; do not start another build. Report a suspected product failure using the troubleshooting Skill.
 
-Skill release 0.1.131. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.132. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
