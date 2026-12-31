@@ -62,7 +62,7 @@ For `app.example.com` in the `example.com` zone, prepare this checklist as soon 
 
 For the main domain `example.com`, the relative hosts are `_omh-project` and `@`. In editors that add the domain themselves, such as netcup's Host field, entering the full name would add `example.com` twice. Keep the **value** unchanged.
 
-For a new name with a healthy Prod deployment, add both records in one visit. A records, ALIAS and ANAME for a main domain need [two visits](#a-records-step-by-step). For a live site, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
+If nothing runs at this name yet and your Prod deployment is healthy, add both records in one visit. A records, ALIAS and ANAME for a main domain need [two visits](#a-records-step-by-step). If a site already runs at this name, publish the TXT first. Save the existing web records and TTL for rollback. Keep the current site serving until ownership is verified, Prod works and you're ready to switch traffic. Use the provider's default TTL for new records and preserve mail and unrelated records.
 
 Once your domain's own nameservers answer with the TXT, repeat the apply command with the same hostname and idempotency key. Some providers need a few minutes after you save. If you apply too early, the DNS lookup can remember "not found" for a few minutes: wait and apply again. Reading status alone cannot verify ownership. If the hostname is still awaiting deployment, repeat the same apply after verifying Prod.
 
@@ -77,12 +77,12 @@ The main domain is the name you registered, without anything in front of it: `ex
 | Your DNS provider | What to create at `@` |
 | --- | --- |
 | Your DNS is hosted at Cloudflare | The CNAME |
-| Another provider that offers ALIAS or ANAME, sometimes called CNAME flattening | That record, with `cname_target` as its value |
-| Another provider that offers neither, netcup for example | One A record for each address in `apex_addresses` |
+| Another provider that offers ALIAS or ANAME, such as Namecheap. Some call it CNAME flattening | That record, with `cname_target` as its value |
+| Every other provider, such as netcup, AWS Route 53 or Azure DNS | One A record for each address in `apex_addresses` |
 
 Use one way only. Never create A records next to a CNAME, ALIAS or ANAME. The status also lists the CNAME: leave it out if you use another way. If your provider allows only one A record, one is enough.
 
-Outside Cloudflare, do not create a plain CNAME at `@`, even if the editor accepts it. It hides all other records of your main domain, also the MX records, and your mail stops.
+Outside Cloudflare, do not create a plain CNAME at `@`, even if the editor accepts it. It hides all other records of your main domain, also the MX records, and your mail stops. At AWS Route 53 and Azure DNS an alias record can only point inside that cloud, so use the A records there.
 
 With DNS at Cloudflare, A records to these addresses do not work. Visitors would get "Error 1000: DNS points to prohibited IP".
 
@@ -113,26 +113,28 @@ Update your CLI or local MCP server to 0.1.128 or later first. Older versions ca
 
 ### Before you change the record
 
-This applies whichever way you use, also when ohmyho.st changes the records at Cloudflare for you. Save all your present DNS records first. A screenshot is enough. Then look for these records:
+This applies whichever way you use, also when ohmyho.st changes the records at Cloudflare for you. Save all your present DNS records first. A screenshot is enough. Then look for the following records. Make the changes in your first visit to the DNS editor. Your present site keeps running.
 
 | What you find | What to do first |
 | --- | --- |
-| A CNAME whose value is your main domain itself, often for `www`, `mail` or `ftp` | It moves together with your main domain and stops working. Replace it with a copy of the A and AAAA records that `@` has now. |
-| An MX record whose value is your main domain itself | Create `mail.example.com` as a copy of the A and AAAA records that `@` has now. Point the MX record to `mail.example.com` and use that name in your mail program too. Otherwise mail stops arriving. |
+| A CNAME whose value is your main domain itself, often for `www`, `mail` or `ftp` | It moves together with your main domain and stops working. Replace it with a copy of the A and AAAA records that `@` has now. An MX record that names `mail.example.com` then keeps working. |
+| An MX record whose value is your main domain itself | Create `mail.example.com` as a copy of the A and AAAA records that `@` has now. Point the MX record to `mail.example.com`. Otherwise mail stops arriving. |
 | A TXT record that starts with `v=spf1` and contains `a`, `+a` or `a:example.com` | Replace that part with `ip4:` and the address that `@` has now, for example `ip4:192.0.2.10`. If `@` has an AAAA record, add `ip6:` and that address. Keep an ending such as `/24`. Otherwise mail from your present server can be rejected. |
 | CAA records | You need three of them with the tag `issue`: `letsencrypt.org`, `pki.goog` and `ssl.com`. Add the missing ones. Otherwise the certificate may not be issued. CAA records of the main domain also count for its subdomains. |
 
 If you find none of these, there is nothing to prepare. Keep all other MX and TXT records. Copy the present addresses from your DNS editor, not from a lookup tool. If your DNS is hosted at Cloudflare, set names for mail to **DNS only**.
 
-If your mail runs at your previous web host, keep that contract or move your mail first.
+Look into your mail program too. If it uses `example.com` itself as the server name, change that to the name of your mail server, such as `mail.example.com`.
 
-`www` is not connected together with your main domain, because a project has one custom hostname. Let `www` redirect to your main domain at your DNS provider or your previous host.
+If your mail runs at your previous web host, keep that contract or move your mail first. Ask that host whether the certificate of the mail server still renews when your main domain points elsewhere.
+
+`www` is not connected together with your main domain, because a project has one custom hostname. It keeps showing your previous site until you let it redirect to your main domain, at your DNS provider or your previous host.
 
 ### A records, step by step
 
 You open the DNS editor of your provider twice. Your present site keeps running until the second visit.
 
-1. **First visit:** add the `_omh-project` TXT record. Leave everything else as it is.
+1. **First visit:** make the changes from [Before you change the record](#before-you-change-the-record) and add the `_omh-project` TXT record. Leave the A and AAAA records at `@` as they are.
 2. Apply the domain again with the same hostname and idempotency key, then read the status. With your app live on Prod, the status now also shows a second TXT record, `_cf-custom-hostname`. It does not exist before that.
 3. **Second visit, everything in one go:**
    - Add the `_cf-custom-hostname` TXT record.
@@ -162,7 +164,7 @@ If your previous host also runs on Cloudflare, as Lovable does, visitors see the
 
 ### Go back to your previous host
 
-Delete the records that you added at `@` and restore the ones you saved. Visitors reach your previous host again as soon as the TTL of the new records has passed. Your previous host can ask you to connect the domain there again. If you want to stay there, remove the domain here too:
+Delete the records that you added at `@` and restore the ones you saved there. The other changes can stay. Visitors reach your previous host again as soon as the TTL of the new records has passed. Your previous host can ask you to connect the domain there again. If you want to stay there, remove the domain here too:
 
 ```sh
 ohmyhost domain paid delete --project "$PROJECT_ID" --hostname example.com --idempotency-key "$DELETE_REQUEST_KEY" --yes --json
