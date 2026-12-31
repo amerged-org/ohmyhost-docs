@@ -5,6 +5,11 @@ description: "What changed on ohmyho.st, newest first, and what you need to do."
 
 The number after a date is the client release. Your agent reads the changes that affect your app by itself: [Updates for your app](/app-updates).
 
+## December 31, 2026 (0.1.131)
+
+- **Before your main domain moves.** The plan for a main domain, the Skills and the guide now name what else depends on the record at `@`: a CNAME such as `www` or `mail` that points to the main domain, mail records, SPF and CAA records. They also say how to go back to your previous host. The advice on the record itself is safer: use a CNAME at `@` only with DNS at Cloudflare, elsewhere ALIAS, ANAME or the A records, because a plain CNAME there can stop your mail. [Domains](/domains#before-you-change-the-record).
+- **A deleted domain lists no DNS records.** The answer to a domain deletion no longer repeats the DNS records of the removed connection. A new connection gets new values. [Domains](/domains).
+
 ## December 31, 2026 (0.1.130)
 
 - **Clear steps for a main domain with A records.** We connected a real main domain with A records and wrote the steps down as they work. You visit your DNS editor twice: first for the `_omh-project` TXT, then for the `_cf-custom-hostname` TXT and the A records together. Apply the domain after each visit; the second apply starts the check at once. The guide now also says what visitors see during the switch and what to check when a domain stays pending. The Skills, the MCP tools and the domain card explain the same steps. [Domains](/domains#connect-your-main-domain).

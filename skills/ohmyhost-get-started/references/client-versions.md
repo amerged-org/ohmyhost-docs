@@ -2,6 +2,7 @@
 
 Use the CLI, local MCP server, and Skills of the same current release together (compare `ohmyhost --version` and Skill `metadata.version` with <https://ohmyho.st/client-release.json> `version` / `skill_version` or MCP `serverInfo.version`). An older client lacks what a later release introduced. The [changelog](https://docs.ohmyho.st/changelog) explains each change.
 
+- `0.1.131`: Before your main domain moves; A deleted domain lists no DNS records.
 - `0.1.130`: Clear steps for a main domain with A records; Your published TXT record is found at once; `http://` leads to `https://`; Corrected WebSocket library in the CLI.
 - `0.1.129`: Saving many files takes seconds; A deployment waits while another app saves; The CLI names the refused migration file.
 - `0.1.128`: Connect a main domain with an A record; Applying a domain again checks it again; A fifth build waits instead of being refused; A deployment always ends with a result; Your build can call its package manager; Saving right after creating a project; Static pages can load their own files; Mails sent at the same moment are accepted; A preview whose stop failed ends by itself; The check before a deployment names a too long name; The app templates are our own examples.
