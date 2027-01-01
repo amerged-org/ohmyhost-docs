@@ -3,7 +3,7 @@ name: ohmyhost-deploy
 description: Develop and version an application with ohmyho.st, open a private live preview, apply the app's database changes where the user chooses, and deploy or publish on request from a local checkout or a connected native chat. Reuse the saved project and source; an unbound local checkout is published as it is, without GitHub, and GitHub is the later step for deployment on every push. Switch an existing project only on request. Set private application secrets with a 24-hour link that needs no sign-in, from a native chat or from a local agent whose customer has no terminal. Use troubleshooting for a stuck deployment.
 metadata:
   author: amerged
-  version: "0.1.133"
+  version: "0.1.134"
 ---
 
 # Develop and deploy an app
@@ -84,13 +84,24 @@ ohmyhost project list --json
     If several match, or none, use recognizable app names to ask which project is meant or
     whether this is a new app, before anything is published or deployed.
 
-For an unbound checkout, create the project and save its first version in this order:
+For the first deployment of the selected local app, automatically run the following check at the repository root before creating a project or saving its first version. Use the same terminal, profile and workspace you will use for the upload. Include `--project PROJECT_ULID` for a known project and `--root DIR` for a selected nested app.
+
+```sh
+ohmyhost doctor --first-deploy --json
+```
+
+Continue only on exit 0 with `ok: true`. Confirm that the reported workspace is the intended one. A blocked check gives a `next_action` or `error.suggested_action`. Fix the cause and rerun the check. Keep any selected root and profile.
+
+- For a runtime issue, update the Node.js installation that runs the client and restart that terminal or agent.
+- If the agent cannot read the login, compare `ohmyhost whoami --json` with the customer's authorized terminal. Keep sandbox settings unchanged.
+- For configuration errors, inspect `ohmyhost init --dry-run --json`. If `ohmyhost.yaml` is missing and the analysis has no blockers, use `ohmyhost init --json` for the chosen app and region, then repeat the check. Keep an existing file. Pending items are for hosted planning.
+- A successful check grants no permission to create, upload or deploy. For a remote-only session or a saved commit, use the actual source and the hosted plan. Never validate a different directory in its place.
+
+For a new project with a clean check and the customer's confirmation, continue in this order.
 
 ```
 ohmyhost project create --organization ORGANIZATION_ULID --name NAME --idempotency-key KEY --json
 ohmyhost operation get OPERATION_ULID --json
-ohmyhost init --dry-run --json
-ohmyhost init --json
 ohmyhost source publish --project PROJECT_ULID --mode initialize --expected-source-generation 0 --message "Initial version" --idempotency-key KEY --wait --json
 ohmyhost project status --project PROJECT_ULID --json
 ```
@@ -98,7 +109,6 @@ ohmyhost project status --project PROJECT_ULID --json
 - `project create` answers `accepted`; read its operation until it succeeds. `--name` is optional (if omitted, ohmyho.st generates a two-word name). By default the server derives the `check.omh.st` handle from `--name` (with a generated three-word fallback on unusable/exhausted names), or pass `--handle HANDLE` (MCP `handle`) to claim a specific free handle. Check or change it anytime with `ohmyhost project handle check` / `ohmyhost project handle set` (`project_handle_check` / `project_handle_set`); a replaced handle is held for 30 days against other organizations.
 - `--organization` may be omitted when exactly one workspace is visible. Set it when choosing among several workspaces.
 - `--idempotency-key` on project creation is optional. Keep a key for safe retries. A retry without one may create another project.
-- An existing `ohmyhost.yaml` is kept: only analyse it with `--dry-run`, and run the second `init` only when there is none.
 - Hosting region defaults to `us`; pass `--region eu` on `project create` and `init` only when the customer explicitly asks for EU / GDPR hosting (once created, a project's region cannot change). Free starts with Prod only. Paid includes Dev with protected access by default. Data mode defaults to shared. Public Dev is `ohmyhost project dev-access mode --project PROJECT_ULID --mode public --idempotency-key KEY --yes --json`; isolated data is the confirmed flow of **ohmyhost-deploy-github**, starting with `ohmyhost project data plan --project PROJECT_ULID --change isolate_prod_keeps_data --json`.
 - Every `--idempotency-key` is 1 to 128 characters of letters, digits and `.`, `_`, `:`, `-`; any other key answers `invalid_command` without saying why.
 - A first publication is generation 0 without a connection. Later ones take the generation and connection from `ohmyhost source status --project PROJECT_ULID --json`.
@@ -383,4 +393,4 @@ Rollback (`rollback_plan` / `rollback_execute` / remote `deployment_rollback`; C
 
 For BYO Cloudflare Zero Trust **Company Login** (**Paid** plan; workspace team login, anti-bypass `block_default_host`, normalized `public_paths`, onboarding bundles, groups, members, and immediate revocation; see <https://docs.ohmyho.st/company-login>), owners manage organization settings with `company_access_provider_get`, `company_access_provider_set`, `company_access_matrix_get`, `company_access_group_create`, `company_access_group_delete`, `company_access_group_member_add`, `company_access_group_member_remove`, `company_access_member_upsert`, `company_access_member_revoke`, `company_access_bundle_create`, `company_access_bundle_delete` (CLI `ohmyhost company-access provider get`, `ohmyhost company-access provider set`, `ohmyhost company-access matrix`, `ohmyhost company-access group create`, `ohmyhost company-access group delete`, `ohmyhost company-access group member-add`, `ohmyhost company-access group member-remove`, `ohmyhost company-access member upsert`, `ohmyhost company-access member revoke`, `ohmyhost company-access bundle create`, `ohmyhost company-access bundle delete`), per-project policies and grants with `project_company_access_get`, `project_company_access_policy_set`, `project_company_access_grant_set`, `project_company_access_grant_delete` (CLI `ohmyhost company-access project get`, `ohmyhost company-access project policy-set`, `ohmyhost company-access sync-cloudflare`, `ohmyhost company-access project grant-set`, `ohmyhost company-access project grant-delete`), signed onboarding webhooks and delivery logs with `company_access_webhook_list`, `company_access_webhook_revoke`, `company_access_onboarding_deliveries_list` (CLI `ohmyhost company-access webhook list`, `ohmyhost company-access webhook create`, `ohmyhost company-access webhook revoke`, `ohmyhost company-access onboarding-deliveries`), and the 2-in-1 Workspace Portal with its catalog of 25 example apps built by ohmyho.st (not the original products they stand in for, not verified by those vendors) with `workspace_portal_session_get`, `workspace_portal_apps_list`, `workspace_portal_templates_list` (CLI `ohmyhost portal session`, `ohmyhost portal apps`, `ohmyhost portal templates`).
 
-Skill release 0.1.133. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.134. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

@@ -35,6 +35,24 @@ The CLI accepts two credentials and picks in this order:
 
 These commands need the interactive login and refuse a token: `login`, `logout`, `organization create|list|use`, and `token create|list|revoke`. Run those in a process without `OHMYHOST_TOKEN`; preserve the existing private token file. Other commands use the token's current permissions and workspace role.
 
+## Check a first deployment
+
+A local agent using the current deployment Skill runs this check automatically after you select the app and confirm the account. It checks the checkout before creating a project or uploading the first version. On Free and Paid you can run it yourself from the repository root with CLI 0.1.134 or newer.
+
+```sh
+ohmyhost doctor --first-deploy --json
+```
+
+A successful check returns `ok: true` and exits with code 0. Check the workspace in `checks.api_identity`. Use `--profile-name NAME` for a specific saved login, `--project ULID` for an existing project or `--root DIR` to select an app in a repository with several apps.
+
+If the report says `blocked` (exit 9), follow `next_action` and repeat the check. If sign-in fails before a report is available, follow `error.suggested_action`.
+
+- **Runtime.** Check the Node.js version the agent runs. On Windows, [check libuv](#saving-files-on-windows) in the same terminal.
+- **Login.** If the agent cannot read your saved login, compare `ohmyhost whoami --json` in the agent and your own terminal. Keep sandbox restrictions in place.
+- **Application.** Read `checks.application.blockers`. Run `ohmyhost init --dry-run --json` to see which files need attention. If the only issue is a missing `ohmyhost.yaml`, run `ohmyhost init --json` once with your selected root and region, then repeat the check. Keep an existing configuration.
+
+The check leaves your app files untouched. It creates no project and starts no upload or deployment. The hosted plan checks the exact saved commit, including items marked `pending`. A remote chat without local files uses that plan directly.
+
 ## Inspect and select a project
 
 Run inside the repository:
