@@ -3,7 +3,7 @@ name: ohmyhost-deploy-github
 description: Deploy an explicitly selected or already bound GitHub application to ohmyho.st, verify Dev and publish the exact version to Prod. Also use for its requested rollback, deletion, Dev/Prod data changes or GitHub disconnection. Use ohmyhost-deploy for an unbound app, which is published as it is before GitHub is set up; use troubleshooting for a stuck operation.
 metadata:
   author: amerged
-  version: "0.1.133"
+  version: "0.1.134"
 ---
 
 # Deploy a GitHub app
@@ -21,6 +21,8 @@ the selected project. If an unbound local app has no saved binding and the custo
 asked for GitHub, do not ask a routing question: **ohmyhost-deploy** publishes the working
 directory first and GitHub is the later step for deployment on every push. Use this workflow
 when the customer explicitly chooses GitHub.
+
+For a first deployment from a selected local checkout, automatically run `ohmyhost doctor --first-deploy --json` there before creating a project. Follow the [first deployment checks](../ohmyhost-deploy/SKILL.md#local-checkout-first-deployment). A remote-only repository still uses the hosted plan for its selected commit.
 
 Converting a GitHub-backed project to managed source uses the same project, URLs and data.
 Follow the explicit switch path in **ohmyhost-deploy**; do not create a replacement project or
@@ -133,4 +135,4 @@ When database records matter, create and download a SQL export first. Files need
 application download before deletion. If the operation ends `failed`, follow its
 suggested action and plan deletion again once no other project operation runs.
 
-Skill release 0.1.133. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.
+Skill release 0.1.134. Compare it with the version at <https://ohmyho.st/client-release.json>. If your copy is older, refresh the installed Skill or plugin before following its instructions.

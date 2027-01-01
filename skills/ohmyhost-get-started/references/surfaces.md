@@ -13,7 +13,7 @@ reference describes server support; a host may still be checking a new or change
 - `ohmyhost login` — ohmyhost login [--organization ULID] [--user USER_ID] [--profile-name NAME] --json (adds one saved login; nothing is saved unless the browser signed in as that user and organization)
 - `ohmyhost logout` — ohmyhost logout [--profile-name NAME] [--revoke] --json (removes only the selected saved login)
 - `ohmyhost whoami` — ohmyhost whoami [--profile-name NAME] --json (the effective user, organization and saved login)
-- `ohmyhost doctor` — ohmyhost doctor [--project ULID] [--environment dev|prod|ULID] [--profile-name NAME] --json (read-only health check: CLI version vs live release, credentials, API connectivity, workspace, and local project link)
+- `ohmyhost doctor` — ohmyhost doctor [--first-deploy [--root PATH]] [--project ULID] [--environment dev|prod|ULID] [--profile-name NAME] --json (read-only CLI, login, workspace and project checks. --first-deploy also checks the Node.js runtime and local app in this checkout and exits 9 when blocked.)
 - `ohmyhost profile list` — ohmyhost profile list --json (saved logins on this computer: name, user and organization, never a token; pass --profile-name NAME or set OHMYHOST_PROFILE to choose one)
 - `ohmyhost connection begin` — ohmyhost connection begin --organization ULID [--project ULID --environment ULID] --idempotency-key KEY --json
 - `ohmyhost connection list` — ohmyhost connection list --organization ULID --json

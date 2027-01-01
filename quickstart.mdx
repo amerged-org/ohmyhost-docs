@@ -38,13 +38,13 @@ Open the hosted app, submit a record and reload to confirm it was saved. If the 
 
 ### Inspect a checkout
 
-For a local checkout:
+The local deployment Skill runs a [first deployment check](/cli#check-a-first-deployment) in the selected repository before creating a project or uploading any files. You can run it from the same terminal.
 
 ```sh
-ohmyhost init --dry-run --json
+ohmyhost doctor --first-deploy --json
 ```
 
-The result identifies the framework, requirements and concrete blockers. Resolve the reported issue and repeat inspection. When no blockers remain and the repository has no `ohmyhost.yaml`, run `ohmyhost init --json` at the repository root (`--root DIR` for a nested app, `--region eu` for an EU project). It writes the file without overwriting an existing one. Save it in the managed version, or commit and push it for GitHub: a commit without that root file fails planning as `repository_configuration_missing`. Keep one pinned package manager and its matching lockfile. Preserve application auth and existing migrations; a package name alone does not require replacing them.
+If blocked, follow the suggested action and repeat the check until it returns `ok: true`. For details about the application, run `ohmyhost init --dry-run --json`. The result identifies the framework, requirements and concrete blockers. Resolve the reported issue and repeat inspection. When no blockers remain and the repository has no `ohmyhost.yaml`, run `ohmyhost init --json` at the repository root (`--root DIR` for a nested app, `--region eu` for an EU project). It writes the file without overwriting an existing one. Save it in the managed version, or commit and push it for GitHub: a commit without that root file fails planning as `repository_configuration_missing`. Keep one pinned package manager and its matching lockfile. Preserve application auth and existing migrations; a package name alone does not require replacing them.
 
 In a connected chat, the agent reads the selected project's source and context before editing. A new managed app starts from the chosen supported template. The agent observes its source initialization, then saves purposeful file changes with the current source generation and commit guards. If another chat advanced the version, it reads and merges that work before retrying. [Edit from a connected chat](/sources).
 

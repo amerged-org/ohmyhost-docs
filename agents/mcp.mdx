@@ -90,6 +90,8 @@ Every view uses a **zero-network Content Security Policy** (`connectDomains: []`
 
 <InstallClients />
 
+For a first deployment from a local checkout, the MCP server instructs an agent with a shell to run [the read-only check](/cli#check-a-first-deployment) with the same profile and working directory before it creates a project or uploads files. Remote chat uses the selected hosted source.
+
 If the local server reports `source_windows_runtime_incompatible` when you save, [check the Node.js version your agent uses](/cli#saving-files-on-windows).
 
 Device-flow sign-in works in a Linux cloud session or container using the same link and code as on a desktop. The CLI and local MCP share the [saved login](/login-tokens#sign-in-interactively).
